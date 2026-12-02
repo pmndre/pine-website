@@ -197,7 +197,7 @@ const mock = await startMock({
 });
 const s = mock.state.scripts;
 s.make = [
-	{ tools: [{ name: "create_agent", args: { id: "mrbanks", description: "Keeps the bills", instructions: "You are mrbanks. You keep your owner's bills: what is to be paid, to whom and by when.\nKeep the open ones in TODO.md, one line each.\n" } }] },
+	{ tools: [{ name: "create_agent", args: { id: "mrbanks", description: "Keeps the bills", color: "#d4a017", instructions: "You are mrbanks. You keep your owner's bills: what is to be paid, to whom and by when.\nKeep the open ones in TODO.md, one line each.\n" } }] },
 	{ text: "**mrbanks** is there. It is in the sidebar; tell it what to watch." },
 ];
 s.teach = [
@@ -302,10 +302,10 @@ s.swarmCheck = [
 	{ tools: [{ name: "bash", args: { command: `node -e 'const fs=require("fs"),read=(f)=>JSON.parse(fs.readFileSync("locales/"+f,"utf8")),en=Object.keys(read("en.json")).join();for(const f of fs.readdirSync("locales").sort()){const t=read(f);console.log(f.padEnd(8),Object.keys(t).join()===en?"same keys":"KEYS DIFFER",t["cart.count"].includes("{count}")?"{count}":"NO {count}")}'` } }] },
 	{ text: "All 12 files are there, each with the 9 keys of `en.json` in its order, and `{count}` in every one. The table names each of them once.\n\nPASS" },
 ];
-// The pace of the model: a moment before each tool call, and words that come as words do.
+// The pace of the model: a short moment before each tool call, and words that come as words do.
 for (const script of Object.values(s)) for (const step of script) {
-	if (step.tools) step.delayMs ??= 650;
-	if (step.text) (step.delayMs ??= 500), (step.chunkDelayMs ??= 75);
+	if (step.tools) step.delayMs ??= 300;
+	if (step.text) (step.delayMs ??= 250), (step.chunkDelayMs ??= 60);
 }
 
 /** Which script a request is for, by what its last message says. The message itself stays as it came. */
@@ -391,8 +391,9 @@ async function pineHome() {
 		},
 		routes: EVENTS.filter((e) => e.payload !== undefined).map(routeOf),
 	}, null, 2));
-	for (const [id, description] of [["main", "Your main agent"], ["postie", "Reads the mail and the chats"], ["ops", "Keeps the servers"], ["reviewer", "Reads pull requests"], ["scout", "Watches prices and releases"], ["watchdog", "Watches the house"]]) {
-		write(path.join(home, "agents", id, "agent.json"), JSON.stringify({ description }));
+	// A few agents have a color of their own (the palette of pine's desktop/src/theme.ts); most keep none.
+	for (const [id, description, color] of [["main", "Your main agent"], ["postie", "Reads the mail and the chats", "#e0805a"], ["ops", "Keeps the servers"], ["reviewer", "Reads pull requests"], ["scout", "Watches prices and releases"], ["watchdog", "Watches the house", "#4a7fd9"]]) {
+		write(path.join(home, "agents", id, "agent.json"), JSON.stringify({ description, ...(color ? { color } : {}) }));
 		write(path.join(home, "agents", id, "workspace", "AGENTS.md"), `You are ${id}.\n`);
 	}
 	write(path.join(home, "desktop-data", "prefs.json"), JSON.stringify({ theme: "dark", notify: false, updates: false, bounds: { width: 1280, height: 800 } }));
@@ -570,6 +571,9 @@ async function start(name) {
 	await sees("[data-slot=composer] textarea", 90_000);
 	const notNow = page.locator("[data-slot=dialog-footer]").getByRole("button", { name: "Not now" });
 	if (await notNow.isVisible({ timeout: 2000 }).catch(() => false)) await notNow.click();
+	// What pine tells or asks at a start (its own browser, the extension for yours, new views) is answered here,
+	// "not now", so that none of it comes up in the middle of a story.
+	for (const n of (await api("GET", "/notices"))?.data?.notices ?? []) await api("POST", `/notices/${encodeURIComponent(n.id)}`, { answer: n.kind === "news" ? "seen" : "later" });
 	// From here on everything is written down; the page is loaded anew so that its start is in it too.
 	await listen();
 	await page.reload();
@@ -660,12 +664,12 @@ async function failed(e) {
 async function hero() {
 	const PANEL = "[data-slot=code-panel]";
 	await checkpoint("make");
-	await tell("new agent: mrbanks, for my bills. same model");
+	await tell("new agent: mrbanks, for my bills, in amber. same model");
 	rest();
 	await click(ALLOW);
 	await said(/tell it what to watch/);
 	await quiet();
-	hold(500);
+	hold(250);
 
 	// Between the chapters, behind the window: the new agent's folder gets a list and a history, so that changes show.
 	const desk = path.join(home, "agents", "mrbanks", "workspace");
@@ -678,7 +682,7 @@ async function hero() {
 	s.teach[1].tools[0].args.edits = [{ oldText: lastLine, newText: `${lastLine}\n## Scans\n\nThe scanner puts letters into ~/Documents/scans. For each new one:\n- say in one line what it is and who sent it\n- the payment details: payee, IBAN, amount, due date, reference\n- a line in TODO.md, with the amount and the date\n` }];
 
 	await checkpoint("tell");
-	await click({ sel: "[data-slot=agent-conversation]:has([data-agent=mrbanks])" });
+	await click({ sel: "[data-agent=mrbanks][data-session]" });
 	await sees('[data-slot=tab][data-active] >> text=mrbanks');
 	await quiet();
 	await tell("watch ~/Documents/scans. for each letter: what it is, the payment details, a line in TODO.md");
@@ -686,12 +690,11 @@ async function hero() {
 	await click(ALLOW);
 	await said(/whenever I wake/);
 	await quiet();
-	hold(500);
+	hold(250);
 	rest();
 
 	// The letter is scanned. Nobody is at the window.
 	await checkpoint("wake");
-	hold(200);
 	fs.copyFileSync(path.join(import.meta.dirname, "water-bill.pdf"), path.join(scans, "water-bill.pdf"));
 	await page.waitForFunction(() => document.querySelectorAll("[data-slot=message-scroller-content] img").length >= 2, undefined, { timeout: 60_000 });
 	await pictures();
@@ -704,7 +707,7 @@ async function hero() {
 	await click({ sel: `${PANEL} [role=tab]`, text: "^Changes$" });
 	await click({ sel: `${PANEL} [role=option]`, text: "TODO\\.md" });
 	await quiet();
-	hold(2400);
+	hold(1800);
 	rest();
 	end();
 	await pictures();
@@ -730,11 +733,11 @@ async function code() {
 	rest();
 	await said(/charges the cart's total/);
 	await quiet();
-	hold(500);
+	hold(250);
 	await click({ sel: `${PANEL} [aria-label=Files] *`, text: "^src$", last: true });
 	await click({ sel: `${PANEL} [aria-label=Files] *`, text: "^checkout\\.tsx$", last: true });
 	await quiet();
-	hold(2600);
+	hold(1800);
 	git("add", ".");
 	git("commit", "-q", "-m", "checkout");
 
@@ -744,22 +747,22 @@ async function code() {
 	await click({ sel: "[data-slot=command-item]", text: "^Make a worktree" });
 	await said(/now works in the worktree/);
 	await quiet();
-	hold(900);
+	hold(350);
 	await tell("add Apple Pay");
 	rest();
 	await said(/committed on its branch/);
 	await quiet();
-	hold(400);
+	hold(200);
 	await click(TAB("Changes"));
 	await quiet();
-	hold(2400);
+	hold(1800);
 
 	// What the last message changed, file by file.
 	await checkpoint("diff", [{ do: "menu", command: "code-changes" }]);
 	await click({ sel: `${PANEL} [data-slot=toggle-group-item]`, text: "^Last turn" });
 	await click({ sel: `${PANEL} [role=option]`, text: "checkout\\.tsx" });
 	await quiet();
-	hold(3000);
+	hold(2000);
 
 	// What needs a secret is the owner's to run: by the ▶ of the answer's code block, in the terminal beside the
 	// conversation, where the key is pasted. The agent hears how it went, and goes on.
@@ -769,21 +772,19 @@ async function code() {
 	rest();
 	await said(/I go on when it is set/);
 	await quiet();
-	hold(900);
+	hold(350);
 	await click({ sel: "[data-slot=markdown] [data-run]", last: true });
 	await shown(/Paste your secret/);
-	await sleep(500);
-	hold(500);
 	// Into the terminal, and the key from the clipboard. (What is pasted is no key, and none of it is kept.)
 	await click({ sel: "[data-slot=terminal]" });
-	await sleep(700);
+	await sleep(250);
 	await page.keyboard.insertText("made-up-not-a-key-0000");
-	await sleep(900);
+	await sleep(350);
 	await page.keyboard.press("Enter");
 	await shown(/Set Actions secret/);
 	await said(/I never saw it/);
 	await quiet();
-	hold(2600);
+	hold(1800);
 
 	// A goal: the agent keeps a list of steps and goes on, round after round, until the goal is reached.
 	await checkpoint("steps", [{ do: "menu", command: "code-changes" }]);
@@ -796,10 +797,10 @@ async function code() {
 	await checkpoint("goal", [{ do: "menu", command: "code-changes" }]);
 	await page.waitForFunction(() => /goal · met/.test(document.querySelector("[data-slot=message-scroller-content]")?.textContent ?? ""), undefined, { timeout: 90_000 });
 	await quiet();
-	hold(700);
+	hold(300);
 	await click({ sel: `${PANEL} [role=option]`, text: "cart\\.ts" });
 	await quiet();
-	hold(3000);
+	hold(2000);
 
 	// The page itself, in the conversation's browser: the agent opens it, the owner allows the local address.
 	await checkpoint("browser", [{ do: "menu", command: "code-changes" }]);
@@ -810,7 +811,7 @@ async function code() {
 	const session = (await api("GET", "/agents/main/folders")).data.find((u) => u.folder === shop || String(u.folder).includes("shop")).session;
 	await browserFrame("main", session);
 	await quiet();
-	hold(4500);
+	hold(2800);
 	end();
 }
 
@@ -829,7 +830,7 @@ async function events() {
 		await page.reload();
 		await sees(`[data-slot=tab][data-active] >> text=${e.agent}`, 60_000);
 		await checkpoint(`ev-${e.key}`);
-		hold(500);
+		hold(250);
 		if (e.yours) {
 			// The owner hands over a device's protocol, as a file.
 			note("act", { do: "attach", sel: "input[type=file]", name: "protocol.pdf", type: "application/pdf", content: PROTOCOL_PDF });
@@ -851,7 +852,7 @@ async function events() {
 			await said(new RegExp(last.replace(/\*\*|`/g, "").slice(0, 24).replace(/[?.*+()[\]|$^]/g, "\\$&")));
 		}
 		await quiet();
-		hold(3200);
+		hold(2400);
 		end();
 		console.log(`  ${e.key}`);
 	}
@@ -931,7 +932,7 @@ async function swarm() {
 	await said(/speaks 13 languages/, 90_000);
 	await said(/answer was checked/, 90_000);
 	await quiet();
-	hold(3000);
+	hold(2000);
 	end();
 }
 

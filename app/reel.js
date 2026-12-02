@@ -177,8 +177,9 @@
 		const m = S?.media?.[key];
 		if (!m) return NONE;
 		if (typeof m === "string") return m;
+		// (The capture fetches a picture after the app has shown it, so its time comes a little late: before it, the first one.)
 		const now = clock.now();
-		let file;
+		let file = m[0]?.[1];
 		for (const [t, f] of m) if (t <= now) file = f;
 		return file ?? NONE;
 	}
@@ -402,16 +403,32 @@
 
 	const SKIP = new Set(["pine:menu", "pine:focus", "pine:service", "pine:connection"]);
 	/** The longest that nothing happens: a wait of the recording that was longer is cut to this. */
-	const LULL = 1100;
+	const LULL = 600;
+	/** The longest the hand waits before it moves: its way to the control is the moment an owner takes. */
+	const REACH = 200;
+	const isHand = (e) => e?.[1] === "act" && (e[2].do === "click" || e[2].do === "type") && !e[2].quiet;
+	/**
+	 * How long the player waits before an entry. The recording's own waits are not the story's: the capture
+	 * waited until the app was quiet before each step and before each checkpoint, and that is time in which
+	 * nothing happens. What is meant to stay on the screen is a hold, and it alone is waited for in full.
+	 */
+	function pause(i) {
+		const e = S.tl[i], before = S.tl[i - 1];
+		if (!before) return 0;
+		const gap = Math.max(0, e[0] - before[0]);
+		if (e[1] === "mark" && (e[2].checkpoint || e[2].end || e[2].hold)) return 0;
+		if (before[1] === "mark" && before[2].hold) return Math.min(gap, 150);
+		if (e[1] === "act") return isHand(e) ? Math.min(gap, REACH) : 0;
+		return Math.min(gap, LULL);
+	}
 	const marks = () => S.tl.map((e, i) => ({ i, t: e[0], ...(e[1] === "mark" ? e[2] : {}) })).filter((m) => m.checkpoint);
 	let playing;
 	/** About how long the part that starts at an entry plays: to its end, or to the next checkpoint. */
 	function lasts(from) {
 		let ms = 0;
-		for (let i = from + 1, t = S.tl[from][0]; i < S.tl.length; i++) {
-			const [at, kind, a] = S.tl[i];
-			ms += Math.min(Math.max(0, at - t), LULL);
-			t = at;
+		for (let i = from + 1; i < S.tl.length; i++) {
+			const [, kind, a] = S.tl[i];
+			ms += pause(i);
 			if (kind === "mark" && (a.checkpoint || a.end || a.feed)) break;
 			if (kind === "mark" && a.hold) ms += a.hold;
 			if (kind === "act") ms += a.quiet ? 0 : a.do === "type" ? 1100 + a.value.length * 36 : a.do === "click" ? 1150 : a.do === "rest" ? 600 : 0;
@@ -435,18 +452,19 @@
 		clock.set(S.tl[from]?.[0] ?? 0);
 		for (let i = from; i < S.tl.length; i++) {
 			const [t, kind, a, args] = S.tl[i];
-			const gap = t - clock.now();
-			if (gap > 0) {
+			const ms = i > from ? pause(i) : 0;
+			if (ms > 0 && t > clock.now()) {
 				clock.run(t);
-				await wait(Math.min(gap, LULL), mine);
+				await wait(ms, mine);
 				clock.stop();
 			}
 			clock.set(t);
 			if (kind === "send") { if (!SKIP.has(a)) emit(a, ...args); }
 			else if (kind === "act") {
-				// The hand does not leave the window when it is needed again in a moment.
-				const soon = a.do === "rest" && S.tl.slice(i + 1).find((e) => e[1] === "act" && (e[2].do === "click" || e[2].do === "type") && !e[2].quiet);
-				if (!(soon && soon[0] - t < 2600)) await act(a, mine);
+				// The hand does not leave the window when it is needed again in a moment (as the player plays it).
+				let soon = Infinity;
+				if (a.do === "rest") for (let j = i + 1, ms = 0; j < S.tl.length && ms < 2000; j++) { ms += pause(j); if (isHand(S.tl[j])) { soon = ms; break; } }
+				if (soon >= 2000) await act(a, mine);
 			}
 			else if (kind === "mark") {
 				if (a.checkpoint && i !== from) post("chapter", { name: (playing = a.checkpoint), ms: lasts(i) });

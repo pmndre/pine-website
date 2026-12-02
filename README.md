@@ -57,6 +57,14 @@ under /Users/Shared while it runs. Run it again when the app changes, then build
 | `code` | One conversation in a folder: a worktree, a diff, the terminal, a goal with its steps, the browser |
 | `swarm` | `/swarm` on the shop: main hands a translation into 12 languages to 12 sub-agents at once on one board, the overview shows them and three other agents that events wake meanwhile, and a sub-agent that did none of it checks the answer |
 
+To record from another pine checkout (a branch in a worktree of its own), name its folder:
+`npm run capture -- hero ../pine-next`.
+
+The player keeps the story moving: the capture waits for the app to be quiet before each step, and the player
+does not play that wait. Between two things the app does it waits at most 0.6 s, before the hand moves at most
+0.2 s, and before a checkpoint not at all. What should stay on the screen to be read is a `hold` in the
+capture, and only holds are waited for in full.
+
 A story has checkpoints, places it can be started from: the chapters beside a window, and each
 source of the events. To watch one alone, with the player's own pointer:
 
