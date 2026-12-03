@@ -615,7 +615,8 @@ new file mode 100644
 	const emit = (channel, ...args) => listeners[channel]?.forEach((fn) => { try { fn(...structuredClone(args)); } catch (e) { console.error("[live]", channel, e); } });
 	const asked = async (what) => { await world; await macro(); return what(); };
 	const nothing = () => asked(() => undefined);
-	const state = () => ({ ...structuredClone(base.state ?? {}), focused: true, connected: true, updates: false });
+	// (`views`: this window can show a view, so the sidebar's foot has the View button.)
+	const state = () => ({ ...structuredClone(base.state ?? {}), focused: true, connected: true, updates: false, views: true });
 	window.pine = {
 		state: () => asked(() => state()),
 		ready: () => void asked(() => (emit("pine:service", state().state), emit("pine:connection", true))),
