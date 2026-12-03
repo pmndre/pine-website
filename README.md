@@ -18,7 +18,11 @@ npm run build    # the site, into the top of the repository
 | `site/privacy/index.html` | The privacy text of pine's browser extension, at `/privacy/`: the Chrome Web Store listing names it. Keep it true to `extension/PRIVACY.md` in pine |
 | `site/src/style.css` | The grid, the type, the panels, the scroll effects |
 | `site/src/main.ts` | Puts the app's windows in, draws the pointer, keeps the lists beside them in step |
-| `site/public/app/reel.js` | The player: what the app's page has instead of a daemon |
+| `site/public/app/reel.js` | The player: what the app's page has instead of a daemon, in the recorded windows |
+| `site/public/app/live.js` | The live pine: what the app's page has instead of a daemon in the window visitors click through (02 · Try it) |
+| `site/public/app/live-swarm.json` | The `swarm` recording, made coder's: what its second turn plays (made by `scripts/live-swarm.mjs`) |
+| `site/public/app/live/` | The pictures in the live window: the water bill's two pages and the garden camera's frame |
+| `site/public/app/live-base.json`, `live-more.json` | What a real pine answered for settings, models, sources, the manual and the views, which live.js answers with (made by `scripts/live-base.mjs`) |
 | `site/public/app/view-clock.js` | The recording's clock for the frame the app's view panel runs a view in |
 | `site/public/_headers` | CORS for the app's scripts: the view's frame is sandboxed, so it loads them cross-origin |
 | `app/` | The Pine app's page and the recordings it plays (made by the capture) |
@@ -73,6 +77,44 @@ http://localhost:5173/app/index.html#story=code&at=diff
 ```
 
 What the player could not find in a recording it says in the console (`[reel] …`).
+
+## The live window
+
+The second section, Try it, shows the app too, but it plays no recording. `app/live.html` is the app's page
+with `live.js` in place of the player (vite.config.js makes it from `app/index.html`), and `live.js` acts as a
+small pine of its own. Its six agents (main, coder, payments, work, watchdog and scout) are made up, and each
+conversation is a list of turns: the owner's message or an event, the tool calls, the answer. The first time
+a visitor opens a conversation, live.js sends its turns as the daemon's events, so the app draws the work as
+it streams in. Then it opens the blocks of tool calls, and the side panel shows the agent's diff or a file
+from its folder. Anything a visitor writes gets an answer saying this pine has no model.
+
+The rest of what the app asks for (settings, models, sources, skills, the manual) comes from
+`live-base.json` and `live-more.json`, taken from a real pine:
+
+```bash
+pine init /tmp/pinehome --offline       # then a port and a token under "http" in its pine.json
+pine start --home /tmp/pinehome         # make the agents of live.js and a few sources in it
+node scripts/live-base.mjs http://127.0.0.1:<port> <token> /tmp/pinehome
+```
+
+The conversations, the agents' colors and the files in their folders are in `live.js` (`WORLD`,
+`WORKSPACE`). Clicking an agent in the list beside the window sends `postMessage({ live: "show", agent })`,
+and the window posts back which agent is in front. `app/live.html#agent=work` opens the window on one agent.
+
+A tool call can show a picture (`image` in a turn's work, a name in `PICTURES`), and so can a file in an
+agent's folder (its value in `WORKSPACE`). The pictures are in `site/public/app/live/`.
+
+Coder's second turn is a `/swarm`. It plays no turn of `live.js` but the `swarm` recording, which
+`scripts/live-swarm.mjs` turns into coder's: its events at their times, and what pine answered for the
+swarm and the boards meanwhile. When the board is up, the side panel closes and the view panel opens on the
+overview, pulled wide enough for the boards. Another agent in front brings the side panel back.
+
+```bash
+node scripts/live-swarm.mjs             # after npm run capture -- swarm
+```
+
+The page plays only the `events` recording, and the live window the `swarm` one. The capture still makes
+`hero`, `code` and `log`, but no window uses them.
 
 ## The grid
 

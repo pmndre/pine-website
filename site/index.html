@@ -49,27 +49,85 @@
 		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">Event-driven agents</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Local first · MIT</span>
 		<span style="--c: 7 / 10" class="hide-m">macOS · Linux · Windows</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="links"><a href="https://github.com/pmndre/pine">GitHub ↗</a><a href="#install">Install ↓</a></span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="links"><a href="https://github.com/pmndre/pine">GitHub ↗</a><a href="#try">Try it ↓</a><a href="#install">Install ↓</a></span>
 	</nav>
+</section>
 
-	<ol class="g show-list steps" aria-label="An agent for the bills">
-		<li class="on" data-show="make" style="--c: 1 / 4; --cm: 1 / 4; --cs: 1 / 3"><i>00.1</i><b>Make</b><span>Ask your main agent to create other agents.</span></li>
-		<li data-show="tell" style="--c: 4 / 7; --cm: 4 / 7; --cs: 3 / 5"><i>00.2</i><b>Chat</b><span>Give it instructions. Agents in pine know their manuals well.</span></li>
-		<li data-show="wake" style="--c: 7 / 10; --cm: 1 / 4; --cs: 1 / 3"><i>00.3</i><b>Wake</b><span>Agents wake up on subscribed events in realtime.</span></li>
-		<li data-show="due" style="--c: 10 / 13; --cm: 4 / 7; --cs: 3 / 5"><i>00.4</i><b>Respond</b><span>Your instructions tell it how to respond.</span></li>
-	</ol>
+<!-- ============================================================ 01 · DIFFERENT -->
+<section class="panel t-paper diff" aria-labelledby="diff-h">
+	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
-	<div class="g">
-		<div class="shot bleed-b" style="--w: 1280; --h: 720; --xs: 250; --ws: 560" data-reel="hero"></div>
+	<div class="g meta bottom-rule">
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">01 — What it is</span>
+		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Chat and code</span>
+		<span style="--c: 7 / 10" class="hide-m">Agents in a daemon</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">Woken by events</span>
+	</div>
+
+	<div class="g diff-head">
+		<h2 id="diff-h" class="h2" style="--c: 1 / 7; --cm: 1 / -1">Pine&rsquo;s agents start work when something happens.</h2>
+		<p class="small" style="--c: 8 / 13; --cm: 1 / -1">You chat with a Pine agent as you would in Claude Code, Codex or Cursor: it reads and writes files, runs code, and uses MCP servers and skills. Those harnesses start when you type, and some run a task on a schedule. Pine also keeps its agents running in a daemon, each with a job of its own, and wakes one when a letter lands in a folder, someone writes in Slack, a sensor reports or a feed has news.</p>
+	</div>
+
+	<div class="g diff-cols">
+		<div class="diff-col" style="--c: 1 / 7; --cm: 1 / -1">
+			<p class="diff-h"><span>Only in Pine</span><i>Other harnesses don&rsquo;t have these</i></p>
+			<ol class="diff-list">
+				<li><i>01.1</i><b>Agents wake on events</b><span>There are 21 kinds of source, among them folders, mail, Slack, Telegram, Discord, webhooks, feeds, calendars, MQTT, cameras and serial ports. An agent subscribes to a source and hears of each event within seconds.</span><em><s>Others</s> start when you type, or on a schedule</em></li>
+				<li><i>01.2</i><b>Agents keep running</b><span>A daemon runs them whether the app is open or not. Each agent has its own instructions, memory, folder, model and tools, and does its job until you stop it.</span><em><s>Others</s> end the session when you close it</em></li>
+				<li><i>01.3</i><b>You set it up by asking</b><span>Tell the main agent what you want. It makes other agents, each with a task of its own, and adds the sources, schedules and MCP servers they need. You confirm each one before it is added.</span><em><s>Others</s> are set up in JSON or YAML files</em></li>
+				<li><i>01.4</i><b>Trust by where text came from</b><span>Your own messages get the agent&rsquo;s full tools. Text that someone else wrote, in a mail, a web page or a Slack message, is only data. Once a conversation has read some, the agent asks you before it sends anything out.</span><em><s>Others</s> let a model judge each tool call, or don&rsquo;t check</em></li>
+			</ol>
+		</div>
+		<div class="diff-col" style="--c: 7 / 13; --cm: 1 / -1">
+			<p class="diff-h"><span>Also in Pine</span><i>What you know from other harnesses, taken further</i></p>
+			<ol class="diff-list">
+				<li><i>01.5</i><b>Coding</b><span>Each conversation gets a folder or a git worktree, so several agents can work in one repo without getting in each other&rsquo;s way. The app has diffs, an editor, a terminal and a browser, and <code>/undo</code> takes back your last message along with the files it changed.</span></li>
+				<li><i>01.6</i><b>Teams of agents</b><span>Agents hand work to each other, run sub-agents in parallel and share task boards, so no two do the same thing. <code>/swarm</code> has one agent lead a job across a board, and <code>/goal</code> keeps an agent at it until a judge agrees the goal is met.</span></li>
+				<li><i>01.7</i><b>The system&rsquo;s sandbox</b><span>Pine sandboxes agents with sandbox-exec on macOS and bubblewrap on Linux. Each agent has a mode: <em>manual</em> asks before every change, <em>safe</em> keeps it in its own folders, <em>auto</em> asks only before critical actions, <em>bypass</em> never asks, and <em>plan</em> only looks.</span></li>
+				<li><i>01.8</i><b>Local models, or cloud subscriptions</b><span>Run a model on your own machine through LM Studio, Ollama or llama.cpp, or use a Claude, ChatGPT or Copilot subscription or an API key from one of 43 providers. Each agent can have a different one.</span></li>
+				<li><i>01.9</i><b>Desktop, terminal, phone</b><span>The desktop app, the terminal UI, the phone app, the web client and Telegram all reach the same agents. Pine runs on your machine and is MIT licensed.</span></li>
+			</ol>
+		</div>
 	</div>
 </section>
 
-<!-- ============================================================ 01 · EVENTS -->
+<!-- ============================================================ 02 · TRY -->
+<section class="panel t-dark try" id="try" aria-labelledby="try-h">
+	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+	<div class="g meta bottom-rule">
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">02 — Try it</span>
+		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">The Pine app</span>
+		<span style="--c: 7 / 10" class="hide-m">With made-up agents</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">Click anything</span>
+	</div>
+
+	<div class="g try-body">
+		<div class="side-note" style="--c: 1 / 4; --cm: 1 / -1">
+			<h2 id="try-h" class="h3">This is Pine.<br>Click around.</h2>
+			<p class="small dim try-lead">Each agent has one job. Pick one to open its conversation, with the tool calls showing.</p>
+			<ol class="show-list still use-cases" aria-label="Agents">
+				<li data-agent="main"><i>02.1</i><b>Main</b><span><em>main</em> set up the other five. In your own Pine, you ask main for new agents.</span></li>
+				<li data-agent="coder"><i>02.2</i><b>Code</b><span><em>coder</em> fixes the Apple Pay bug that <em>work</em> handed it, in a worktree of its own, and runs the tests.</span></li>
+				<li data-agent="payments"><i>02.3</i><b>Bills</b><span><em>payments</em> reads each letter the scanner saves, notes what is due, and asks whether to pay it in your browser.</span></li>
+				<li data-agent="work"><i>02.4</i><b>Slack to Telegram</b><span><em>work</em> answers questions in Slack, hands bugs to coder and tells you on Telegram what needs you.</span></li>
+				<li data-agent="watchdog"><i>02.5</i><b>The house</b><span><em>watchdog</em> gets the cameras&rsquo; clips over FTP, learns who lives in the house, and sends an alarm to Telegram when something is off.</span></li>
+				<li data-agent="scout"><i>02.6</i><b>Releases</b><span><em>scout</em> reads the Node.js release feed and tells you when a release affects the shop.</span></li>
+			</ol>
+			<p class="small dim try-note">Tabs, the sidebar, Settings and the side panel all work. You can write to an agent, but there is no model behind this one, so it can&rsquo;t do what you ask.</p>
+		</div>
+		<div class="shot bleed-r" style="--w: 1280; --h: 800; --xs: 250; --ws: 560; --c: 4 / 13; --cm: 1 / -1" data-live="main"></div>
+	</div>
+	<div class="g pad-b"></div>
+</section>
+
+<!-- ============================================================ 03 · EVENTS -->
 <section class="panel t-light events" aria-labelledby="events-h">
 	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">01 — Events</span>
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">03 — Events</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Something happens</span>
 		<span style="--c: 7 / 10" class="hide-m">A subscription wakes an agent</span>
 		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">→ It goes to work</span>
@@ -84,139 +142,40 @@
 		</div>
 		<div class="stage" style="--c: 8 / 13; --cm: 2 / 6; --cs: 1 / -1">
 			<div class="show-cap" aria-live="polite">
-				<p class="on" data-show="ev-mail"><i>01.01</i>A mail arrives. postie says what it asks of you.</p>
-				<p data-show="ev-slack"><i>01.02</i>Somebody asks in #deploys. ops looks into it.</p>
-				<p data-show="ev-telegram"><i>01.03</i>You ask from your phone. main answers there.</p>
-				<p data-show="ev-discord"><i>01.04</i>A bug report in #bugs. reviewer reads the code.</p>
-				<p data-show="ev-matrix"><i>01.05</i>Mum asks in Family. postie tells you.</p>
-				<p data-show="ev-github"><i>01.06</i>A pull request opens. reviewer reads it.</p>
-				<p data-show="ev-downloads"><i>01.07</i>A letter lands in Downloads. postie reads it.</p>
-				<p data-show="ev-feed"><i>01.08</i>A release is out. scout reads its notes.</p>
-				<p data-show="ev-calendar"><i>01.09</i>An appointment moves. main sees the clash.</p>
-				<p data-show="ev-fridge"><i>01.10</i>A price drops. scout tells you.</p>
-				<p data-show="ev-mqtt"><i>01.11</i>The washer goes quiet. watchdog says it is done.</p>
-				<p data-show="ev-modbus"><i>01.12</i>The battery is full. watchdog says what to run.</p>
-				<p data-show="ev-serial"><i>01.13</i>The soil is dry. watchdog says water it.</p>
-				<p data-show="ev-syslog"><i>01.14</i>Somebody tries passwords on the router. ops says how to stop it.</p>
-				<p data-show="ev-onvif"><i>01.15</i>Motion at the door, and nobody is home. watchdog keeps watching.</p>
-				<p data-show="ev-smtp"><i>01.16</i>The NAS mails a disk warning. ops reads it.</p>
-				<p data-show="ev-ftp"><i>01.17</i>The scanner uploads a letter. postie reads it.</p>
-				<p data-show="ev-stream"><i>01.18</i>A build fails. ops finds the test.</p>
-				<p data-show="ev-command"><i>01.19</i>The disk fills up. ops finds what filled it.</p>
-				<p data-show="ev-presence"><i>01.20</i>A phone comes home. watchdog knows whose.</p>
-				<p data-show="ev-system"><i>01.21</i>The Mac wakes. main says what you missed.</p>
-				<p data-show="ev-yours"><i>01.22</i>A device of your own? Hand main its protocol.</p>
+				<p class="on" data-show="ev-mail"><i>03.01</i>A mail arrives. postie says what it asks of you.</p>
+				<p data-show="ev-slack"><i>03.02</i>Somebody asks in #deploys. ops looks into it.</p>
+				<p data-show="ev-telegram"><i>03.03</i>You ask from your phone. main answers there.</p>
+				<p data-show="ev-discord"><i>03.04</i>A bug report in #bugs. reviewer reads the code.</p>
+				<p data-show="ev-matrix"><i>03.05</i>Mum asks in Family. postie tells you.</p>
+				<p data-show="ev-github"><i>03.06</i>A pull request opens. reviewer reads it.</p>
+				<p data-show="ev-downloads"><i>03.07</i>A letter lands in Downloads. postie reads it.</p>
+				<p data-show="ev-feed"><i>03.08</i>A release is out. scout reads its notes.</p>
+				<p data-show="ev-calendar"><i>03.09</i>An appointment moves. main sees the clash.</p>
+				<p data-show="ev-fridge"><i>03.10</i>A price drops. scout tells you.</p>
+				<p data-show="ev-mqtt"><i>03.11</i>The washer goes quiet. watchdog says it is done.</p>
+				<p data-show="ev-modbus"><i>03.12</i>The battery is full. watchdog says what to run.</p>
+				<p data-show="ev-serial"><i>03.13</i>The soil is dry. watchdog says water it.</p>
+				<p data-show="ev-syslog"><i>03.14</i>Somebody tries passwords on the router. ops says how to stop it.</p>
+				<p data-show="ev-onvif"><i>03.15</i>Motion at the door, and nobody is home. watchdog keeps watching.</p>
+				<p data-show="ev-smtp"><i>03.16</i>The NAS mails a disk warning. ops reads it.</p>
+				<p data-show="ev-ftp"><i>03.17</i>The scanner uploads a letter. postie reads it.</p>
+				<p data-show="ev-stream"><i>03.18</i>A build fails. ops finds the test.</p>
+				<p data-show="ev-command"><i>03.19</i>The disk fills up. ops finds what filled it.</p>
+				<p data-show="ev-presence"><i>03.20</i>A phone comes home. watchdog knows whose.</p>
+				<p data-show="ev-system"><i>03.21</i>The Mac wakes. main says what you missed.</p>
+				<p data-show="ev-yours"><i>03.22</i>A device of your own? Hand main its protocol.</p>
 			</div>
 			<div class="shot" style="--w: 720; --h: 760; --wp: 440; --hp: 620" data-reel="events" data-apart></div>
 		</div>
 	</div>
 </section>
 
-<!-- ============================================================ TICKER -->
-<section class="panel t-black ticker" aria-label="The event log">
-	<div class="guides g"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-	<div class="g meta">
-		<span style="--c: 1 / 4; --cm: 1 / 4; --cs: 1 / 3">Log · live</span>
-		<span style="--c: 10 / 13; --cm: 4 / 7; --cs: 3 / 5" class="r">Events, as they happen</span>
-	</div>
-	<p class="run" data-drift aria-hidden="true"><span>08:12:04 scans/added → mrbanks</span><span>08:12:31 mqtt/message → watchdog</span><span>08:13:02 github/received → reviewer</span><span>08:13:40 syslog/line → ops</span><span>08:14:11 mail/mail → postie</span><span>08:14:58 fridge/changed → scout</span></p>
-	<div class="g">
-		<div class="shot" style="--w: 1120; --h: 380; --wp: 640; --hp: 420" data-reel="log"></div>
-	</div>
-	<div class="g meta">
-		<span style="--c: 1 / 4; --cm: 1 / 4; --cs: 1 / 3">No agent polls</span>
-		<span style="--c: 10 / 13; --cm: 4 / 7; --cs: 3 / 5" class="r">A subscription is one route</span>
-	</div>
-</section>
-
-<!-- ============================================================ 02 · CODE -->
-<section class="panel t-dark code" aria-labelledby="code-h">
-	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
-	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">02 — Code</span>
-		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">You ask for a change</span>
-		<span style="--c: 7 / 10" class="hide-m">It writes, runs and tests</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">You see what it did</span>
-	</div>
-
-	<div class="g">
-		<h2 id="code-h" class="mega" aria-label="Code"><span data-drift>Code</span></h2>
-	</div>
-
-	<div class="g layered">
-		<div class="side-note" style="--c: 1 / 3; --cm: 1 / -1">
-			<p class="h3">You ask.<br>It writes<br>the code.</p>
-			<ol class="show-list">
-					<li class="on" data-show="folder"><i>02.1</i><b>Folder</b><span>Open one. The conversation works in it.</span></li>
-					<li data-show="worktree"><i>02.2</i><b>Worktree</b><span>Worktrees allow multiple agents to work safely on the same repo.</span></li>
-					<li data-show="diff"><i>02.3</i><b>Diff</b><span>Changes can be inspected at any time.</span></li>
-					<li data-show="run"><i>02.4</i><b>Run<em aria-hidden="true">▶</em></b><span>Pine has a terminal inbuilt. Agents wake and react to the commands you run.</span></li>
-					<li data-show="steps"><i>02.5</i><b>Steps</b><span>It keeps a list of steps, and ticks them off.</span></li>
-					<li data-show="goal"><i>02.6</i><b>Goal</b><span>Goals are checked by blind judges that qualify the results.</span></li>
-					<li data-show="browser"><i>02.7</i><b>Browser</b><span>Pine ships with an inbuilt browser.</span></li>
-				</ol>
-		</div>
-		<div class="shot bleed-r" style="--w: 1280; --h: 800; --xs: 250; --ws: 560; --c: 3 / 13; --cm: 1 / -1" data-reel="code"></div>
-	</div>
-	<div class="g pad-b"></div>
-</section>
-
-<!-- ============================================================ 03 · SWARM -->
-<section class="panel t-light swarm" aria-labelledby="swarm-h">
-	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
-	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">03 — Swarm</span>
-		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">One job, many agents</span>
-		<span style="--c: 7 / 10" class="hide-m">Shared on one board</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">Checked before it's done</span>
-	</div>
-
-	<div class="g">
-		<h2 id="swarm-h" class="mega" aria-label="Swarm"><span data-drift>Swarm</span></h2>
-	</div>
-
-	<div class="g layered">
-		<div class="side-note" style="--c: 1 / 3; --cm: 1 / -1">
-			<p class="h3">Agent swarms:<br>fan your most complex tasks out.</p>
-			<ol class="show-list">
-				<li class="on" data-show="swarm"><i>03.1</i><b>Swarm</b><span>Complex work can be fanned out to multiple agents in parallel.</span></li>
-				<li data-show="overview"><i>03.2</i><b>Overview</b><span>All of pine at a glance: who works on what, right now.</span></li>
-				<li data-show="board"><i>03.3</i><b>Board</b><span>Message boards for agents are inbuilt.</span></li>
-				<li data-show="check"><i>03.4</i><b>Check</b><span>Blind judges check against the results.</span></li>
-			</ol>
-		</div>
-		<div class="shot bleed-r" style="--w: 1280; --h: 800; --xs: 250; --ws: 560; --c: 3 / 13; --cm: 1 / -1" data-reel="swarm"></div>
-	</div>
-	<div class="g pad-b"></div>
-</section>
-
-<!-- ============================================================ 04 · MODES -->
-<section class="panel t-mid modes" aria-labelledby="modes-h">
-	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
-	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3" id="modes-h">04 — Reach</span>
-		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">You say how far</span>
-		<span style="--c: 7 / 10" class="hide-m">The system enforces it</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">sandbox-exec · bwrap</span>
-	</div>
-
-	<ol class="stack">
-		<li class="solid"><span class="w" data-drift>Safe</span><span class="g note"><span style="--c: 10 / 13; --cm: 4 / 7; --cs: 2 / 5"><b>01</b>Asks before anything leaves the sandbox.</span></span></li>
-		<li class="line"><span class="w" data-drift="-1">Manual</span><span class="g note"><span style="--c: 10 / 13; --cm: 4 / 7; --cs: 2 / 5"><b>02</b>Asks before each actions.</span></span></li>
-		<li class="white"><span class="w" data-drift>Auto</span><span class="g note"><span style="--c: 10 / 13; --cm: 4 / 7; --cs: 2 / 5"><b>03</b>Asks when it matters.</span></span></li>
-		<li class="line"><span class="w" data-drift="-1">Bypass</span><span class="g note"><span style="--c: 10 / 13; --cm: 4 / 7; --cs: 2 / 5"><b>04</b>Never asks.</span></span></li>
-	</ol>
-</section>
-
-<!-- ============================================================ 05 · INSTALL -->
+<!-- ============================================================ 04 · INSTALL -->
 <section class="panel t-paper install" id="install" aria-labelledby="install-h">
 	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">05 — Install</span>
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">04 — Install</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Your machine</span>
 		<span style="--c: 7 / 10" class="hide-m">Your models, or anyone's</span>
 		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">MIT</span>
@@ -237,7 +196,7 @@
 					<button type="button" role="tab" data-os="linux" aria-selected="false">Linux</button>
 					<button type="button" role="tab" data-os="phone" aria-selected="false">Phone</button>
 				</span>
-				<i>05.1</i>
+				<i>04.1</i>
 			</div>
 
 			<div class="dl-os" data-os="mac">
@@ -298,7 +257,7 @@
 					<p class="dl-note">The AppImage runs where it lies: <code>chmod +x</code> it first.</p>
 				</div>
 			</div>
-			<div class="dl-os" data-os="phone" data-phone="android" hidden>
+			<div class="dl-os" data-os="phone" data-phone="ios" hidden>
 				<div class="dl-main">
 					<p class="card-big">Pine on your phone<span data-only="android">Android 8+ · <em data-dl-version>latest</em> · not on the Play Store</span><span data-only="ios">iPhone · iOS 17+ · on the App Store</span></p>
 					<a class="dl-btn" data-only="android" data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">Download APK<b>↓</b></a>
@@ -317,7 +276,7 @@
 		</div>
 
 		<div class="card grey" style="--c: 1 / 10; --cm: 1 / -1">
-			<p class="card-h"><span>Command line · Node 24+</span><i>05.2</i></p>
+			<p class="card-h"><span>Command line · Node 24+</span><i>04.2</i></p>
 			<div class="cmd">
 				<code><span>$</span> npm install -g @pmndre/pine</code>
 				<code><span>$</span> pine init</code>
@@ -325,7 +284,7 @@
 			</div>
 		</div>
 		<a class="card outline" style="--c: 10 / 13; --cm: 1 / -1" href="https://github.com/pmndre/pine">
-			<p class="card-h"><span>Source</span><i>05.3</i></p>
+			<p class="card-h"><span>Source</span><i>04.3</i></p>
 			<p class="card-big">GitHub<span>pmndre/pine ↗</span></p>
 		</a>
 	</div>

@@ -10,6 +10,8 @@ import { defineConfig } from "vite";
 // as pine builds them and the recordings it plays (both made by scripts/capture.mjs), and the player,
 // site/public/app/reel.js, which a build copies there. `vite dev` serves that folder too.
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+/** The app's page, with the live pine (live.js) where the player (reel.js) is. */
+const livePage = (html) => html.replace(/src="\.\/reel\.js(\?v=[0-9a-f]+)?"/, 'src="./live.js"').replace("<title>Pine</title>", "<title>Pine, live</title>");
 const app = () => ({
 	name: "pine-app",
 	configureServer(server) {
@@ -17,9 +19,14 @@ const app = () => ({
 			let url = (req.url ?? "").split("?")[0];
 			if (!url.startsWith("/app/")) return next();
 			if (url === "/app/") url = "/app/index.html";
+			// The live window is the app's page with the live pine in place of the player (live.js, site/public/app).
+			if (url === "/app/live.html") {
+				res.writeHead(200, { "content-type": "text/html", "cache-control": "no-cache" });
+				return void res.end(livePage(fs.readFileSync(path.join(import.meta.dirname, "app", "index.html"), "utf8")));
+			}
 			const file = path.join(import.meta.dirname, decodeURIComponent(url));
-			// (The player is the site's own file: Vite serves it from site/public.)
-			if (url === "/app/reel.js" || !file.startsWith(path.join(import.meta.dirname, "app")) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
+			// (The player, the live pine and their files are the site's own: Vite serves them from site/public.)
+			if (fs.existsSync(path.join(import.meta.dirname, "site", "public", decodeURIComponent(url))) || !file.startsWith(path.join(import.meta.dirname, "app")) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
 			res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream", "cache-control": "no-cache", "access-control-allow-origin": "*" });
 			fs.createReadStream(file).pipe(res);
 		});
@@ -28,8 +35,10 @@ const app = () => ({
 	// keep such a file for hours: the pages that load them name them with their content's hash, so that a new
 	// player is a new address, and a visitor who was here before never plays new recordings with an old one.
 	closeBundle() {
+		const page = path.join(import.meta.dirname, "app", "index.html");
+		if (fs.existsSync(page)) fs.writeFileSync(path.join(import.meta.dirname, "app", "live.html"), livePage(fs.readFileSync(page, "utf8")));
 		const hash = (name) => createHash("sha256").update(fs.readFileSync(path.join(import.meta.dirname, "app", name))).digest("hex").slice(0, 10);
-		for (const [page, name] of [["index.html", "reel.js"], ["view.html", "view-clock.js"]]) {
+		for (const [page, name] of [["index.html", "reel.js"], ["live.html", "live.js"], ["view.html", "view-clock.js"]]) {
 			const file = path.join(import.meta.dirname, "app", page);
 			if (!fs.existsSync(file)) continue;
 			const re = new RegExp(`src="\\./${name.replace(".", "\\.")}(\\?v=[0-9a-f]+)?"`);

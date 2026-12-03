@@ -26,7 +26,7 @@ const FOLLOW: Array<[string, "page" | "top" | "pass" | "arrive" | "enter"]> = [
 	[".hatch .fill", "page"], // the whole page, top to bottom
 	[".crop", "top"], // the first screen
 	["[data-drift]", "pass"], // from coming in at the bottom to leaving at the top
-	[".hero .shot, .events .shot, .layered .shot", "arrive"], // from coming in to standing in the middle
+	[".events .shot, .try .shot", "arrive"], // from coming in to standing in the middle
 	[".src, .stats li", "enter"], // while it comes in
 ];
 const timelines = CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: cover");
@@ -257,6 +257,36 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	}, { threshold: 0.3 }).observe(shot);
 }
 
+// The live window: the app with a small pine of its own (app/live.js), which the visitor works themselves. The
+// list beside it names its agents: a click brings one to the front, and the window says which one is.
+for (const shot of document.querySelectorAll<HTMLElement>("[data-live]")) {
+	const list = [...(shot.closest("section")?.querySelectorAll<HTMLElement>("[data-agent]") ?? [])];
+	const fit = () => shot.style.setProperty("--s", String(shot.clientWidth / num(shot, "--wv", 1280)));
+	const win = shot.appendChild(Object.assign(document.createElement("div"), { className: "win" }));
+	fit();
+	new ResizeObserver(fit).observe(shot);
+	let frame: HTMLIFrameElement | undefined;
+	const mark = (agent: string) => { for (const li of list) li.classList.toggle("on", li.dataset.agent === agent); };
+	mark(shot.dataset.live ?? "");
+	addEventListener("message", (e) => {
+		const said = e.data as { live?: string; agent?: string };
+		if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !said?.live) return;
+		if (said.live === "ready") (frame.classList.add("on"), shot.classList.add("live"));
+		else if (said.live === "agent" && said.agent) mark(said.agent);
+	});
+	for (const li of list) li.addEventListener("click", () => {
+		mark(li.dataset.agent!);
+		frame?.contentWindow?.postMessage({ live: "show", agent: li.dataset.agent }, location.origin);
+	});
+	// Loaded when it comes near the screen: until then it costs nothing.
+	new IntersectionObserver(([e], o) => {
+		if (!e.isIntersecting) return;
+		o.disconnect();
+		frame = Object.assign(document.createElement("iframe"), { className: "app", title: "The Pine app, live: click around", src: `/app/live.html#agent=${shot.dataset.live ?? "main"}` });
+		win.append(frame);
+	}, { rootMargin: "50% 0px" }).observe(shot);
+}
+
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
 	button.addEventListener("click", async () => {
 		try {
@@ -293,7 +323,8 @@ if (card) {
 	const guessed: Os | null = ios || android ? "phone" : /Windows/.test(ua) ? "win" : /Mac OS X|Macintosh/.test(ua) ? "mac" : /Linux|X11/.test(ua) ? "linux" : null;
 	const os = forced ?? guessed ?? "mac";
 	const phone = card.querySelector<HTMLElement>('.dl-os[data-os="phone"]');
-	if (phone) phone.dataset.phone = ios ? "ios" : "android";
+	// (The App Store first: only an Android phone gets the APK in its place.)
+	if (phone) phone.dataset.phone = android && !ios ? "android" : "ios";
 	// Sending the page to a computer means something only on a phone.
 	if (guessed !== "phone") card.querySelector(".dl-share")?.setAttribute("hidden", "");
 	show(os);

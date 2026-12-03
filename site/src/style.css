@@ -101,7 +101,7 @@ main { padding-top: var(--m); }
 
 /* ---------------------------------------------------------------- type */
 
-.mono, .meta, .src, .stats em, .stats i, .feats i, .card-h, .note b { font-family: var(--mono); }
+.mono, .meta, .src, .stats em, .stats i, .card-h { font-family: var(--mono); }
 
 .meta {
 	align-items: center;
@@ -187,15 +187,67 @@ main { padding-top: var(--m); }
 .links a { transition: opacity 0.25s var(--ease); }
 .links a:hover { opacity: 0.6; }
 
-.hero .shot { margin-top: calc(var(--u) * 2); }
-/* The steps of the hero's show, in a row: each over its own three columns. */
-.show-list.steps { display: grid; margin-top: calc(var(--u) * 5); row-gap: 0; }
-.show-list.steps li { padding: calc(var(--u) * 2) 0 calc(var(--u) * 3); background: none; box-shadow: inset 0 1px 0 var(--line); }
-.show-list.steps li::after { top: 0; bottom: auto; }
-.show-list.steps li span { max-height: none; min-height: 0; opacity: 0.55; margin-top: 4px; }
-.show-list.steps li.on span { max-height: none; min-height: 0; opacity: 0.8; margin-top: 4px; }
+/* ---------------------------------------------------------------- 01 · what it is
+   What pine has that other harnesses don't, beside what they all have and pine does better: two lists on one
+   rule, each item a heading, its text, and (for the first) what the others do instead. */
 
-/* ---------------------------------------------------------------- 01 · events */
+.diff-head { padding-top: calc(var(--u) * 6); padding-bottom: calc(var(--u) * 6); row-gap: calc(var(--u) * 3); align-items: end; }
+.diff-head .small { max-width: 60ch; }
+.diff-cols { padding-bottom: calc(var(--u) * 6); row-gap: calc(var(--u) * 6); }
+.diff-h {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 16px;
+	padding-bottom: calc(var(--u) * 1.5);
+	font: 500 11px/1 var(--mono);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 2px no-repeat;
+}
+.diff-h span { font-weight: 700; }
+.diff-h i { font-style: normal; color: var(--dim); }
+.diff-list li {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr);
+	column-gap: 0;
+	row-gap: 6px;
+	padding: calc(var(--u) * 2) 0 calc(var(--u) * 2.5);
+	background: linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
+}
+.diff-list i { grid-row: 1 / 4; font: 500 11px/24px var(--mono); font-style: normal; color: var(--dim); }
+.diff-list b { font-size: 20px; line-height: 24px; font-weight: 720; letter-spacing: -0.02em; }
+.diff-list span { font-size: 14px; line-height: 20px; color: var(--dim); max-width: 54ch; text-wrap: pretty; }
+.diff-list span em { font-style: normal; color: var(--ink); }
+.diff-list code { font: 500 12px/1 var(--mono); color: var(--ink); }
+.diff-list > li > em { font: 500 11px/16px var(--mono); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
+.diff-list > li > em s { text-decoration: none; padding: 1px 6px; margin-right: 8px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* ---------------------------------------------------------------- 02 · try it
+   The app, live: the agents it holds listed beside it, each the window's way to that agent's conversation. */
+
+.pad-b { height: calc(var(--u) * 6); }
+.stage { min-width: 0; }
+/* The window runs out to the panel's right edge. */
+.bleed-r { margin-right: calc(var(--p) * -1); border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+@media (max-width: 1023px) { .bleed-r { margin-right: 0; border-radius: 10px !important; } }
+.try-body { padding-top: calc(var(--u) * 6); row-gap: calc(var(--u) * 5); align-items: start; }
+.try .side-note { padding-top: 0; position: sticky; top: var(--m); }
+.try .side-note .h3 { margin-bottom: calc(var(--u) * 2); }
+.try-lead { margin-bottom: calc(var(--u) * 4); }
+.try-note { margin-top: calc(var(--u) * 3); }
+.use-cases li span em { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--white); opacity: 0.9; }
+/* The one in front in the window: its line is drawn whole, nothing runs out. */
+.use-cases li.on::after { animation: none; transform: scaleX(1); }
+.use-cases li:hover { color: inherit; }
+/* The window takes the pointer and the keys: it is the app, not a picture of it. */
+.shot[data-live] .win iframe { pointer-events: auto; }
+@media (max-width: 1023px) {
+	.try .side-note { position: static; }
+	.try .use-cases { --lines: 2; }
+}
+
+/* ---------------------------------------------------------------- 03 · events */
 
 .events .body { position: relative; padding-top: calc(var(--u) * 6); padding-bottom: calc(var(--u) * 6); row-gap: calc(var(--u) * 6); align-items: start; }
 .vword {
@@ -256,113 +308,6 @@ main { padding-top: var(--m); }
 	.src { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 639px) { .src { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-/* ---------------------------------------------------------------- ticker */
-
-.ticker .run {
-	width: max-content;
-	display: flex;
-	white-space: nowrap;
-	font-size: 10cqw;
-	font-weight: 850;
-	font-stretch: 62%;
-	text-transform: uppercase;
-	line-height: 0.82;
-	letter-spacing: -0.01em;
-	padding: calc(var(--u) * 2) 0 calc(var(--u) * 1);
-}
-.run span { padding-right: 0.5em; }
-.run span::after { content: "■"; font-size: 0.4em; vertical-align: 0.6em; padding-left: 0.5em; color: rgb(255 255 255 / 0.35); }
-.ticker .meta { color: var(--dim); }
-.ticker .shot { margin: calc(var(--u) * 2) 0 calc(var(--u) * 1); }
-
-/* ---------------------------------------------------------------- 02 · code */
-
-.mega {
-	font-size: 35cqw;
-	font-weight: 900;
-	font-stretch: 125%;
-	text-transform: uppercase;
-	letter-spacing: -0.05em;
-	line-height: 0.74;
-	white-space: nowrap;
-	margin-top: calc(var(--u) * 3);
-	margin-left: -0.035em;
-}
-.mega span { display: block; }
-.layered { margin-top: -10cqw; position: relative; align-items: end; row-gap: calc(var(--u) * 5); }
-/* The window lies over the big word by 10cqw. The list beside it does not: where it is higher than what is left
-   of the window's height, the row grows and the window overlaps the word by less. */
-.side-note { padding-top: calc(10cqw + var(--u) * 4); padding-bottom: 0; align-self: end; }
-.side-note .h3 { margin-bottom: calc(var(--u) * 5); }
-/* Two columns are narrow for it in a window that is not wide: there it has three, and the app's window nine. */
-@media (min-width: 1024px) and (max-width: 1439px) {
-	.layered .side-note { grid-column: 1 / 4; }
-	.layered .shot { grid-column: 4 / -1; }
-}
-.pad-b { height: calc(var(--u) * 6); }
-.stage { min-width: 0; }
-.bleed-r { margin-right: calc(var(--p) * -1); border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
-
-.feats { margin-top: calc(var(--u) * 6); padding-bottom: calc(var(--u) * 6); row-gap: calc(var(--u) * 4); }
-.feats li {
-	display: flex;
-	flex-direction: column;
-	gap: calc(var(--u) * 1);
-	padding-top: calc(var(--u) * 2);
-	background: linear-gradient(var(--white), var(--white)) 0 0 / 32px 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat;
-}
-.feats i { font-style: normal; font-size: 11px; color: var(--dim); }
-.feats b { font-size: 24px; font-weight: 760; letter-spacing: -0.02em; line-height: 1.1; }
-.feats span { font-size: 14px; line-height: 20px; color: var(--dim); max-width: 32ch; }
-
-@media (max-width: 1023px) {
-	.layered { margin-top: -10cqw; }
-	.side-note { order: 2; padding-top: 0; }
-	.bleed-r { margin-right: 0; border-radius: 10px !important; }
-}
-
-/* ---------------------------------------------------------------- 03 · modes */
-
-.stack { padding-bottom: calc(var(--u) * 2); }
-.stack li {
-	position: relative;
-	overflow: clip;
-	background: linear-gradient(var(--line), var(--line)) var(--p) 100% / calc(100% - 2 * var(--p)) 1px no-repeat;
-}
-.stack li:last-child { background: none; }
-.stack .w {
-	display: block;
-	padding-inline: var(--p);
-	font-size: 27cqw;
-	font-weight: 900;
-	font-stretch: 62%;
-	text-transform: uppercase;
-	letter-spacing: -0.015em;
-	line-height: 0.76;
-	padding-top: 0.035em;
-	white-space: nowrap;
-	margin-left: -0.02em;
-}
-.stack .solid .w { color: var(--ink); }
-.stack .white .w { color: var(--white); }
-.stack .line .w { color: transparent; -webkit-text-stroke: max(1.5px, 0.12cqw) var(--ink); }
-.note {
-	position: absolute;
-	inset: calc(var(--u) * 2) 0 auto;
-	pointer-events: none;
-}
-.note > span {
-	display: flex;
-	gap: 16px;
-	font-size: 14px;
-	line-height: 20px;
-	font-weight: 600;
-	padding: 12px 16px;
-	background: var(--paper);
-	border-radius: 8px;
-}
-.note b { font-size: 11px; font-weight: 500; color: var(--dim); line-height: 20px; }
 
 /* ---------------------------------------------------------------- 04 · install */
 
@@ -557,14 +502,6 @@ a.card:hover { transform: translateY(-4px); }
 
 :root { --ease: cubic-bezier(.2, .8, .2, 1); }
 
-/* How far the big words go while their panel passes the screen: --from and --to. */
-.mega [data-drift] { --from: 18cqw; --to: -38cqw; }
-/* (The swarm's word comes in from the other side than the code's just above it.) */
-.swarm .mega [data-drift] { --from: -38cqw; --to: 18cqw; }
-.stack [data-drift] { --from: -14cqw; --to: 14cqw; }
-.stack [data-drift="-1"] { --from: 14cqw; --to: -14cqw; }
-/* (The line is many screens long. It goes by less than one screen's width while it passes: a drift, not a rush.) */
-.run[data-drift] { --from: 4cqw; --to: -76cqw; }
 
 :is(.moves, .scrolls) :is([data-drift], .crop, .shot, .hatch .fill) { will-change: transform; }
 
@@ -580,7 +517,7 @@ a.card:hover { transform: translateY(-4px); }
 .scrolls .crop { animation: lag linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
 @keyframes lag { to { transform: translateY(calc(var(--u) * 3)); } }
 /* A window rises into place as it comes in, until it stands in the middle of the screen. */
-.scrolls :is(.hero, .events, .layered) .shot { animation: arrive linear both; animation-timeline: view(); animation-range: cover 0% cover 50%; }
+.scrolls :is(.events, .try) .shot { animation: arrive linear both; animation-timeline: view(); animation-range: cover 0% cover 50%; }
 @keyframes arrive { from { transform: translateY(calc(var(--u) * 4)); } to { transform: none; } }
 /* A list's rules draw themselves while it comes in. */
 .scrolls :is(.src, .stats li) { animation: rule linear both; animation-timeline: view(); animation-range: entry; }
@@ -590,15 +527,12 @@ a.card:hover { transform: translateY(-4px); }
 .moves [data-drift] { transform: translateX(calc(var(--from, -6cqw) + (var(--to, 6cqw) - var(--from, -6cqw)) * var(--v, 0.5))); }
 .moves .vword [data-drift] { transform: rotate(180deg) translateY(calc(-40cqw + 80cqw * var(--v, 0.5))); }
 .moves .crop { transform: translateY(calc(var(--v, 0) * var(--u) * 3)); }
-.moves .hero .shot, .moves .events .shot, .moves .layered .shot { transform: translateY(calc((1 - var(--v, 1)) * var(--u) * 4)); }
+.moves .events .shot, .moves .try .shot { transform: translateY(calc((1 - var(--v, 1)) * var(--u) * 4)); }
 .moves .src, .moves .stats li { background-size: calc(var(--v, 1) * 100%) 1px; }
 
 /* ---------------------------------------------------------------- phone */
 
 @media (max-width: 639px) {
-	.stack .w { font-size: 30cqw; }
-	.note { position: static; padding-bottom: calc(var(--u) * 2); }
-	.note > span { padding: 10px 12px; }
 	.card { min-height: calc(var(--u) * 20); }
 	.lead { padding-bottom: calc(var(--u) * 3); }
 }
