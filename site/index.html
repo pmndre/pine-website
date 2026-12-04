@@ -109,13 +109,13 @@
 			<h2 id="try-h" class="h3">This is Pine.<br>Click around.</h2>
 			<p class="small dim try-lead">Pick an agent to inspect its tools, files, diffs, screenshots, or live task board.</p>
 			<ol class="use-cases" aria-label="Agents">
-				<li data-agent="main" style="--dot: #e0805a"><i>02.1</i><b><em class="dot"></em>Main · Setup</b><span>Creates agents when you ask and writes the 08:00 overnight briefing.</span></li>
-				<li data-agent="coder" style="--dot: #5b8def"><i>02.2</i><b><em class="dot"></em>Code · Worktree</b><span>Fixes a Safari Apple Pay bug in its own worktree, runs tests, and checks the browser.</span></li>
-				<li data-agent="swarm" style="--dot: #e6688a"><i>02.3</i><b><em class="dot"></em>Swarm · 12 sub-agents</b><span>Translates 12 locales in parallel on a live task board, verified by a checker.</span></li>
-				<li data-agent="payments" style="--dot: #d4a017"><i>02.4</i><b><em class="dot"></em>Bills · Scans &amp; approval</b><span>Reads a 2-page scanned water bill, updates TODO.md, and asks before paying in your browser.</span></li>
-				<li data-agent="work" style="--dot: #b07ce8"><i>02.5</i><b><em class="dot"></em>Slack → Telegram</b><span>Triages Dana&rsquo;s bug screenshot in #support, hands it to coder, and pings Telegram.</span></li>
-				<li data-agent="watchdog" style="--dot: #4a7fd9"><i>02.6</i><b><em class="dot"></em>The house · Cameras</b><span>Learns Lena &amp; Miso from afternoon clips, then sends a Telegram alarm on a 02:15 intruder.</span></li>
-				<li data-agent="scout" style="--dot: #3fae7a"><i>02.7</i><b><em class="dot"></em>Releases · Decision route</b><span>Drops 41 noisy RSS posts with a 120 ms local decider, waking only for a real CVE.</span></li>
+				<li data-agent="main"><i>02.1</i><b>Main · Setup</b><span>Creates agents when you ask and writes the 08:00 overnight briefing.</span></li>
+				<li data-agent="coder"><i>02.2</i><b>Code · Worktree</b><span>Fixes a Safari Apple Pay bug in its own worktree, runs tests, and checks the browser.</span></li>
+				<li data-agent="swarm"><i>02.3</i><b>Swarm · 12 sub-agents</b><span>Translates 12 locales in parallel on a live task board, verified by a checker.</span></li>
+				<li data-agent="payments"><i>02.4</i><b>Bills · Scans &amp; approval</b><span>Reads a 2-page scanned water bill, updates TODO.md, and asks before paying in your browser.</span></li>
+				<li data-agent="work"><i>02.5</i><b>Slack → Telegram</b><span>Triages Dana&rsquo;s bug screenshot in #support, hands it to coder, and pings Telegram.</span></li>
+				<li data-agent="watchdog"><i>02.6</i><b>The house · Cameras</b><span>Learns Lena &amp; Miso from afternoon clips, then sends a Telegram alarm on a 02:15 intruder.</span></li>
+				<li data-agent="scout"><i>02.7</i><b>Releases · Decision route</b><span>Drops 41 noisy RSS posts with a 120 ms local decider, waking only for a real CVE.</span></li>
 			</ol>
 			<p class="small dim try-note"><strong>Files</strong>, <strong>Changes</strong>, <strong>Browser</strong>, <strong>Settings</strong>, and the <strong>View</strong> button (try <em>office</em>) all work inside the window. There&rsquo;s no live model attached here, so typing a prompt just explains what your own Pine would do.</p>
 		</div>
@@ -206,8 +206,8 @@
 			<p class="arch-kicker"><span>04.2 · Taint tracking &amp; OS sandbox</span><i>Trust boundaries</i></p>
 			<h3>Outside text is tracked by the daemon, not left to a system prompt.</h3>
 			<div class="flow stack" aria-label="Trust boundary">
-				<div class="lane"><span class="node ok">Owner message</span><span class="arrow">→</span><span class="node">Full tools inside OS sandbox</span></div>
-				<div class="lane"><span class="node warn">Mail / Slack / Web</span><span class="arrow">→</span><span class="node warn">Marked tainted · Asks before sending out</span></div>
+				<div class="lane"><span class="node">Owner message</span><span class="arrow">→</span><span class="node ok">Full tools inside OS sandbox</span></div>
+				<div class="lane"><span class="node">Mail / Slack / Web</span><span class="arrow">→</span><span class="node warn">Marked tainted · Asks before sending out</span></div>
 			</div>
 			<p class="small dim">Pine tracks where text entered a conversation. Once a chat reads outside content, outbound sends and sensitive actions pause for your approval, while <code>sandbox-exec</code> on macOS or <code>bubblewrap</code> on Linux restricts what the agent can touch on disk.</p>
 		</article>
