@@ -266,18 +266,38 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-live]")) {
 	fit();
 	new ResizeObserver(fit).observe(shot);
 	let frame: HTMLIFrameElement | undefined;
+	let frameReady = false;
+	let wanted = shot.dataset.live ?? "main";
 	const mark = (agent: string) => { for (const li of list) li.classList.toggle("on", li.dataset.agent === agent); };
-	mark(shot.dataset.live ?? "");
+	const pick = (agent: string) => {
+		wanted = agent;
+		mark(agent);
+		if (frameReady) frame?.contentWindow?.postMessage({ live: "show", agent }, location.origin);
+	};
+	mark(wanted);
 	addEventListener("message", (e) => {
 		const said = e.data as { live?: string; agent?: string };
 		if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !said?.live) return;
-		if (said.live === "ready") (frame.classList.add("on"), shot.classList.add("live"));
-		else if (said.live === "agent" && said.agent) mark(said.agent);
+		if (said.live === "ready") {
+			frameReady = true;
+			frame.classList.add("on");
+			shot.classList.add("live");
+			if (wanted !== (shot.dataset.live ?? "main")) frame.contentWindow?.postMessage({ live: "show", agent: wanted }, location.origin);
+		} else if (said.live === "agent" && said.agent) {
+			wanted = said.agent;
+			mark(said.agent);
+		} else if (said.live === "scroll" && typeof (said as { dy?: number }).dy === "number") {
+			window.scrollBy({ top: (said as { dy: number }).dy, behavior: "instant" });
+		}
 	});
-	for (const li of list) li.addEventListener("click", () => {
-		mark(li.dataset.agent!);
-		frame?.contentWindow?.postMessage({ live: "show", agent: li.dataset.agent }, location.origin);
-	});
+	for (const li of list) {
+		li.tabIndex = 0;
+		li.setAttribute("role", "button");
+		li.addEventListener("click", () => pick(li.dataset.agent!));
+		li.addEventListener("keydown", (e) => {
+			if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(li.dataset.agent!); }
+		});
+	}
 	// Loaded when it comes near the screen: until then it costs nothing.
 	new IntersectionObserver(([e], o) => {
 		if (!e.isIntersecting) return;

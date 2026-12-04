@@ -1,10 +1,10 @@
 // Takes the swarm of the recording app/stories/swarm.json (main translates the shop into 12 languages, with
-// sub-agents on a board) into site/public/app/live-swarm.json, for the live window's coder: its events in order,
+// sub-agents on a board) into site/public/app/live-swarm.json, for the live window's swarm agent: its events in order,
 // with their time from the start, and what pine answered for the swarm and the boards while it ran.
 //
 //   node scripts/live-swarm.mjs
 //
-// The agent becomes coder, its conversation "shop" becomes coder's "main", and the tasks are numbered from 500 on,
+// The agent becomes swarm, its conversation "shop" becomes swarm's "main", and the tasks are numbered from 500 on,
 // past the live window's own (live.js numbers the swarm's first task 501).
 import fs from "node:fs";
 import path from "node:path";
@@ -24,12 +24,12 @@ const ids = (o) => {
 const rename = (text) => text
 	.replaceAll("/Users/Shared/dev/shop", "/Users/you/dev/shop")
 	.replaceAll("/Users/Shared/.pine", "/Users/you/.pine")
-	.replaceAll('"agent":"main"', '"agent":"coder"')
-	.replaceAll("agent/main/", "agent/coder/")
-	.replaceAll("agent:main", "agent:coder")
+	.replaceAll('"agent":"main"', '"agent":"swarm"')
+	.replaceAll("agent/main/", "agent/swarm/")
+	.replaceAll("agent:main", "agent:swarm")
 	.replaceAll('"session":"shop"', '"session":"main"')
-	.replaceAll('"by":"main"', '"by":"coder"')
-	.replaceAll("main leads it", "coder leads it");
+	.replaceAll('"by":"main"', '"by":"swarm"')
+	.replaceAll("main leads it", "swarm leads it");
 
 const events = [];
 for (const [t, , , args] of sends)
@@ -56,8 +56,8 @@ const answers = (key) => {
 	});
 };
 
-const done = events.find(([, e]) => e.topic === "agent/coder/done" && e.payload.task === FROM + 1)[1].payload;
-const began = events.find(([, e]) => e.topic === "agent/coder/started" && e.payload.task === FROM + 1)[1].payload;
+const done = events.find(([, e]) => e.topic === "agent/swarm/done" && e.payload.task === FROM + 1)[1].payload;
+const began = events.find(([, e]) => e.topic === "agent/swarm/started" && e.payload.task === FROM + 1)[1].payload;
 const out = {
 	prompt: began.prompt,
 	answer: done.text,

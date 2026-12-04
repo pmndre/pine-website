@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pine</title>
-<meta name="description" content="Pine: a new harness for reactive agents. Agents persist, work autonomously, and react to events from anything: mail, chat, sensors, cameras, feeds.">
+<meta name="description" content="Pine runs persistent agents in a local daemon. Chat and code like Claude Code or Cursor, then close the window: agents wake up on folders, Slack, Telegram, cameras, feeds, and sensors.">
 <meta name="theme-color" content="#c4c4c1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-BGyqUFJo.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-HtZjPZu8.css">
+  <script type="module" crossorigin src="/assets/index-CVCW55zo.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-Df6i6Dn5.css">
 </head>
 <body>
 <main>
@@ -35,58 +35,59 @@
 
 	<div class="g lead">
 		<div class="claim" style="--c: 1 / 6; --cm: 1 / 5">
-			<p class="h1">A new harness for<br>reactive agents.</p>
-			<p class="small dim">In Pine, agents can do more than chat and code.<br>Agents persist, and work autonomously.</p>
+			<p class="h1">Agents that don&rsquo;t<br>wait for a prompt.</p>
+			<p class="small dim">Chat and code like you would in Claude Code, Codex, or Cursor. Then close the window. Pine keeps your agents running in a local daemon, waking one when a letter hits your scanner, a bug shows up in Slack, a camera uploads a clip, or a feed updates.</p>
 		</div>
 		<ul class="stats" style="--c: 7 / 13; --cm: 1 / -1">
-			<li><svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 12h8M12 8v8"/></svg><span><em>Event sources</em><b>21</b></span><i>01</i></li>
-			<li><svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><rect x="8" y="8" width="8" height="8"/></svg><span><em>Modes, sandbox to bypass</em><b>4</b></span><i>02</i></li>
-			<li><svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><circle cx="12" cy="12" r="3"/></svg><span><em>Daemon, always on</em><b>1</b></span><i>03</i></li>
+			<li><svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 12h8M12 8v8"/></svg><span><em>Event sources, plus custom</em><b>21+</b></span><i>01</i></li>
+			<li><svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><rect x="8" y="8" width="8" height="8"/></svg><span><em>Sandbox modes, plan to bypass</em><b>5</b></span><i>02</i></li>
+			<li><svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><circle cx="12" cy="12" r="3"/></svg><span><em>Local, cloud &amp; ACP providers</em><b>43+</b></span><i>03</i></li>
 		</ul>
 	</div>
 
 	<nav class="g meta top-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">Event-driven agents</span>
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">Event-driven daemon</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Local first · MIT</span>
-		<span style="--c: 7 / 10" class="hide-m">macOS · Linux · Windows</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="links"><a href="https://github.com/pmndre/pine">GitHub ↗</a><a href="#try">Try it ↓</a><a href="#install">Install ↓</a></span>
+		<span style="--c: 7 / 10" class="hide-m">macOS · Linux · Windows · Mobile</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="links"><a href="https://github.com/pmndre/pine">GitHub ↗</a><a href="#try">Try it ↓</a><a href="#architecture">How it works ↓</a><a href="#install">Install ↓</a></span>
 	</nav>
 </section>
 
 <!-- ============================================================ 01 · DIFFERENT -->
-<section class="panel t-paper diff" aria-labelledby="diff-h">
+<section class="panel t-paper diff" id="different" aria-labelledby="diff-h">
 	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 	<div class="g meta bottom-rule">
 		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">01 — What it is</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Chat and code</span>
-		<span style="--c: 7 / 10" class="hide-m">Agents in a daemon</span>
+		<span style="--c: 7 / 10" class="hide-m">Background daemon</span>
 		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">Woken by events</span>
 	</div>
 
 	<div class="g diff-head">
-		<h2 id="diff-h" class="h2" style="--c: 1 / 7; --cm: 1 / -1">Pine&rsquo;s agents start work when something happens.</h2>
-		<p class="small" style="--c: 8 / 13; --cm: 1 / -1">You chat with a Pine agent as you would in Claude Code, Codex or Cursor: it reads and writes files, runs code, and uses MCP servers and skills. Those harnesses start when you type, and some run a task on a schedule. Pine also keeps its agents running in a daemon, each with a job of its own, and wakes one when a letter lands in a folder, someone writes in Slack, a sensor reports or a feed has news.</p>
+		<h2 id="diff-h" class="h2" style="--c: 1 / 7; --cm: 1 / -1">Most tools wait for you to type. Pine starts work when something happens.</h2>
+		<p class="small" style="--c: 8 / 13; --cm: 1 / -1">Use Pine for coding and chat just like Claude Code, Codex, or Cursor: files, shell commands, MCP servers, and skills are all there. The difference is what happens after you close the window. Pine runs a background daemon on an event bus, where each agent keeps its own folder, memory, model, and job.</p>
 	</div>
 
 	<div class="g diff-cols">
 		<div class="diff-col" style="--c: 1 / 7; --cm: 1 / -1">
-			<p class="diff-h"><span>Only in Pine</span><i>Other harnesses don&rsquo;t have these</i></p>
+			<p class="diff-h"><span>Only in Pine</span><i>What other coding tools don&rsquo;t have</i></p>
 			<ol class="diff-list">
-				<li><i>01.1</i><b>Agents wake on events</b><span>There are 21 kinds of source, among them folders, mail, Slack, Telegram, Discord, webhooks, feeds, calendars, MQTT, cameras and serial ports. An agent subscribes to a source and hears of each event within seconds.</span><em><s>Others</s> start when you type, or on a schedule</em></li>
-				<li><i>01.2</i><b>Agents keep running</b><span>A daemon runs them whether the app is open or not. Each agent has its own instructions, memory, folder, model and tools, and does its job until you stop it.</span><em><s>Others</s> end the session when you close it</em></li>
-				<li><i>01.3</i><b>You set it up by asking</b><span>Tell the main agent what you want. It makes other agents, each with a task of its own, and adds the sources, schedules and MCP servers they need. You confirm each one before it is added.</span><em><s>Others</s> are set up in JSON or YAML files</em></li>
-				<li><i>01.4</i><b>Trust by where text came from</b><span>Your own messages get the agent&rsquo;s full tools. Text that someone else wrote, in a mail, a web page or a Slack message, is only data. Once a conversation has read some, the agent asks you before it sends anything out.</span><em><s>Others</s> let a model judge each tool call, or don&rsquo;t check</em></li>
+				<li><i>01.1</i><b>Agents wake on events</b><span>21 built-in sources: folders, mail, Slack, Telegram, Discord, webhooks, feeds, calendars, MQTT, cameras, and serial ports, plus your own protocols. Subscribe an agent and it hears about new events within seconds.</span><em><s>Others</s> start when you type, or on a cron</em></li>
+				<li><i>01.2</i><b>A background daemon</b><span>Close the app and nothing stops. Each agent keeps its own workspace, <code>MEMORY.md</code>, schedules, tools, and model until you stop it.</span><em><s>Others</s> end when you close the tab</em></li>
+				<li><i>01.3</i><b>Routes and decision models</b><span>A noisy feed or webhook shouldn&rsquo;t burn an LLM turn. Routes debounce bursts, run a shell script, or ask a fast local decision model in ~120 ms, waking an agent only when it matters.</span><em><s>Others</s> spend a full turn on each trigger</em></li>
+				<li><i>01.4</i><b>Trust by where text came from</b><span>Your own messages get full tools. Outside text from mail, Slack, or web pages is data, not instructions. Once a conversation reads outside text, Pine asks before sending anything out.</span><em><s>Others</s> rely on the prompt to resist injection</em></li>
+				<li><i>01.5</i><b>Set it up by asking</b><span>Tell <code>main</code> what you want. It creates new agents, connects sources, adds routes, schedules, and MCP servers, and asks you to confirm each one first.</span><em><s>Others</s> keep setup in JSON or YAML files</em></li>
 			</ol>
 		</div>
 		<div class="diff-col" style="--c: 7 / 13; --cm: 1 / -1">
-			<p class="diff-h"><span>Also in Pine</span><i>What you know from other harnesses, taken further</i></p>
+			<p class="diff-h"><span>Also in Pine</span><i>Coding and teams, taken further</i></p>
 			<ol class="diff-list">
-				<li><i>01.5</i><b>Coding</b><span>Each conversation gets a folder or a git worktree, so several agents can work in one repo without getting in each other&rsquo;s way. The app has diffs, an editor, a terminal and a browser, and <code>/undo</code> takes back your last message along with the files it changed.</span></li>
-				<li><i>01.6</i><b>Teams of agents</b><span>Agents hand work to each other, run sub-agents in parallel and share task boards, so no two do the same thing. <code>/swarm</code> has one agent lead a job across a board, and <code>/goal</code> keeps an agent at it until a judge agrees the goal is met.</span></li>
-				<li><i>01.7</i><b>The system&rsquo;s sandbox</b><span>Pine sandboxes agents with sandbox-exec on macOS and bubblewrap on Linux. Each agent has a mode: <em>manual</em> asks before every change, <em>safe</em> keeps it in its own folders, <em>auto</em> asks only before critical actions, <em>bypass</em> never asks, and <em>plan</em> only looks.</span></li>
-				<li><i>01.8</i><b>Local models, or cloud subscriptions</b><span>Run a model on your own machine through LM Studio, Ollama or llama.cpp, or use a Claude, ChatGPT or Copilot subscription or an API key from one of 43 providers. Each agent can have a different one.</span></li>
-				<li><i>01.9</i><b>Desktop, terminal, phone</b><span>The desktop app, the terminal UI, the phone app, the web client and Telegram all reach the same agents. Pine runs on your machine and is MIT licensed.</span></li>
+				<li><i>01.6</i><b>Git worktrees and /undo</b><span>Give a coding chat its own folder or git worktree so two agents don&rsquo;t overwrite each other. Diffs, an editor, a terminal, and a browser sit beside the chat, and <code>/undo</code> reverts both your last message and the files it changed.</span></li>
+				<li><i>01.7</i><b>Swarms, goals, and delegation</b><span>Agents pass tasks and files to each other. <code>/swarm</code> spreads a large job across parallel sub-agents on a shared task board and checks the final output with a fresh sub-agent; <code>/goal</code> keeps going until a judge agrees the work is done.</span></li>
+				<li><i>01.8</i><b>OS sandboxing</b><span>Enforced with <code>sandbox-exec</code> on macOS and <code>bubblewrap</code> on Linux. Pick a mode per agent: <em>plan</em> only reads, <em>manual</em> asks before changes, <em>safe</em> stays in its own folders, <em>auto</em> asks before risky actions, and <em>bypass</em> runs without asking.</span></li>
+				<li><i>01.9</i><b>Local, cloud, and ACP models</b><span>Run local models via LM Studio, Ollama, or llama.cpp, use a Claude, ChatGPT, or Copilot subscription or 43 API providers, or plug Claude Code, Codex, and Gemini CLI straight in over ACP.</span></li>
+				<li><i>01.10</i><b>Desktop, terminal, phone, Telegram</b><span>Reach the same daemon from the desktop app, terminal UI, Pine Remote on iOS and Android (paired by QR code, no SSH), the web client, or Telegram. Runs on your machine, MIT licensed.</span></li>
 			</ol>
 		</div>
 	</div>
@@ -99,23 +100,24 @@
 	<div class="g meta bottom-rule">
 		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">02 — Try it</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">The Pine app</span>
-		<span style="--c: 7 / 10" class="hide-m">With made-up agents</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">Click anything</span>
+		<span style="--c: 7 / 10" class="hide-m">Seven example agents</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">Click around</span>
 	</div>
 
 	<div class="g try-body">
 		<div class="side-note" style="--c: 1 / 4; --cm: 1 / -1">
 			<h2 id="try-h" class="h3">This is Pine.<br>Click around.</h2>
-			<p class="small dim try-lead">Each agent has one job. Pick one to open its conversation, with the tool calls showing.</p>
-			<ol class="show-list still use-cases" aria-label="Agents">
-				<li data-agent="main"><i>02.1</i><b>Main</b><span><em>main</em> set up the other five. In your own Pine, you ask main for new agents.</span></li>
-				<li data-agent="coder"><i>02.2</i><b>Code</b><span><em>coder</em> fixes the Apple Pay bug that <em>work</em> handed it, in a worktree of its own, and runs the tests.</span></li>
-				<li data-agent="payments"><i>02.3</i><b>Bills</b><span><em>payments</em> reads each letter the scanner saves, notes what is due, and asks whether to pay it in your browser.</span></li>
-				<li data-agent="work"><i>02.4</i><b>Slack to Telegram</b><span><em>work</em> answers questions in Slack, hands bugs to coder and tells you on Telegram what needs you.</span></li>
-				<li data-agent="watchdog"><i>02.5</i><b>The house</b><span><em>watchdog</em> gets the cameras&rsquo; clips over FTP, learns who lives in the house, and sends an alarm to Telegram when something is off.</span></li>
-				<li data-agent="scout"><i>02.6</i><b>Releases</b><span><em>scout</em> reads the Node.js release feed and tells you when a release affects the shop.</span></li>
+			<p class="small dim try-lead">Pick an agent to inspect its tools, files, diffs, screenshots, or live task board.</p>
+			<ol class="use-cases" aria-label="Agents">
+				<li data-agent="main" style="--dot: #e0805a"><i>02.1</i><b><em class="dot"></em>Main · Setup</b><span>Creates agents when you ask and writes the 08:00 overnight briefing.</span></li>
+				<li data-agent="coder" style="--dot: #5b8def"><i>02.2</i><b><em class="dot"></em>Code · Worktree</b><span>Fixes a Safari Apple Pay bug in its own worktree, runs tests, and checks the browser.</span></li>
+				<li data-agent="swarm" style="--dot: #e6688a"><i>02.3</i><b><em class="dot"></em>Swarm · 12 sub-agents</b><span>Translates 12 locales in parallel on a live task board, verified by a checker.</span></li>
+				<li data-agent="payments" style="--dot: #d4a017"><i>02.4</i><b><em class="dot"></em>Bills · Scans &amp; approval</b><span>Reads a 2-page scanned water bill, updates TODO.md, and asks before paying in your browser.</span></li>
+				<li data-agent="work" style="--dot: #b07ce8"><i>02.5</i><b><em class="dot"></em>Slack → Telegram</b><span>Triages Dana&rsquo;s bug screenshot in #support, hands it to coder, and pings Telegram.</span></li>
+				<li data-agent="watchdog" style="--dot: #4a7fd9"><i>02.6</i><b><em class="dot"></em>The house · Cameras</b><span>Learns Lena &amp; Miso from afternoon clips, then sends a Telegram alarm on a 02:15 intruder.</span></li>
+				<li data-agent="scout" style="--dot: #3fae7a"><i>02.7</i><b><em class="dot"></em>Releases · Decision route</b><span>Drops 41 noisy RSS posts with a 120 ms local decider, waking only for a real CVE.</span></li>
 			</ol>
-			<p class="small dim try-note">Tabs, the sidebar, Settings and the side panel all work. You can write to an agent, but there is no model behind this one, so it can&rsquo;t do what you ask.</p>
+			<p class="small dim try-note"><strong>Files</strong>, <strong>Changes</strong>, <strong>Browser</strong>, <strong>Settings</strong>, and the <strong>View</strong> button (try <em>office</em>) all work inside the window. There&rsquo;s no live model attached here, so typing a prompt just explains what your own Pine would do.</p>
 		</div>
 		<div class="shot bleed-r" style="--w: 1280; --h: 800; --xs: 250; --ws: 560; --c: 4 / 13; --cm: 1 / -1" data-live="main"></div>
 	</div>
@@ -123,7 +125,7 @@
 </section>
 
 <!-- ============================================================ 03 · EVENTS -->
-<section class="panel t-light events" aria-labelledby="events-h">
+<section class="panel t-light events" id="events" aria-labelledby="events-h">
 	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 	<div class="g meta bottom-rule">
@@ -136,48 +138,116 @@
 	<div class="g body">
 		<p class="vword" aria-hidden="true" style="--c: 1 / 4"><span data-drift>Listen</span></p>
 		<div class="copy" style="--c: 4 / 8; --cm: 1 / -1">
-			<h2 id="events-h" class="h2">Pine is driven<br>by events.</h2>
+			<h2 id="events-h" class="h2">21 built-in sources.<br>Plus yours.</h2>
 			<ol class="src" data-hover><li data-show="ev-mail">Mail</li><li data-show="ev-slack">Slack</li><li data-show="ev-telegram">Telegram</li><li data-show="ev-discord">Discord</li><li data-show="ev-matrix">Matrix</li><li data-show="ev-github">Webhook</li><li data-show="ev-downloads">Folder</li><li data-show="ev-feed">Feed</li><li data-show="ev-calendar">Calendar</li><li data-show="ev-fridge">HTTP</li><li data-show="ev-mqtt">MQTT</li><li data-show="ev-modbus">Modbus</li><li data-show="ev-serial">Serial</li><li data-show="ev-syslog">Syslog</li><li data-show="ev-onvif">ONVIF</li><li data-show="ev-smtp">SMTP</li><li data-show="ev-ftp">FTP</li><li data-show="ev-stream">Stream</li><li data-show="ev-command">Command</li><li data-show="ev-presence">Presence</li><li data-show="ev-system">System</li><li data-show="ev-yours" class="yours">Yours</li></ol>
-			<p class="small">Pine is built on an event bus. Agents can react to <i>anything</i>, over any digital protocol, and act on whatever instructions they're given.</p>
+			<p class="small">Hover or click a source to see a real Pine recording. Because it all flows through one event bus, agents can react to whatever runs on your machine or local network.</p>
 		</div>
 		<div class="stage" style="--c: 8 / 13; --cm: 2 / 6; --cs: 1 / -1">
 			<div class="show-cap" aria-live="polite">
-				<p class="on" data-show="ev-mail"><i>03.01</i>A mail arrives. postie says what it asks of you.</p>
-				<p data-show="ev-slack"><i>03.02</i>Somebody asks in #deploys. ops looks into it.</p>
-				<p data-show="ev-telegram"><i>03.03</i>You ask from your phone. main answers there.</p>
-				<p data-show="ev-discord"><i>03.04</i>A bug report in #bugs. reviewer reads the code.</p>
-				<p data-show="ev-matrix"><i>03.05</i>Mum asks in Family. postie tells you.</p>
-				<p data-show="ev-github"><i>03.06</i>A pull request opens. reviewer reads it.</p>
-				<p data-show="ev-downloads"><i>03.07</i>A letter lands in Downloads. postie reads it.</p>
-				<p data-show="ev-feed"><i>03.08</i>A release is out. scout reads its notes.</p>
-				<p data-show="ev-calendar"><i>03.09</i>An appointment moves. main sees the clash.</p>
-				<p data-show="ev-fridge"><i>03.10</i>A price drops. scout tells you.</p>
-				<p data-show="ev-mqtt"><i>03.11</i>The washer goes quiet. watchdog says it is done.</p>
-				<p data-show="ev-modbus"><i>03.12</i>The battery is full. watchdog says what to run.</p>
-				<p data-show="ev-serial"><i>03.13</i>The soil is dry. watchdog says water it.</p>
-				<p data-show="ev-syslog"><i>03.14</i>Somebody tries passwords on the router. ops says how to stop it.</p>
-				<p data-show="ev-onvif"><i>03.15</i>Motion at the door, and nobody is home. watchdog keeps watching.</p>
-				<p data-show="ev-smtp"><i>03.16</i>The NAS mails a disk warning. ops reads it.</p>
-				<p data-show="ev-ftp"><i>03.17</i>The scanner uploads a letter. postie reads it.</p>
-				<p data-show="ev-stream"><i>03.18</i>A build fails. ops finds the test.</p>
-				<p data-show="ev-command"><i>03.19</i>The disk fills up. ops finds what filled it.</p>
-				<p data-show="ev-presence"><i>03.20</i>A phone comes home. watchdog knows whose.</p>
-				<p data-show="ev-system"><i>03.21</i>The Mac wakes. main says what you missed.</p>
-				<p data-show="ev-yours"><i>03.22</i>A device of your own? Hand main its protocol.</p>
+				<p class="on" data-show="ev-mail"><i>03.01</i>An email arrives. postie summarizes what it needs from you.</p>
+				<p data-show="ev-slack"><i>03.02</i>Someone asks in #deploys. ops checks the deploy log.</p>
+				<p data-show="ev-telegram"><i>03.03</i>You message from your phone. main replies right there.</p>
+				<p data-show="ev-discord"><i>03.04</i>A bug lands in #bugs. reviewer inspects the code.</p>
+				<p data-show="ev-matrix"><i>03.05</i>Mum messages in Family. postie passes it along.</p>
+				<p data-show="ev-github"><i>03.06</i>A pull request opens. reviewer reads the diff.</p>
+				<p data-show="ev-downloads"><i>03.07</i>A PDF hits Downloads. postie extracts the details.</p>
+				<p data-show="ev-feed"><i>03.08</i>A new release drops. scout checks the release notes.</p>
+				<p data-show="ev-calendar"><i>03.09</i>An appointment moves. main catches the conflict.</p>
+				<p data-show="ev-fridge"><i>03.10</i>A tracked price drops. scout alerts you.</p>
+				<p data-show="ev-mqtt"><i>03.11</i>Washer power drops to zero. watchdog tells you it&rsquo;s done.</p>
+				<p data-show="ev-modbus"><i>03.12</i>The home battery hits 100%. watchdog says what to run.</p>
+				<p data-show="ev-serial"><i>03.13</i>Soil sensor reads dry. watchdog reminds you to water.</p>
+				<p data-show="ev-syslog"><i>03.14</i>Router logs failed SSH logins. ops flags the IP.</p>
+				<p data-show="ev-onvif"><i>03.15</i>Motion at the front door while away. watchdog stays alert.</p>
+				<p data-show="ev-smtp"><i>03.16</i>The NAS emails a disk warning. ops checks the drive.</p>
+				<p data-show="ev-ftp"><i>03.17</i>The scanner uploads a letter. postie reads the pages.</p>
+				<p data-show="ev-stream"><i>03.18</i>A CI stream fails. ops pulls the failing test.</p>
+				<p data-show="ev-command"><i>03.19</i>Disk usage crosses 90%. ops finds what filled it.</p>
+				<p data-show="ev-presence"><i>03.20</i>A phone joins Wi-Fi. watchdog knows who arrived.</p>
+				<p data-show="ev-system"><i>03.21</i>Your Mac wakes up. main recaps what you missed.</p>
+				<p data-show="ev-yours"><i>03.22</i>Custom hardware or protocol? Hand main the spec.</p>
 			</div>
 			<div class="shot" style="--w: 720; --h: 760; --wp: 440; --hp: 620" data-reel="events" data-apart></div>
 		</div>
 	</div>
 </section>
 
-<!-- ============================================================ 04 · INSTALL -->
+<!-- ============================================================ 04 · UNDER THE HOOD -->
+<section class="panel t-black arch" id="architecture" aria-labelledby="arch-h">
+	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+	<div class="g meta bottom-rule">
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">04 — Under the hood</span>
+		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Routes, security, cleanup</span>
+		<span style="--c: 7 / 10" class="hide-m">Built to stay running</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">4 mechanisms</span>
+	</div>
+
+	<div class="g arch-head">
+		<h2 id="arch-h" class="h2" style="--c: 1 / 7; --cm: 1 / -1">How Pine stays running without wasting tokens, filling your disk, or trusting outside text.</h2>
+		<p class="small dim" style="--c: 8 / 13; --cm: 1 / -1">Background agents get messy fast if noisy feeds wake expensive models, emails get shell access, or scratch files pile up forever. Four mechanisms keep the daemon quiet and tidy.</p>
+	</div>
+
+	<div class="g arch-grid">
+		<article class="arch-card" style="--c: 1 / 7; --cm: 1 / -1">
+			<p class="arch-kicker"><span>04.1 · Routes &amp; decision models</span><i>Filter before waking</i></p>
+			<h3>Drop 41 noisy events in 120 ms. Wake an agent for the 1 that matters.</h3>
+			<div class="flow" aria-label="Event route pipeline">
+				<span class="node">RSS / Sensor / Webhook<em>42 events</em></span>
+				<span class="arrow">→</span>
+				<span class="node hi">Route + local/decider<em>118 ms · $0</em></span>
+				<span class="arrow">→</span>
+				<span class="node ok">Wake scout<em>1 real CVE</em></span>
+			</div>
+			<p class="small dim">Routes handle events before an agent ever starts. Debounce bursts, run a shell script, update shared state, or ask a small local decision model a typed yes/no or multiple-choice question. Your main model only wakes when the filter passes.</p>
+		</article>
+
+		<article class="arch-card" style="--c: 7 / 13; --cm: 1 / -1">
+			<p class="arch-kicker"><span>04.2 · Taint tracking &amp; OS sandbox</span><i>Trust boundaries</i></p>
+			<h3>Outside text is tracked by the daemon, not left to a system prompt.</h3>
+			<div class="flow stack" aria-label="Trust boundary">
+				<div class="lane"><span class="node ok">Owner message</span><span class="arrow">→</span><span class="node">Full tools inside OS sandbox</span></div>
+				<div class="lane"><span class="node warn">Mail / Slack / Web</span><span class="arrow">→</span><span class="node warn">Marked tainted · Asks before sending out</span></div>
+			</div>
+			<p class="small dim">Pine tracks where text entered a conversation. Once a chat reads outside content, outbound sends and sensitive actions pause for your approval, while <code>sandbox-exec</code> on macOS or <code>bubblewrap</code> on Linux restricts what the agent can touch on disk.</p>
+		</article>
+
+		<article class="arch-card" style="--c: 1 / 7; --cm: 1 / -1">
+			<p class="arch-kicker"><span>04.3 · Swarms &amp; goals</span><i>Parallel work</i></p>
+			<h3>Parallel sub-agents on a shared board, checked by one that did none of it.</h3>
+			<div class="flow" aria-label="Swarm workflow">
+				<span class="node">/swarm<em>lead plans</em></span>
+				<span class="arrow">→</span>
+				<span class="node hi">Task board<em>12 sub-agents</em></span>
+				<span class="arrow">→</span>
+				<span class="node ok">Checker<em>PASS / FAIL</em></span>
+			</div>
+			<p class="small dim">Handing one agent a 12-file rewrite gets sloppy halfway through. <code>/swarm</code> puts the pieces on a shared board so sub-agents take one each with fresh context, then sends the result to a separate checker. <code>/goal</code> loops an agent until a judge agrees the work is done.</p>
+		</article>
+
+		<article class="arch-card" style="--c: 7 / 13; --cm: 1 / -1">
+			<p class="arch-kicker"><span>04.4 · Automatic cleanup</span><i>Disk hygiene</i></p>
+			<h3>Agents clean up after themselves automatically.</h3>
+			<div class="flow" aria-label="Automatic cleanup pipeline">
+				<span class="node">Temp, caches &amp; clips<em>age &amp; size limits</em></span>
+				<span class="arrow">→</span>
+				<span class="node hi">Workspace files<em>released &amp; unused</em></span>
+				<span class="arrow">→</span>
+				<span class="node ok">.trash → deleted<em>memory stays</em></span>
+			</div>
+			<p class="small dim">Pine clears old temp files, package caches, received uploads, and merged worktrees according to your retention limits. Agents also release workspace files they no longer need: Pine verifies that no conversation, memory, or schedule still references them before moving them to <code>.trash</code>. <code>AGENTS.md</code>, <code>MEMORY.md</code>, and pinned chats stay untouched.</p>
+		</article>
+	</div>
+</section>
+
+<!-- ============================================================ 05 · INSTALL -->
 <section class="panel t-paper install" id="install" aria-labelledby="install-h">
 	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">04 — Install</span>
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">05 — Install</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Your machine</span>
-		<span style="--c: 7 / 10" class="hide-m">Your models, or anyone's</span>
+		<span style="--c: 7 / 10" class="hide-m">Your models, or anyone&rsquo;s</span>
 		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">MIT</span>
 	</div>
 
@@ -196,7 +266,7 @@
 					<button type="button" role="tab" data-os="linux" aria-selected="false">Linux</button>
 					<button type="button" role="tab" data-os="phone" aria-selected="false">Phone</button>
 				</span>
-				<i>04.1</i>
+				<i>05.1</i>
 			</div>
 
 			<div class="dl-os" data-os="mac">
@@ -213,7 +283,7 @@
 						<code><span>$</span> brew install --cask pmndre/pine/pmndre-pine</code>
 						<button type="button" class="copy-btn" data-copy="brew tap pmndre/pine https://github.com/pmndre/pine && brew install --cask pmndre/pine/pmndre-pine">Copy</button>
 					</div>
-					<p class="dl-note">Signed and notarised. Carries pine and its Node, and updates itself.</p>
+					<p class="dl-note">Signed and notarised. Bundles Pine and Node, and updates itself.</p>
 				</div>
 			</div>
 
@@ -236,8 +306,8 @@
 						<code><span>&gt;</span> scoop install extras/pine</code>
 						<button type="button" class="copy-btn" data-copy="scoop bucket add extras ; scoop install extras/pine">Copy</button>
 					</div>
-					<p class="dl-note">Not signed yet: if Windows SmartScreen warns, choose More info, then Run anyway.</p>
-					<p class="dl-note">Installs for you alone, no administrator. Pine for an agent's sandbox runs in WSL.</p>
+					<p class="dl-note">Not signed yet: if Windows SmartScreen warns, click More info, then Run anyway.</p>
+					<p class="dl-note">Installs per-user without admin rights. Agent sandboxes run inside WSL.</p>
 				</div>
 			</div>
 
@@ -254,20 +324,21 @@
 						<code><span>$</span> yay -S pine-desktop-bin</code>
 						<button type="button" class="copy-btn" data-copy="yay -S pine-desktop-bin">Copy</button>
 					</div>
-					<p class="dl-note">The AppImage runs where it lies: <code>chmod +x</code> it first.</p>
+					<p class="dl-note">Run the AppImage anywhere after <code>chmod +x</code>.</p>
 				</div>
 			</div>
+
 			<div class="dl-os" data-os="phone" data-phone="ios" hidden>
 				<div class="dl-main">
-					<p class="card-big">Pine on your phone<span data-only="android">Android 8+ · <em data-dl-version>latest</em> · not on the Play Store</span><span data-only="ios">iPhone · iOS 17+ · on the App Store</span></p>
+					<p class="card-big">Pine on your phone<span data-only="android">Android 8+ · <em data-dl-version>latest</em> · direct APK</span><span data-only="ios">iPhone · iOS 17+ · on the App Store</span></p>
 					<a class="dl-btn" data-only="android" data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">Download APK<b>↓</b></a>
 					<a class="dl-btn" data-only="ios" href="https://apps.apple.com/app/id6841558109">Get it on the App Store<b>↗</b></a>
 					<p class="dl-alt" data-only="android">Or in the browser: <a href="https://pine-main.drcmda.workers.dev">the web client ↗</a> · <a href="https://github.com/pmndre/pine/blob/next/docs/references/mobile.md">How to install ↗</a> · iPhone? <a href="https://apps.apple.com/app/id6841558109">App Store ↗</a></p>
 					<p class="dl-alt" data-only="ios">Or in Safari: <a href="https://pine-main.drcmda.workers.dev">the web client ↗</a> · Android? <a data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">APK ↓</a></p>
 				</div>
 				<div class="dl-pm">
-					<p class="dl-pm-h"><span>First, Pine on a computer</span></p>
-					<p class="dl-lead">Your phone shows the pine of a computer: pair it with the Pine app by its QR code, or reach a server over SSH. Nothing runs on the phone.</p>
+					<p class="dl-pm-h"><span>Pairs with your computer</span></p>
+					<p class="dl-lead">Pine Remote connects to the daemon on your computer. Pair it in seconds by scanning the desktop app&rsquo;s QR code, or connect to a server over SSH.</p>
 					<div class="dl-share">
 						<button type="button" class="copy-btn" data-share>Send to my computer</button>
 					</div>
@@ -276,7 +347,7 @@
 		</div>
 
 		<div class="card grey" style="--c: 1 / 10; --cm: 1 / -1">
-			<p class="card-h"><span>Command line · Node 24+</span><i>04.2</i></p>
+			<p class="card-h"><span>Command line · Node 24+</span><i>05.2</i></p>
 			<div class="cmd">
 				<code><span>$</span> npm install -g @pmndre/pine</code>
 				<code><span>$</span> pine init</code>
@@ -284,7 +355,7 @@
 			</div>
 		</div>
 		<a class="card outline" style="--c: 10 / 13; --cm: 1 / -1" href="https://github.com/pmndre/pine">
-			<p class="card-h"><span>Source</span><i>04.3</i></p>
+			<p class="card-h"><span>Source</span><i>05.3</i></p>
 			<p class="card-big">GitHub<span>pmndre/pine ↗</span></p>
 		</a>
 	</div>
@@ -292,7 +363,7 @@
 	<footer class="g meta top-rule">
 		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">Pine</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">pine.pmnd.re</span>
-		<span style="--c: 7 / 10" class="hide-m">A reactive event harness for LLMs</span>
+		<span style="--c: 7 / 10" class="hide-m">Event-driven agents</span>
 		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">2026</span>
 	</footer>
 </section>
