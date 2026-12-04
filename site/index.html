@@ -189,52 +189,46 @@
 	</div>
 
 	<div class="g arch-grid">
-		<article class="arch-card" style="--c: 1 / 7; --cm: 1 / -1">
-			<p class="arch-kicker"><span>04.1 · Routes &amp; decision models</span><i>Filter before waking</i></p>
+		<article class="arch-item" style="--c: 1 / 7; --cm: 1 / -1">
+			<p class="arch-h"><span>04.1 · Routes &amp; decision models</span><i>Filter before waking</i></p>
 			<h3>Drop 41 noisy events in 120 ms. Wake an agent for the 1 that matters.</h3>
-			<div class="flow" aria-label="Event route pipeline">
-				<span class="node">RSS / Sensor / Webhook<em>42 events</em></span>
-				<span class="arrow">→</span>
-				<span class="node hi">Route + local/decider<em>118 ms · $0</em></span>
-				<span class="arrow">→</span>
-				<span class="node ok">Wake scout<em>1 real CVE</em></span>
-			</div>
+			<ol class="steps" aria-label="Event route pipeline">
+				<li><b>RSS · Sensor · Webhook</b><span>42 incoming events</span></li>
+				<li><b>Route + local/decider</b><span>118 ms · $0</span></li>
+				<li><b>Wake scout</b><span>1 real CVE</span></li>
+			</ol>
 			<p class="small dim">Routes handle events before an agent ever starts. Debounce bursts, run a shell script, update shared state, or ask a small local decision model a typed yes/no or multiple-choice question. Your main model only wakes when the filter passes.</p>
 		</article>
 
-		<article class="arch-card" style="--c: 7 / 13; --cm: 1 / -1">
-			<p class="arch-kicker"><span>04.2 · Taint tracking &amp; OS sandbox</span><i>Trust boundaries</i></p>
+		<article class="arch-item" style="--c: 7 / 13; --cm: 1 / -1">
+			<p class="arch-h"><span>04.2 · Taint tracking &amp; OS sandbox</span><i>Trust boundaries</i></p>
 			<h3>Outside text is tracked by the daemon, not left to a system prompt.</h3>
-			<div class="flow stack" aria-label="Trust boundary">
-				<div class="lane"><span class="node">Owner message</span><span class="arrow">→</span><span class="node ok">Full tools inside OS sandbox</span></div>
-				<div class="lane"><span class="node">Mail / Slack / Web</span><span class="arrow">→</span><span class="node warn">Marked tainted · Asks before sending out</span></div>
-			</div>
+			<ul class="lanes" aria-label="Trust boundary">
+				<li><b>Owner message</b><i>→</i><span>Full tools inside OS sandbox</span></li>
+				<li><b>Mail · Slack · Web</b><i>→</i><span><em class="mark-warn">Tainted</em> · asks before sending out</span></li>
+			</ul>
 			<p class="small dim">Pine tracks where text entered a conversation. Once a chat reads outside content, outbound sends and sensitive actions pause for your approval, while <code>sandbox-exec</code> on macOS or <code>bubblewrap</code> on Linux restricts what the agent can touch on disk.</p>
 		</article>
 
-		<article class="arch-card" style="--c: 1 / 7; --cm: 1 / -1">
-			<p class="arch-kicker"><span>04.3 · Swarms &amp; goals</span><i>Parallel work</i></p>
+		<article class="arch-item" style="--c: 1 / 7; --cm: 1 / -1">
+			<p class="arch-h"><span>04.3 · Swarms &amp; goals</span><i>Parallel work</i></p>
 			<h3>Parallel sub-agents on a shared board, checked by one that did none of it.</h3>
-			<div class="flow" aria-label="Swarm workflow">
-				<span class="node">/swarm<em>lead plans</em></span>
-				<span class="arrow">→</span>
-				<span class="node hi">Task board<em>12 sub-agents</em></span>
-				<span class="arrow">→</span>
-				<span class="node ok">Checker<em>PASS / FAIL</em></span>
-			</div>
+			<ol class="steps" aria-label="Swarm workflow">
+				<li><b>/swarm</b><span>lead plans work</span></li>
+				<li><b>Task board</b><span>12 sub-agents</span></li>
+				<li><b>Checker</b><span><em class="mark-ok">PASS</em> / FAIL</span></li>
+			</ol>
 			<p class="small dim">Handing one agent a 12-file rewrite gets sloppy halfway through. <code>/swarm</code> puts the pieces on a shared board so sub-agents take one each with fresh context, then sends the result to a separate checker. <code>/goal</code> loops an agent until a judge agrees the work is done.</p>
 		</article>
 
-		<article class="arch-card" style="--c: 7 / 13; --cm: 1 / -1">
-			<p class="arch-kicker"><span>04.4 · Automatic cleanup</span><i>Disk hygiene</i></p>
+		<article class="arch-item" style="--c: 7 / 13; --cm: 1 / -1">
+			<p class="arch-h"><span>04.4 · Automatic cleanup</span><i>Disk hygiene</i></p>
 			<h3>Agents clean up after themselves automatically.</h3>
-			<div class="flow" aria-label="Automatic cleanup pipeline">
-				<span class="node">Temp, caches &amp; clips<em>age &amp; size limits</em></span>
-				<span class="arrow">→</span>
-				<span class="node hi">Workspace files<em>released &amp; unused</em></span>
-				<span class="arrow">→</span>
-				<span class="node ok">.trash → deleted<em>memory stays</em></span>
-			</div>
+			<ol class="steps" aria-label="Automatic cleanup pipeline">
+				<li><b>Temp · caches · clips</b><span>age &amp; size limits</span></li>
+				<li><b>Workspace files</b><span>released &amp; unused</span></li>
+				<li><b>.trash → deleted</b><span>memory stays</span></li>
+			</ol>
 			<p class="small dim">Pine clears old temp files, package caches, received uploads, and merged worktrees according to your retention limits. Agents also release workspace files they no longer need: Pine verifies that no conversation, memory, or schedule still references them before moving them to <code>.trash</code>. <code>AGENTS.md</code>, <code>MEMORY.md</code>, and pinned chats stay untouched.</p>
 		</article>
 	</div>

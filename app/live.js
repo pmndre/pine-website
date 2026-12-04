@@ -179,9 +179,9 @@
 					prompt: "make a new agent called work. it should watch our slack, answer doc questions, hand bugs to coder, and ping me on telegram when something needs me. purple.",
 					work: [
 						{ tool: "manual", subject: "sources: slack, telegram", preview: "## Slack & Telegram\nSlack reports channel messages and mentions. Telegram pairs with your phone via a six-digit code." },
-						{ tool: "create_agent", subject: "work", preview: "Created agent work · model local/qwen3-coder · mode safe · color #b07ce8" },
+						{ tool: "create_agent", subject: "work", preview: "Created agent work · model local/qwen3-coder · mode safe" },
 					],
-					answer: "**work** is ready in the sidebar (purple, `safe` mode). Tell it which Slack channels to watch — Pine will ask you for the Slack and Telegram tokens through a secure prompt when it connects them.",
+					answer: "**work** is ready in the sidebar (`safe` mode). Tell it which Slack channels to watch — Pine will ask you for the Slack and Telegram tokens through a secure prompt when it connects them.",
 				},
 				{
 					min: 3,
@@ -225,7 +225,6 @@
 		},
 		swarm: {
 			description: "You are swarm. You coordinate large parallel jobs across sub-agents on a shared task board, then have an independent checker verify every output.",
-			color: "#e6688a",
 			mode: "safe",
 			folder: SHOP,
 			turns: [
@@ -240,7 +239,6 @@
 		},
 		payments: {
 			description: "You are payments. You watch ~/Documents/scans for incoming letters, extract payment details into TODO.md, and ask before opening the owner's browser to pay.",
-			color: "#d4a017",
 			mode: "safe",
 			turns: [
 				{
@@ -281,7 +279,6 @@
 		},
 		work: {
 			description: "You are work. You watch #support and #deploys in Slack. Answer doc questions in-thread, delegate code bugs to coder, and relay anything that needs the owner to Telegram.",
-			color: "#b07ce8",
 			mode: "safe",
 			turns: [
 				{
@@ -335,7 +332,6 @@
 		},
 		watchdog: {
 			description: "You are watchdog, the house watcher. You watch camera clips uploaded over FTP, learn household faces in MEMORY.md, and send Telegram alarms when something looks wrong.",
-			color: "#4a7fd9",
 			mode: "safe",
 			turns: [
 				{
@@ -399,7 +395,6 @@
 		},
 		scout: {
 			description: "You are scout. A fast local decision-model route pre-filters noisy RSS feeds before waking you, so you only investigate releases that actually affect ~/dev/shop.",
-			color: "#3fae7a",
 			mode: "safe",
 			turns: [
 				{
@@ -624,7 +619,7 @@
 			id,
 			main: id === "main",
 			description: w.description,
-			color: w.color,
+			...(w.color ? { color: w.color } : {}),
 			scroll: "follow",
 			workspace: `${HOME}/.pine/agents/${id}/workspace`,
 			model: MODEL,
