@@ -162,6 +162,15 @@
 			if (seen) return structuredClone(S.pool[nearest(S.calls[seen], t)]);
 		}
 		if (!list) {
+			const clean = url.split("?")[0];
+			if (method === "GET") {
+				if (clean === "/git/status") return { ok: true, status: 200, data: { folders: {}, worktrees: {} } };
+				if (clean === "/work") return { ok: true, status: 200, data: { boards: [], todos: [], goals: [], swarms: [] } };
+				if (clean === "/acp") return { ok: true, status: 200, data: { installed: [], offered: [] } };
+				if (clean === "/acp/available") return { ok: true, status: 200, data: [] };
+				if (clean === "/storage/trash") return { ok: true, status: 200, data: { items: [], total: 0, root: "" } };
+				if (/^\/agents\/[^/]+\/model$/.test(clean)) return { ok: true, status: 200, data: {} };
+			}
 			if (!missed.has(`${method} ${url}`)) (missed.add(`${method} ${url}`), console.warn("[reel] not in the recording:", method, url));
 			return method === "POST" ? { ok: true, status: 200, data: {} } : { ok: false, status: 404, data: { error: "not found" } };
 		}
@@ -211,6 +220,7 @@
 		command: () => asked(() => ({ state: "unavailable", text: "" })),
 		voiceStart: () => Promise.reject(new Error("Dictation is in the Pine app only.")),
 		pathOf: () => "",
+		localDaemons: () => asked(() => []),
 		termOpen: () => asked(() => invoked("pine:term-open", { kept: "", cwd: "", fresh: true })),
 		termRun: () => asked(() => invoked("pine:term-run", { reports: true })),
 		termWrite: nothing, termResize: nothing, termClose: nothing,

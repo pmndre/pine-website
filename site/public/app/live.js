@@ -170,6 +170,7 @@
 
 	const WORLD = {
 		main: {
+			title: "Morning briefing",
 			description: "You are main, Pine's administrator. You create and configure agents, wire up event sources, routes, schedules, and MCP servers, and keep an eye on the whole system.",
 			color: "#e0805a",
 			mode: "auto",
@@ -195,6 +196,7 @@
 			],
 		},
 		coder: {
+			title: "Fix Apple Pay",
 			description: "You are coder. You work on ~/dev/shop. Every fix lives in its own git worktree, gets unit tests, and is verified in the browser before you call it done.",
 			color: "#5b8def",
 			mode: "safe",
@@ -224,6 +226,7 @@
 			],
 		},
 		swarm: {
+			title: "Translate 12 locales",
 			description: "You are swarm. You coordinate large parallel jobs across sub-agents on a shared task board, then have an independent checker verify every output.",
 			mode: "safe",
 			folder: SHOP,
@@ -238,6 +241,7 @@
 			],
 		},
 		payments: {
+			title: "Water bill",
 			description: "You are payments. You watch ~/Documents/scans for incoming letters, extract payment details into TODO.md, and ask before opening the owner's browser to pay.",
 			mode: "safe",
 			turns: [
@@ -278,6 +282,7 @@
 			],
 		},
 		work: {
+			title: "Safari bug triage",
 			description: "You are work. You watch #support and #deploys in Slack. Answer doc questions in-thread, delegate code bugs to coder, and relay anything that needs the owner to Telegram.",
 			mode: "safe",
 			turns: [
@@ -331,6 +336,7 @@
 			],
 		},
 		watchdog: {
+			title: "Garden camera",
 			description: "You are watchdog, the house watcher. You watch camera clips uploaded over FTP, learn household faces in MEMORY.md, and send Telegram alarms when something looks wrong.",
 			mode: "safe",
 			turns: [
@@ -394,6 +400,7 @@
 			],
 		},
 		scout: {
+			title: "Node 24 releases",
 			description: "You are scout. A fast local decision-model route pre-filters noisy RSS feeds before waking you, so you only investigate releases that actually affect ~/dev/shop.",
 			mode: "safe",
 			turns: [
@@ -630,15 +637,18 @@
 	};
 
 	const telling = new Map(); // agent -> turn id currently settling/running
+	const sessionModels = new Map(); // agent -> per-conversation model override
 	const lastOf = (agent) => Math.max(...turnsOf(agent).map((t) => ago(t.min)), ...(mine.get(agent) ?? []).map((m) => m.created));
 	const sessionsOf = (agent) => [{
 		session: "main",
+		...(WORLD[agent].title ? { name: WORLD[agent].title } : {}),
 		tasks: turnsOf(agent).length + (mine.get(agent)?.length ?? 0),
 		last: lastOf(agent),
 		pinned: false,
 		open: true,
 		working: telling.has(agent),
-		...(agent === "coder" ? { folder: TREE, worktree: { branch: "pine/apple-pay", base: "main", path: TREE, repo: SHOP } } : WORLD[agent].folder ? { folder: WORLD[agent].folder } : {}),
+		...(sessionModels.has(agent) ? { model: sessionModels.get(agent) } : {}),
+		...(agent === "coder" ? { folder: TREE, repo: true, worktree: { branch: "pine/apple-pay", base: "main", path: TREE, repo: SHOP } } : WORLD[agent].folder ? { folder: WORLD[agent].folder, repo: true } : {}),
 		...(turnsOf(agent).some((t) => t.event) ? { outside: `an event from "${turnsOf(agent).find((t) => t.event).event.source}"` } : {}),
 	}];
 
@@ -845,6 +855,86 @@ new file mode 100644
 				}]);
 			}
 			if (path === "/settings") return ok((fromBase(key)?.data ?? []).map((s) => (s.key === "defaults.model" ? { ...s, now: MODEL } : s)));
+			if (path === "/git/status") {
+				return ok({
+					folders: {
+						[SHOP]: { branch: "main", base: "origin/main", ahead: 0, behind: 0, dirty: 0 },
+					},
+					worktrees: {
+						"coder:main": { branch: "pine/apple-pay", base: "main", ahead: 1, behind: 0, dirty: 2, merged: false },
+					},
+				});
+			}
+			if (path === "/work") {
+				const boards = SWARM ? swarmed(SWARM.boards) : [];
+				const todos = ORDER.map((a) => ({ agent: a, session: "main", items: todosOf(a) })).filter((t) => t.items.length > 0);
+				const swarms = swarmNow ? [swarmNow] : [];
+				return ok({ boards, todos, goals: [], swarms });
+			}
+			if (path === "/storage") {
+				const s = fromBase("GET /storage")?.data;
+				if (s) {
+					const byId = new Map(s.agents.map((a) => [a.id, a]));
+					const baseCleanup = s.agents[0]?.cleanup ?? { conversationDays: 7, runDays: 7, scratchDays: 7, cacheMb: 1024, trashDays: 7, idleDays: 14, receivedDays: 7, tidy: "auto", folders: {}, protect: [] };
+					const agents = ORDER.map((id) => {
+						const row = byId.get(id) ?? { id, conversations: 0, runs: 0, workspace: 180, trash: 0, scratch: 0, caches: 0, home: 0, cleanup: baseCleanup, own: [] };
+						if (id === "payments") return { ...row, trash: 284_160 };
+						if (id === "watchdog") return { ...row, trash: 144_440 };
+						return row;
+					});
+					return ok({ ...s, total: (s.total ?? 0) + 428_600, agents });
+				}
+			}
+			if (path === "/storage/trash") {
+				return ok({
+					root: `${HOME}/.pine/trash`,
+					total: 428_600,
+					items: [
+						{
+							agent: "payments",
+							path: "water-bill-2025-10.pdf",
+							homePath: `${HOME}/.pine/trash/payments/water-bill-2025-10.pdf`,
+							original: `${HOME}/.pine/agents/payments/workspace/scans/water-bill-2025-10.pdf`,
+							folder: false,
+							bytes: 284_160,
+							files: 1,
+							at: ago(1_440),
+							expires: NOW + 6 * 86_400_000,
+						},
+						{
+							agent: "watchdog",
+							path: "camera/clips/2026-11-18-wind.mp4",
+							homePath: `${HOME}/.pine/trash/watchdog/camera/clips/2026-11-18-wind.mp4`,
+							original: `${HOME}/.pine/agents/watchdog/workspace/camera/clips/2026-11-18-wind.mp4`,
+							folder: false,
+							bytes: 144_440,
+							files: 1,
+							at: ago(4_320),
+							expires: NOW + 4 * 86_400_000,
+						},
+					],
+				});
+			}
+			if (path === "/acp") {
+				return ok({
+					installed: [],
+					offered: ["antigravity-acp", "gemini", "claude-acp", "codex-acp", "opencode"],
+				});
+			}
+			if (path === "/acp/available") {
+				return ok([
+					{ id: "claude-acp", name: "Claude Agent", version: "0.21.0", description: "Anthropic's Claude Code over ACP.", vendor: "Anthropic" },
+					{ id: "codex-acp", name: "Codex", version: "0.14.0", description: "OpenAI's Codex CLI over ACP.", vendor: "OpenAI" },
+					{ id: "gemini", name: "Gemini CLI", version: "0.19.0", description: "Google's Gemini CLI over ACP.", vendor: "Google" },
+					{ id: "antigravity-acp", name: "Antigravity", version: "1.4.0", description: "Google Antigravity over ACP.", vendor: "Google" },
+					{ id: "opencode", name: "OpenCode", version: "0.9.0", description: "Open-source coding agent over ACP.", vendor: "Anomaly" },
+				]);
+			}
+			if (path === "/home/file") {
+				const p = qs.get("path") ?? "";
+				if (/\.(pdf|mp4|png|jpe?g|webp)$/i.test(p)) return ok({ text: "", size: p.endsWith(".pdf") ? 284_160 : 144_440, binary: true, truncated: false });
+				return ok({ text: `// ${p}\n`, size: p.length + 4, binary: false, truncated: false });
+			}
 			if (path === "/overview") {
 				const o = fromBase("GET /overview")?.data ?? {};
 				return ok({ ...o, warnings: [] });
@@ -874,7 +964,11 @@ new file mode 100644
 				if (rest === "/sessions") return ok(sessionsOf(agent));
 				if (rest === "/groups") return ok({ order: "recent", groups: [] });
 				if (rest === "/folders") return ok(WORLD[agent].folder ? [{ session: "main", folder: WORLD[agent].folder }] : []);
-				if (rest === "/folder") return ok({ folder: WORLD[agent].folder, workspace: `${HOME}/.pine/agents/${agent}/workspace` });
+				if (rest === "/folder") return ok({ folder: WORLD[agent].folder, repo: Boolean(WORLD[agent].folder), workspace: `${HOME}/.pine/agents/${agent}/workspace` });
+				if (rest === "/model") {
+					const override = sessionModels.get(agent);
+					return ok({ model: override ?? MODEL, ...(override ? { override } : {}) });
+				}
 				if (rest === "/worktree") {
 					return ok(agent === "coder" ? {
 						worktree: {
@@ -889,7 +983,7 @@ new file mode 100644
 							made: ago(7),
 							kind: "conversation",
 							dirty: 2,
-							ahead: 0,
+							ahead: 1,
 							behind: 0,
 							merged: false,
 							mergeable: true,
@@ -937,7 +1031,7 @@ new file mode 100644
 					const p = qs.get("path") ?? "";
 					if (rest === "/view/changes") {
 						return ok(agent === "coder"
-							? { root: TREE, repo: true, branch: "pine/apple-pay", top: TREE, files: CHANGES, more: false, worktree: { branch: "pine/apple-pay", base: "main", ahead: 0, behind: 0, dirty: 2, merged: false } }
+							? { root: TREE, repo: true, branch: "pine/apple-pay", top: TREE, files: CHANGES, more: false, worktree: { branch: "pine/apple-pay", base: "main", ahead: 1, behind: 0, dirty: 2, merged: false } }
 							: { root: SHOP, repo: true, branch: "main", top: SHOP, files: [], more: false });
 					}
 					if (rest === "/view/turn") {
@@ -966,6 +1060,12 @@ new file mode 100644
 				return ok({ ok: true });
 			}
 			if (known && rest === "/prompt") return ok({ task: reply(agent, String(body?.text ?? body?.prompt ?? "")) }, 202);
+			if (known && rest === "/model") {
+				if (body?.model) sessionModels.set(agent, String(body.model));
+				else sessionModels.delete(agent);
+				const override = sessionModels.get(agent);
+				return ok({ model: override ?? MODEL, ...(override ? { override } : {}) });
+			}
 			if (known && rest.startsWith("/browser")) return ok(browserState(agent));
 			if (path === "/browser/embedded") return ok({ ok: true });
 			if (path.startsWith("/approvals/")) return ok({ decided: true });
@@ -1016,7 +1116,11 @@ new file mode 100644
 	});
 	const asked = async (what) => { await world; await macro(); return what(); };
 	const nothing = () => asked(() => undefined);
-	const state = () => ({ ...structuredClone(base.state ?? {}), focused: true, connected: true, updates: false, views: true });
+	const state = () => {
+		const s = structuredClone(base.state ?? {});
+		if (s.state) s.state.version = "0.76.0";
+		return { ...s, focused: true, connected: true, updates: false, views: true };
+	};
 
 	window.pine = {
 		state: () => asked(() => state()),
@@ -1041,6 +1145,7 @@ new file mode 100644
 		command: () => asked(() => ({ state: "unavailable", text: "" })),
 		voiceStart: () => Promise.reject(new Error("Dictation is in the Pine desktop app only.")),
 		pathOf: () => "",
+		localDaemons: () => asked(() => []),
 		termOpen: () => asked(() => ({ kept: "$ npm test\n▶ Apple Pay\n  ✔ is off without a wallet (0.4ms)\n  ✔ asks the wallet whether it can pay (0.3ms)\n  ✔ charges in cents (0.2ms)\n# tests 5 · pass 5 · fail 0\n", cwd: TREE, fresh: true })),
 		termRun: () => asked(() => ({ reports: true })),
 		termWrite: nothing, termResize: nothing, termClose: nothing,
@@ -1211,7 +1316,7 @@ new file mode 100644
 				? (/^\W*(\d+\W*)?no\b/i.test(text)
 					? "Got it — left in `TODO.md`, due 26 Nov. I'll remind you on the 24th."
 					: "In your own Pine, I'd open your bank tab in Chrome, fill in the transfer to Stadtwerke Musterstadt (€219.41), and stop at confirmation for you to click Pay. This browser preview has no model or bank login — grab Pine below: [pine.pmnd.re/#install](https://pine.pmnd.re/#install).")
-				: `This preview runs in your browser without a model, so I can't run new tasks here. Install Pine on your own machine to put **${agent}** to work for real: [pine.pmnd.re/#install](https://pine.pmnd.re/#install).\n\nTry clicking the other agents, opening **Files**, **Changes**, **Browser**, **Settings**, or the **View** button at the bottom of the sidebar.`;
+				: `This preview runs in your browser without a model, so I can't run new tasks here. Install Pine on your own machine to put **${agent}** to work for real: [pine.pmnd.re/#install](https://pine.pmnd.re/#install).\n\nTry clicking the other agents, switching the sidebar lenses (**Chats**, **Work**, **Automations**, **Search**), exploring the **Code panel** (**Files**, **Changes**, **Browser**), or opening the **⋯** menu at the top right for **View**, **Events**, and **Settings**.`;
 			await stream(agent, m.answer, p);
 			send(`agent/${agent}/message`, { ...p, input: 9_000, output: 60, cached: 0 });
 			m.finished = Date.now();
@@ -1237,8 +1342,8 @@ new file mode 100644
 	addEventListener("message", (e) => {
 		if (e.source !== host || e.origin !== location.origin || e.data?.live !== "show") return;
 		const sel = CSS.escape(String(e.data.agent));
-		const targets = [...document.querySelectorAll(`[role=tab][data-agent="${sel}"], [data-agent="${sel}"][data-session]`)];
-		const row = targets.find((el) => el.getBoundingClientRect().width > 0) ?? targets[0];
+		const tab = [...document.querySelectorAll(`[data-slot=tab][data-agent="${sel}"]`)].find((el) => el.getBoundingClientRect().width > 0);
+		const row = tab ?? [...document.querySelectorAll(`[data-slot=listbox-item][data-agent="${sel}"][data-session], [data-slot=agent-line][data-agent="${sel}"][data-session]`)].find((el) => el.getBoundingClientRect().width > 0);
 		if (row) press(row);
 	});
 

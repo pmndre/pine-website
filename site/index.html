@@ -117,7 +117,7 @@
 				<li data-agent="watchdog"><i>02.6</i><b>The house · Cameras</b><span>Learns Lena &amp; Miso from afternoon clips, then sends a Telegram alarm on a 02:15 intruder.</span></li>
 				<li data-agent="scout"><i>02.7</i><b>Releases · Decision route</b><span>Drops 41 noisy RSS posts with a 120 ms local decider, waking only for a real CVE.</span></li>
 			</ol>
-			<p class="small dim try-note"><strong>Files</strong>, <strong>Changes</strong>, <strong>Browser</strong>, <strong>Settings</strong>, and the <strong>View</strong> button (try <em>office</em>) all work inside the window. There&rsquo;s no live model attached here, so typing a prompt just explains what your own Pine would do.</p>
+			<p class="small dim try-note"><strong>Files</strong>, <strong>Changes</strong>, <strong>Browser</strong>, the sidebar lenses (<strong>Work</strong>, <strong>Automations</strong>, <strong>Search</strong>), and the top-right <strong>⋯</strong> menu (<strong>Settings</strong>, <strong>View</strong> &mdash; try <em>office</em>) all work inside the window. There&rsquo;s no live model attached here, so typing a prompt just explains what your own Pine would do.</p>
 		</div>
 		<div class="shot bleed-r" style="--w: 1280; --h: 800; --xs: 250; --ws: 560; --c: 4 / 13; --cm: 1 / -1" data-live="main"></div>
 	</div>
@@ -227,9 +227,9 @@
 			<ol class="steps" aria-label="Automatic cleanup pipeline">
 				<li><b>Temp · caches · clips</b><span>age &amp; size limits</span></li>
 				<li><b>Workspace files</b><span>released &amp; unused</span></li>
-				<li><b>.trash → deleted</b><span>memory stays</span></li>
+				<li><b>~/.pine/trash → deleted</b><span>memory stays</span></li>
 			</ol>
-			<p class="small dim">Pine clears old temp files, package caches, received uploads, and merged worktrees according to your retention limits. Agents also release workspace files they no longer need: Pine verifies that no conversation, memory, or schedule still references them before moving them to <code>.trash</code>. <code>AGENTS.md</code>, <code>MEMORY.md</code>, and pinned chats stay untouched.</p>
+			<p class="small dim">Pine clears old temp files, package caches, received uploads, and merged worktrees according to your retention limits. Agents also release workspace files they no longer need: Pine verifies that no conversation, memory, or schedule still references them before moving them to <code>~/.pine/trash</code>. <code>AGENTS.md</code>, <code>MEMORY.md</code>, and pinned chats stay untouched.</p>
 		</article>
 	</div>
 </section>

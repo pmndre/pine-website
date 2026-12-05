@@ -23,8 +23,8 @@ const get = async (url) => {
 	return { ok: r.ok, status: r.status, data };
 };
 
-const STATIC = ["/agents", "/approvals", "/boards", "/chrome", "/decisions", "/extensions", "/extensions/pi", "/manual", "/mcp", "/mcp/states", "/models", "/models/local", "/models/providers", "/models/servers", "/notices", "/overview", "/routes", "/schedules", "/search", "/settings", "/shared", "/skills", "/skills/folders", "/skills/unread", "/sources", "/sources/types", "/status", "/storage", "/themes", "/views", "/home/tree?path="];
-const PER_AGENT = ["/detail", "/sessions", "/groups", "/sources?session=main", "/folders"];
+const STATIC = ["/acp", "/acp/available", "/agents", "/approvals", "/boards", "/chrome", "/decisions", "/extensions", "/extensions/pi", "/git/status", "/manual", "/mcp", "/mcp/states", "/models", "/models/local", "/models/providers", "/models/servers", "/notices", "/overview", "/routes", "/schedules", "/search", "/settings", "/shared", "/skills", "/skills/folders", "/skills/unread", "/sources", "/sources/types", "/status", "/storage", "/storage/trash", "/themes", "/views", "/work", "/home/tree?path="];
+const PER_AGENT = ["/detail", "/sessions", "/groups", "/sources?session=main", "/folders", "/model?session=main"];
 
 const out = {};
 for (const url of STATIC) out[`GET ${url}`] = await get(url);
