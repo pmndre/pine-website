@@ -2,3 +2,6 @@
 # loads from here are fetched cross-origin, and need this to load at all.
 /app/assets/*
   Access-Control-Allow-Origin: *
+
+/media/*
+  Cache-Control: public, max-age=604800

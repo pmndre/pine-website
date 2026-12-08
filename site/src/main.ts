@@ -8,7 +8,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 const num = (el: Element, name: string, or = 0) => Number(getComputedStyle(el).getPropertyValue(name)) || or;
 
 type Reel = { play(): void; pause(): void; seek(name: string): Promise<void> };
-type Said = { reel: string; type: "ready" | "chapter" | "end" | "pointer" | "view"; name?: string; ms?: number; x?: number; y?: number; down?: boolean; off?: boolean };
+type Said = { reel: string; type: "ready" | "chapter" | "end" | "pointer" | "view" | "scroll"; name?: string; ms?: number; x?: number; y?: number; dy?: number; down?: boolean; off?: boolean };
 
 /** How quickly something that follows comes to where it is going: after this long, two thirds of the way is done. */
 const TAU = 110;
@@ -25,7 +25,6 @@ const damp = (from: number, to: number, ms: number, tau = TAU) => to + (from - t
 const FOLLOW: Array<[string, "page" | "top" | "pass" | "arrive" | "enter"]> = [
 	[".hatch .fill", "page"], // the whole page, top to bottom
 	[".crop", "top"], // the first screen
-	["[data-drift]", "pass"], // from coming in at the bottom to leaving at the top
 	[".events .shot, .try .shot", "arrive"], // from coming in to standing in the middle
 	[".src, .stats li", "enter"], // while it comes in
 ];
@@ -80,6 +79,8 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	const story = shot.dataset.reel!;
 	/** A story in parts that follow one another, each with a line in a list (hero, code); or parts of their own, one shown at a time (events). */
 	const apart = shot.hasAttribute("data-apart");
+	/** Drawn at 1:1 native Pine UI scale and scrollable inside the frame. */
+	const native = shot.hasAttribute("data-native");
 	const marks = [...(shot.closest("section")?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];
 	const names = [...new Set(marks.map((m) => m.dataset.show!))];
 	const list = marks.find((m) => m.closest(".show-list"))?.closest<HTMLElement>(".show-list");
@@ -87,6 +88,13 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	/** The window's height as the page says it; a window that fills the room it is given gets that room's height instead. */
 	const high = shot.style.getPropertyValue("--h");
 	const fit = () => {
+		if (native) {
+			shot.style.setProperty("--s", "1");
+			shot.style.setProperty("--w", String(Math.round(shot.clientWidth)));
+			shot.style.setProperty("--h", String(Math.round(shot.clientHeight)));
+			aim();
+			return;
+		}
 		const s = shot.clientWidth / num(shot, "--wv", 1280);
 		shot.style.setProperty("--s", String(s));
 		shot.style.setProperty("--h", getComputedStyle(shot).aspectRatio === "auto" && s ? String(Math.round(shot.clientHeight / s)) : high);
@@ -132,8 +140,9 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	let frame: HTMLIFrameElement | undefined;
 	let ready = false;
 	let seen = false;
-	/** The owner's pointer is on the list of sources: what it points at stays. */
+	/** The owner's pointer is on the list of sources (or reading inside a native window): what is shown stays. */
 	let held = false;
+	let reading = false;
 	let at = names[0] ?? "";
 	let turn = 0;
 	/** The story is over, and nothing came after it because the window was off the screen. */
@@ -153,10 +162,12 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		const next = document.createElement("iframe");
 		next.className = "app";
 		next.title = "The Pine app";
-		// It is a picture of the app at work: it takes no pointer, no keys and no focus.
-		next.tabIndex = -1;
-		next.inert = true;
-		next.setAttribute("aria-hidden", "true");
+		if (!native) {
+			// It is a picture of the app at work: it takes no pointer, no keys and no focus.
+			next.tabIndex = -1;
+			next.inert = true;
+			next.setAttribute("aria-hidden", "true");
+		}
 		turn++;
 		next.src = `/app/#story=${story}${from ? `&at=${from}` : ""}`;
 		// The window that was there stays until the new one has drawn itself.
@@ -210,7 +221,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			// (Unless the owner has asked for another part meanwhile.)
 			const was = turn, here = at;
 			setTimeout(() => {
-				if (turn !== was || at !== here || held) return;
+				if (turn !== was || at !== here || held || reading) return;
 				// Nobody is looking: it goes on when the window is on the screen again.
 				if (!seen) return void (ended = true);
 				if (apart) next();
@@ -219,6 +230,8 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		} else if (said.type === "view") {
 			talk = said.x;
 			if (!hand.classList.contains("on")) aim();
+		} else if (said.type === "scroll" && typeof said.dy === "number") {
+			window.scrollBy({ top: said.dy, behavior: "instant" });
 		} else if (said.type === "pointer") {
 			if (said.off) {
 				hand.classList.remove("on");
@@ -241,6 +254,10 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		if (m.closest("[data-hover]")) m.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && (name !== at || !held)) { held = true; go(name); } });
 	}
 	shot.closest("section")?.querySelector("[data-hover]")?.addEventListener("pointerleave", () => { held = false; });
+	if (native) {
+		shot.addEventListener("pointerenter", () => { reading = true; });
+		shot.addEventListener("pointerleave", () => { reading = false; });
+	}
 
 	// The app is loaded when its window comes near the screen, and plays while it is on it.
 	new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (!frame) load(apart ? at : undefined); } }, { rootMargin: "100% 0px" }).observe(shot);
@@ -305,6 +322,17 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-live]")) {
 		frame = Object.assign(document.createElement("iframe"), { className: "app", title: "The Pine app, live: click around", src: `/app/live.html#agent=${shot.dataset.live ?? "main"}` });
 		win.append(frame);
 	}, { rootMargin: "50% 0px" }).observe(shot);
+}
+
+const heroVideo = document.querySelector<HTMLVideoElement>("[data-hero-video]");
+if (heroVideo) {
+	if (still.matches) heroVideo.pause();
+	else {
+		new IntersectionObserver(([e]) => {
+			if (e.isIntersecting) void heroVideo.play().catch(() => {});
+			else heroVideo.pause();
+		}, { threshold: 0.2 }).observe(heroVideo);
+	}
 }
 
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {

@@ -69,6 +69,7 @@
 
 	// What the app keeps in the browser (which list is folded, how wide a panel is) is this window's alone.
 	const kept = new Map();
+	if (NAME === "events") kept.set("pine.sidebar", "hidden");
 	try {
 		Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => void kept.set(k, String(v)), removeItem: (k) => void kept.delete(k), clear: () => kept.clear(), key: (i) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } });
 	} catch {}
@@ -121,17 +122,62 @@
 	// much room they take (env(titlebar-area-x), which the app's `pl-window-buttons` reads). The site draws them
 	// (site/src/style.css), and a browser has no such room to tell of, so it is said here.
 	const ROOM = "padding-left: 78px !important";
-	addEventListener("DOMContentLoaded", () => void document.head.append(Object.assign(document.createElement("style"), { textContent: `.pl-window-buttons { ${ROOM}; } @media (width < 40rem) { .max-sm\\:pl-window-buttons { ${ROOM}; } }` })));
+	addEventListener("DOMContentLoaded", () => void document.head.append(Object.assign(document.createElement("style"), { textContent: `.overscroll-contain, [data-slot=scroll-area-viewport], [data-slot=message-scroller-viewport] { overscroll-behavior-y: auto !important; } .pl-window-buttons { ${ROOM}; } @media (width < 40rem) { .max-sm\\:pl-window-buttons { ${ROOM}; } }` })));
+
+	// Chain vertical wheel scrolling out to the host page once an inner scroll container hits its top or bottom
+	// edge (or when scrolling over non-scrollable chrome), so scrolling inside the Pine window never traps page scroll.
+	if (host) {
+		window.addEventListener("wheel", (e) => {
+			if (e.defaultPrevented || e.ctrlKey) return;
+			const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+			const dx = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaMode === 2 ? e.deltaX * innerWidth : e.deltaX;
+			if (!dy || Math.abs(dy) < Math.abs(dx)) return;
+			const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+			for (const node of path) {
+				if (!(node instanceof HTMLElement) || node === document.documentElement || node === document.body) continue;
+				if (node.scrollHeight <= node.clientHeight + 1) continue;
+				const oy = getComputedStyle(node).overflowY;
+				if (oy !== "auto" && oy !== "scroll" && oy !== "overlay") continue;
+				const canScroll = dy > 0
+					? node.scrollTop + node.clientHeight < node.scrollHeight - 1
+					: node.scrollTop > 1;
+				if (canScroll) return;
+			}
+			e.preventDefault();
+			try {
+				host.scrollBy({ top: dy, behavior: "instant" });
+			} catch {
+				post("scroll", { dy });
+			}
+		}, { passive: false });
+	}
 
 	// ---- the story ------------------------------------------------------------------------------------
 
 	let S;
+	let seeded = null;
+	/** For the events story, jump straight to the incoming event/task so the empty welcome screen never flashes. */
+	function seedOf(s, m) {
+		if (NAME !== "events" || !s || !m) return null;
+		for (let j = m.i + 1; j < s.tl.length; j++) {
+			const step = s.tl[j];
+			if (step[1] === "mark" && (step[2].checkpoint || step[2].end)) break;
+			if (step[1] === "send" && step[2] === "pine:events") {
+				const ev = step[3]?.[0]?.find((x) => /^agent\/[^/]+\/started$/.test(x.topic));
+				if (ev?.payload?.agent && ev.payload.session) return { i: j, t: step[0], ev, p: ev.payload };
+			}
+		}
+		return null;
+	}
 	const story = fetch(`stories/${NAME}.json`).then((r) => r.json()).then((s) => {
 		S = s;
 		epoch = s.epoch;
 		// The page asks its first questions as soon as it is told this: the time is that of where the story starts.
-		const start = s.tl.find((e) => e[1] === "mark" && e[2].checkpoint === q.get("at")) ?? s.tl.find((e) => e[1] === "mark" && e[2].checkpoint);
-		clock.set(start?.[0] ?? 0);
+		let idx = s.tl.findIndex((e) => e[1] === "mark" && e[2].checkpoint === q.get("at"));
+		if (idx < 0) idx = s.tl.findIndex((e) => e[1] === "mark" && e[2].checkpoint);
+		const start = idx >= 0 ? { i: idx, t: s.tl[idx][0], ...s.tl[idx][2] } : null;
+		seeded = seedOf(s, start);
+		clock.set(start?.t ?? 0);
 		return s;
 	});
 	const missed = new Set();
@@ -153,6 +199,36 @@
 		// The tabs the app has kept are those the recording's app had kept by now, whatever this one says.
 		if (method === "POST" && url === "/ui/tabs") return { ok: true, status: 200, data: { ok: true } };
 		if (method === "GET" && url === "/ui/tabs") return { ok: true, status: 200, data: structuredClone(last(S.tabs, t) ?? { tabs: [], active: 0, code: false }) };
+		if (seeded && method === "GET") {
+			const { p, ev } = seeded;
+			if (url.startsWith("/tasks?")) {
+				const sp = new URLSearchParams(url.slice(7));
+				if (sp.get("agent") === p.agent && sp.get("session") === p.session) {
+					return {
+						ok: true,
+						status: 200,
+						data: [{
+							id: p.task,
+							agent: p.agent,
+							session: p.session,
+							kind: p.kind,
+							prompt: p.prompt,
+							status: "running",
+							priority: 10,
+							created: ev.ts,
+							started: ev.ts,
+							hops: 0,
+							depth: 0,
+							meta: { ...(p.label ? { label: p.label } : {}), trust: ev.trust },
+						}],
+					};
+				}
+			}
+			if (url.startsWith(`/agents/${p.agent}/live`)) {
+				const sp = new URLSearchParams(url.includes("?") ? url.slice(url.indexOf("?") + 1) : "");
+				if ((sp.get("session") || "main") === p.session) return { ok: true, status: 200, data: { running: [p.task], events: [] } };
+			}
+		}
 		const list = S.calls[`${method} ${url}`];
 		// What the hand does in the agent's browser (a click, keys) is answered by the daemon with the browser as it
 		// is then, which the panel takes for its state: here that is the browser as the recording had it by now.
@@ -497,6 +573,7 @@
 		const m = all.find((x) => x.checkpoint === name) ?? all[0];
 		if (!m) return console.warn("[reel] the story has no checkpoint");
 		playing = m.checkpoint;
+		const seed = seedOf(S, m);
 		clock.stop();
 		clock.set(m.t);
 		pointer = undefined;
@@ -505,18 +582,23 @@
 			// What the app is still asking for (it may be in the middle of the last start) is answered first.
 			await settled(mine, 0);
 			clock.set(m.t);
+			seeded = seed;
 			// A dialog or a menu that was open is put away, and the app asks for everything anew.
 			key("Escape");
 			emit("pine:service", { status: "starting" });
 			emit("pine:service", S.state.state);
+		} else {
+			seeded = seed;
 		}
 		await settled(mine, again ? 30 : 250);
 		for (const a of m.setup ?? []) (await act(a, mine, true), await settled(mine, 30));
+		const startFrom = (seed ? seed.i : m.i) + 1;
 		post("ready", { name: m.checkpoint });
-		post("chapter", { name: m.checkpoint, ms: lasts(m.i) });
+		post("chapter", { name: m.checkpoint, ms: lasts(startFrom - 1) });
 		await gate();
 		alive(mine);
-		await run(m.i + 1, mine);
+		seeded = null;
+		await run(startFrom, mine);
 	}
 
 	window.reel = {
