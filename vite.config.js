@@ -44,6 +44,19 @@ const app = () => ({
 			const re = new RegExp(`src="\\./${name.replace(".", "\\.")}(\\?v=[0-9a-f]+)?"`);
 			fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(re, `src="./${name}?v=${hash(name)}"`));
 		}
+		// /media/* is cached for 7 days in _headers: stamp hero video & poster URLs with a content hash so updates show immediately.
+		const rootIndex = path.join(import.meta.dirname, "index.html");
+		if (fs.existsSync(rootIndex)) {
+			let html = fs.readFileSync(rootIndex, "utf8");
+			for (const name of ["pine-hero-poster.webp", "pine-hero.av1.mp4", "pine-hero.mp4"]) {
+				const mediaFile = path.join(import.meta.dirname, "media", name);
+				if (!fs.existsSync(mediaFile)) continue;
+				const h = createHash("sha256").update(fs.readFileSync(mediaFile)).digest("hex").slice(0, 10);
+				const re = new RegExp(`/media/${name.replace(/\./g, "\\.")}(\\?v=[0-9a-f]+)?`, "g");
+				html = html.replace(re, `/media/${name}?v=${h}`);
+			}
+			fs.writeFileSync(rootIndex, html);
+		}
 	},
 });
 
