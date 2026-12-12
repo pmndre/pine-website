@@ -135,11 +135,11 @@ main { padding-top: var(--m); }
 .crop {
 	position: relative;
 	/* the mark, cut by the top edge of the panel: 120 of its 800 units are above it */
-	aspect-ratio: 3480 / 680;
+	aspect-ratio: 3280 / 680;
 	overflow: clip;
 	color: var(--white);
 }
-.crop svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; aspect-ratio: 3480 / 800; display: block; }
+.crop svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; aspect-ratio: 3280 / 800; display: block; }
 
 .bar-row { margin-top: calc(var(--u) * 5); }
 .bar {
