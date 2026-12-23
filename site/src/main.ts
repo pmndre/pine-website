@@ -8,17 +8,20 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 const num = (el: Element, name: string, or = 0) => Number(getComputedStyle(el).getPropertyValue(name)) || or;
 
 type Reel = { play(): void; pause(): void; seek(name: string): Promise<void> };
-type Said = { reel: string; type: "ready" | "chapter" | "end" | "pointer" | "view" | "scroll"; name?: string; ms?: number; x?: number; y?: number; dy?: number; down?: boolean; off?: boolean };
+type Said = { reel: string; type: "ready" | "chapter" | "end" | "pointer" | "view" | "scroll" | "torn" | "fresh"; carried?: string; name?: string; ms?: number; x?: number; y?: number; dy?: number; down?: boolean; off?: boolean };
 
 /** How quickly something that follows comes to where it is going: after this long, two thirds of the way is done. */
 const TAU = 110;
 /** A step of following, however long the frame was. */
 const damp = (from: number, to: number, ms: number, tau = TAU) => to + (from - to) * Math.exp(-ms / tau);
 
-const POINTER = '<svg viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.3-4.1 2.8 6.6 3-1.3-2.8-6.5H18L5 2.5Z"/></svg><b></b>';
+const POINTER = '<svg viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.3-4.1 2.8 6.6 3-1.3-2.8-6.5H18L5 2.5Z"/></svg><b></b><span></span>';
 
 for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
-	const story = shot.dataset.reel!;
+	/** The story it plays. Where another one follows (data-then), a chapter of that one is named "story:chapter". */
+	const home = shot.dataset.reel!;
+	let story = home;
+	const full = (chapter: string) => (story === home ? chapter : `${story}:${chapter}`);
 	/** A story in parts that follow one another, each with a line in a list (hero, code); or parts of their own, one shown at a time (events). */
 	const apart = shot.hasAttribute("data-apart");
 	/** Drawn at 1:1 native Pine UI scale and scrollable inside the frame. */
@@ -72,9 +75,9 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		// (Of a window that is fixed one part shows, wherever the hand goes.)
 		if (!room() || "fixed" in shot.dataset) return void (shot.style.removeProperty("--xc"), (cam = NaN), place());
 		// Where nothing is pointed at, the conversation shows: the app says where its middle is.
-		const home = talk === undefined ? num(shot, "--xh") : talk - num(shot, "--wv", 1280) / 2;
-		if (Number.isNaN(cam)) cam = Math.min(room(), Math.max(0, home));
-		camTo = x === undefined ? home : x - num(shot, "--wv", 1280) / 2;
+		const rest = talk === undefined ? num(shot, "--xh") : talk - num(shot, "--wv", 1280) / 2;
+		if (Number.isNaN(cam)) cam = Math.min(room(), Math.max(0, rest));
+		camTo = x === undefined ? rest : x - num(shot, "--wv", 1280) / 2;
 		if (!camFrame) (camAt = performance.now()), (camFrame = requestAnimationFrame(pan));
 	}
 
@@ -101,8 +104,31 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	const may = () => !stopped && (!still.matches || asked);
 	const reel = () => (frame?.contentWindow as (Window & { reel?: Reel }) | null | undefined)?.reel;
 
+	/**
+	 * A tab that is let go outside the window goes to a window of its own, over the corner of this one: the app once
+	 * more, with that conversation in it and nothing else. It is loaded when its chapter starts, and shown when the
+	 * tab is let go.
+	 */
+	let second: HTMLElement | undefined;
+	const tear = (show: boolean) => {
+		if (!shot.dataset.torn) return;
+		if (!second) {
+			second = shot.appendChild(Object.assign(document.createElement("div"), { className: "shot torn" }));
+			const inside = second.appendChild(Object.assign(document.createElement("div"), { className: "win" }));
+			const app = Object.assign(document.createElement("iframe"), { className: "app on", title: "The Pine app, a second window", tabIndex: -1, inert: true, src: `/app/#story=${home}&at=${at}&only=${shot.dataset.torn}` });
+			app.setAttribute("aria-hidden", "true");
+			inside.append(app);
+			second.style.setProperty("--s", String(second.clientWidth / num(second, "--wv", 640)));
+		}
+		if (show) second.classList.add("live");
+	};
+	const mend = () => { second?.remove(); second = undefined; };
+
 	/** The app, loaded anew: from the story's start, or from one of its checkpoints. */
 	function load(from?: string) {
+		const [chapter, of] = (from ?? "").split(":").reverse();
+		story = of ?? home;
+		mend();
 		ready = false;
 		shot.classList.remove("live");
 		hand.classList.remove("on");
@@ -118,7 +144,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			next.setAttribute("aria-hidden", "true");
 		}
 		turn++;
-		next.src = `/app/#story=${story}${from ? `&at=${from}` : ""}${"phone" in shot.dataset ? "&phone=1" : ""}`;
+		next.src = `/app/#story=${story}${chapter ? `&at=${chapter}` : ""}${"phone" in shot.dataset ? "&phone=1" : ""}`;
 		// The window that was there stays until the new one has drawn itself.
 		frame = next;
 		win.append(next);
@@ -158,6 +184,9 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		load(name);
 	};
 
+	/** After a story its other one, where there is one, or the same from its start. */
+	const after = () => load(story === home && shot.dataset.then ? names.find((n) => n.startsWith(`${shot.dataset.then}:`)) : undefined);
+
 	/** Of parts of their own, the one after the one that played. (It is not something the owner asked for.) */
 	const next = () => {
 		const name = names[(names.indexOf(at) + 1) % names.length];
@@ -174,8 +203,12 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			frame!.classList.add("on");
 			for (const f of win.querySelectorAll("iframe")) if (f !== frame) setTimeout(() => f.remove(), 450);
 			if (seen && may()) reel()?.play();
-		} else if (said.type === "chapter" && said.name) mark(said.name, said.ms);
-		else if (said.type === "end") {
+		} else if (said.type === "chapter" && said.name) {
+			mark(full(said.name), said.ms);
+			if (said.name === "window") tear(false);
+		} else if (said.type === "torn") tear(true);
+		else if (said.type === "fresh" && said.name && !still.matches) load(full(said.name));
+		else if (said.type === "end" || said.type === "fresh") {
 			// With reduced motion a part plays once, when it is asked for, and stays at its end.
 			if (still.matches) return void ((ended = true), hold(true));
 			// A story in parts starts over; of parts of their own the next one comes, unless the owner points at this one.
@@ -186,7 +219,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 				// Nobody is looking: it goes on when the window is on the screen again.
 				if (!seen || stopped) return void (ended = true);
 				if (apart) next();
-				else load();
+				else after();
 			}, 350);
 		} else if (said.type === "view" && !("fixed" in shot.dataset)) {
 			talk = said.x;
@@ -204,6 +237,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			if (room()) aim(point.x);
 			place();
 			hand.classList.add("on");
+			hand.querySelector("span")!.textContent = said.carried ?? "";
 			if (said.down) { hand.classList.remove("click"); void hand.offsetWidth; hand.classList.add("click"); }
 		}
 	});
@@ -220,7 +254,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		if (!ended) return void reel()?.play();
 		ended = false;
 		if (apart) next();
-		else load();
+		else after();
 	};
 	holdButton?.addEventListener("click", () => {
 		if (still.matches && !asked) return void go(at);

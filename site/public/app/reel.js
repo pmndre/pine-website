@@ -6,7 +6,7 @@
 // daemon's events come in as they came then, and what the owner did then (typed, clicked) is done again
 // here, on the page's real controls. So everything that is drawn is drawn by the app.
 //
-//   app/index.html#story=hero            the story, from its start
+//   app/index.html#story=code            the story, from its start
 //   app/index.html#story=code&at=diff    from one of its checkpoints
 //
 // A story is app/stories/<name>.json:
@@ -23,7 +23,9 @@
 (() => {
 	"use strict";
 	const q = new URLSearchParams(location.hash.slice(1));
-	const NAME = q.get("story") || "hero";
+	const NAME = q.get("story") || "layout";
+	/** A window of one conversation, at the time of a checkpoint: nothing is played in it. */
+	const ONLY = q.get("only");
 	const host = window.parent !== window ? window.parent : null;
 	const post = (type, more) => host?.postMessage({ reel: NAME, type, ...more }, location.origin);
 	const pnow = () => performance.now();
@@ -69,7 +71,7 @@
 
 	// What the app keeps in the browser (which list is folded, how wide a panel is) is this window's alone.
 	const kept = new Map();
-	if (["events", "design", "swarm"].includes(NAME)) kept.set("pine.sidebar", "hidden");
+	if (ONLY || ["events", "code", "design", "swarm", "phone"].includes(NAME)) kept.set("pine.sidebar", "hidden");
 	try {
 		Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => void kept.set(k, String(v)), removeItem: (k) => void kept.delete(k), clear: () => kept.clear(), key: (i) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } });
 	} catch {}
@@ -160,7 +162,7 @@
 	let seeded = null;
 	/** For the events story, jump straight to the incoming event/task so the empty welcome screen never flashes. */
 	function seedOf(s, m) {
-		if (NAME !== "events" || !s || !m) return null;
+		if (!["events", "phone"].includes(NAME) || !s || !m) return null;
 		for (let j = m.i + 1; j < s.tl.length; j++) {
 			const step = s.tl[j];
 			if (step[1] === "mark" && (step[2].checkpoint || step[2].end)) break;
@@ -200,6 +202,7 @@
 		const t = clock.now();
 		// The tabs the app has kept are those the recording's app had kept by now, whatever this one says.
 		if (method === "POST" && url === "/ui/tabs") return { ok: true, status: 200, data: { ok: true } };
+		if (ONLY && method === "GET" && url === "/ui/tabs") return { ok: true, status: 200, data: { tabs: [{ agent: "main", session: ONLY }], active: 0, code: false } };
 		if (method === "GET" && url === "/ui/tabs") return { ok: true, status: 200, data: structuredClone(last(S.tabs, t) ?? { tabs: [], active: 0, code: false }) };
 		if (seeded && method === "GET") {
 			const { p, ev } = seeded;
@@ -290,6 +293,7 @@
 		try { await story; await macro(); return what(); } finally { inflight--; }
 	};
 	const nothing = () => asked(() => undefined);
+	let lifted;
 	window.pine = {
 		state: () => asked(() => ({ ...structuredClone(S.state), focused: true, connected: true, updates: false })),
 		ready: () => void asked(() => (emit("pine:service", S.state.state), emit("pine:connection", true))),
@@ -306,6 +310,9 @@
 		termOpen: () => asked(() => invoked("pine:term-open", { kept: "", cwd: "", fresh: true })),
 		termRun: () => asked(() => invoked("pine:term-run", { reports: true })),
 		termWrite: nothing, termResize: nothing, termClose: nothing,
+		// A conversation's tab that is let go outside the window goes to a window of its own, which the page around this one shows.
+		tabDrag: (d) => ((lifted = d?.tab), nothing()),
+		tabDragEnd: (d) => asked(() => (d?.outside ? (post("torn", { agent: lifted?.agent, session: lifted?.session }), true) : false)),
 		onTermData: on("pine:term-data"), onTermExit: on("pine:term-exit"), onTermRun: on("pine:term-run"),
 		onService: on("pine:service"), onEvents: on("pine:events"), onConnection: on("pine:connection"),
 		onMenu: on("pine:menu"), onFocus: on("pine:focus"), onInitLine: on("pine:init-line"), onVoice: on("pine:voice"),
@@ -344,8 +351,10 @@
 
 	// The pointer: where it is, in the window's pixels. The page that shows the window draws it.
 	let pointer;
+	/** What the hand carries, by name (a tab on its way to another place). */
+	let carried;
 	const say = (down = false) => {
-		post("pointer", pointer ? { x: pointer.x, y: pointer.y, down } : { off: true });
+		post("pointer", pointer ? { x: pointer.x, y: pointer.y, down, ...(carried ? { carried } : {}) } : { off: true });
 		if (!host) own(pointer, down);
 	};
 	let ownEl;
@@ -371,7 +380,7 @@
 		return d.sort((a, b) => a[0] - b[0])[0][1];
 	};
 	/** The hand goes from where it is to a place, in a bow that leans away from the middle of the window. */
-	async function glide(to, mine, leaving = false) {
+	async function glide(to, mine, leaving = false, over) {
 		const from = pointer ?? outside(to);
 		const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy);
 		if (dist < 3) return void ((pointer = leaving ? undefined : to), say());
@@ -389,6 +398,7 @@
 			const t = Math.min(1, (pnow() - start) / ms), e = ease(t), u = 1 - e;
 			pointer = { x: u * u * from.x + 2 * u * e * c.x + e * e * to.x, y: u * u * from.y + 2 * u * e * c.y + e * e * to.y };
 			say();
+			over?.(pointer);
 			if (t >= 1) break;
 			await new Promise((r) => requestAnimationFrame(r));
 		}
@@ -446,6 +456,58 @@
 		for (const type of ["keydown", "keyup"]) el.dispatchEvent(new KeyboardEvent(type, { key: name, code: name, bubbles: true, cancelable: true, composed: true }));
 	};
 
+	/**
+	 * Something is picked up, carried and let go: on a place in something, or outside the window. The page gets the
+	 * events a browser sends for it, all with the one DataTransfer (the capture does the same), and shows on the way
+	 * where it could land.
+	 */
+	async function drag(a, el, mine, quick) {
+		const data = new DataTransfer();
+		const send = (on, type, at, more) => on.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer: data, clientX: at.x, clientY: at.y, screenX: at.x, screenY: at.y, ...more }));
+		const from = spot(el);
+		if (!quick) {
+			await glide(from, mine);
+			await wait(140, mine);
+			say(true);
+			await wait(120, mine);
+		}
+		send(el, "dragstart", from);
+		carried = quick ? undefined : (el.querySelector("[data-slot=tab-title], .truncate")?.textContent ?? el.textContent ?? "").trim().slice(0, 40);
+		// (Where it can go is drawn once the drag has begun.)
+		// (A checkpoint is set up before the page around says play: its waits do not stand still for a pause.)
+		await (quick ? raw(60) : wait(160, mine));
+		let end, under;
+		const over = (at) => {
+			const on = document.elementFromPoint(at.x, at.y);
+			if (on !== under) {
+				if (under?.isConnected) send(under, "dragleave", at, { relatedTarget: on });
+				if (on) send(on, "dragenter", at);
+				under = on;
+			}
+			if (on) send(on, "dragover", at);
+		};
+		if (a.to.out) {
+			end = { x: W() * 0.8, y: H() + 44 };
+			if (!quick) (await glide(end, mine, false, over), await wait(220, mine));
+			data.dropEffect = "none";
+		} else {
+			const target = await found(a.to, mine, 3000);
+			if (target) {
+				end = spot(target, a.to.at ?? [0.5, 0.5]);
+				if (!quick) await glide(end, mine, false, over);
+				over(end);
+				await (quick ? raw(60) : wait(420, mine));
+				over(end);
+				await raw(30);
+				send(document.elementFromPoint(end.x, end.y) ?? target, "drop", end);
+			}
+		}
+		if (el.isConnected || a.to.out) send(el, "dragend", end ?? from);
+		else send(document.body, "dragend", end ?? from);
+		carried = undefined;
+		if (!quick) (say(), await wait(200, mine));
+	}
+
 	/** One thing the owner did, done again. `quick`: at once and without the hand (what sets a checkpoint up). */
 	async function act(a, mine, quick = false) {
 		if (a.do === "menu") return void emit("pine:menu", a.command);
@@ -463,6 +525,7 @@
 		const el = await found(a, mine, quick ? 3000 : 6000);
 		if (!el) return;
 		el.scrollIntoView({ block: "nearest" });
+		if (a.do === "drag") return drag(a, el, mine, quick);
 		const show = !quick && !a.quiet;
 		if (a.do === "click") {
 			if (show) {
@@ -474,6 +537,12 @@
 			// It may have been drawn again while the hand was on its way.
 			const now = (el.isConnected ? el : find(a)) ?? el;
 			press(now, spot(now, a.at), Boolean(a.at));
+			if (a.twice) {
+				await raw(60);
+				const again = (now.isConnected ? now : find(a)) ?? now, at = spot(again, a.at);
+				press(again, at);
+				again.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, composed: true, view: window, clientX: at.x, clientY: at.y, detail: 2 }));
+			}
 			if (show) (await wait(110, mine), say(false));
 			return;
 		}
@@ -504,12 +573,13 @@
 		}
 	}
 
-	const SKIP = new Set(["pine:menu", "pine:focus", "pine:service", "pine:connection"]);
+	// (Which pine the window uses is told where a story is about that.)
+	const SKIP = new Set(["pine:menu", "pine:focus", "pine:connection", ...(NAME === "machines" ? [] : ["pine:service"])]);
 	/** The longest that nothing happens: a wait of the recording that was longer is cut to this. */
 	const LULL = 600;
 	/** The longest the hand waits before it moves: its way to the control is the moment an owner takes. */
 	const REACH = 200;
-	const isHand = (e) => e?.[1] === "act" && (e[2].do === "click" || e[2].do === "type") && !e[2].quiet;
+	const isHand = (e) => e?.[1] === "act" && ["click", "type", "drag"].includes(e[2].do) && !e[2].quiet;
 	/**
 	 * How long the player waits before an entry. The recording's own waits are not the story's: the capture
 	 * waited until the app was quiet before each step and before each checkpoint, and that is time in which
@@ -532,9 +602,9 @@
 		for (let i = from + 1; i < S.tl.length; i++) {
 			const [, kind, a] = S.tl[i];
 			ms += pause(i);
-			if (kind === "mark" && (a.checkpoint || a.end || a.feed)) break;
+			if (kind === "mark" && (a.checkpoint || a.end || a.fresh || a.feed)) break;
 			if (kind === "mark" && a.hold) ms += a.hold;
-			if (kind === "act") ms += a.quiet ? 0 : a.do === "type" ? 1100 + a.value.length * 36 : a.do === "click" ? 1150 : a.do === "rest" ? 600 : 0;
+			if (kind === "act") ms += a.quiet ? 0 : a.do === "type" ? 1100 + a.value.length * 36 : a.do === "click" ? 1150 : a.do === "drag" ? 2800 : a.do === "rest" ? 600 : 0;
 		}
 		return ms;
 	}
@@ -574,6 +644,8 @@
 				if (a.feed && S.feed?.length) return feed(mine);
 				if (a.hold) (clock.run(S.tl[i + 1]?.[0] ?? t), await wait(a.hold, mine), clock.stop());
 				if (a.end) return post("end", { name: playing });
+				// (What follows starts in a new window: the page that shows this one loads it.)
+				if (a.fresh && host) return post("fresh", { name: a.fresh });
 			}
 			await gate();
 			alive(mine);
@@ -608,6 +680,7 @@
 			seeded = seed;
 		}
 		await settled(mine, again ? 30 : 250);
+		if (ONLY) return void post("ready", { name: m.checkpoint });
 		for (const a of m.setup ?? []) (await act(a, mine, true), await settled(mine, 30));
 		const startFrom = (seed ? seed.i : m.i) + 1;
 		post("ready", { name: m.checkpoint });

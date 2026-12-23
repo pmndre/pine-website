@@ -1,13 +1,11 @@
-// The Pine app's own page, live: a local Pine with seven specialized agents visitors can click through.
+// The Pine app's own page, live: a small Pine of its own that visitors can click through.
 //
 // Where reel.js plays a recording, this file acts as window.pine, the bridge the app's page talks through.
-// Each agent demonstrates one core Pine capability — setup, worktree coding, a 12-agent swarm board,
-// scanned bills with browser approval, Slack-to-Telegram delegation with taint tracking, home camera vision
-// with face memory, and route + decision-model filtering.
+// There are two agents in it. A message in the team's Slack wakes main, which hands the bug to coder; coder
+// fixes it on a worktree of its own, and its diff is beside the conversation.
 //
-// Earlier turns render immediately from history (clean timestamps, event pills, attached photos, zero
-// "elsewhere" badges), and each agent's showcase turn settles in one crisp batch so text never jumps
-// while you read. The swarm agent opens the live Overview board and runs its 12 parallel sub-agents.
+// Earlier turns are history. The last turn of each agent settles in one batch, so that no text moves while
+// somebody reads it.
 (() => {
 	"use strict";
 	const q = new URLSearchParams(location.hash.slice(1));
@@ -24,10 +22,6 @@
 	// ---- media resolution -------------------------------------------------------------------------------
 
 	const PICTURES = {
-		"water-bill-1": "live/water-bill-1.jpg",
-		"water-bill-2": "live/water-bill-2.jpg",
-		garden: "live/garden.jpg",
-		"garden-afternoon": "live/garden-afternoon.jpg",
 		"safari-error": "live/safari-checkout-error.jpg",
 		"safari-fixed": "live/safari-checkout-fixed.jpg",
 	};
@@ -171,42 +165,50 @@
 
 	const WORLD = {
 		main: {
-			title: "Morning briefing",
-			description: "You are main, Pine's administrator. You create and configure agents, wire up event sources, routes, schedules, and MCP servers, and keep an eye on the whole system.",
-			color: "#e0805a",
+			title: "Help in #support",
+			description: "Watches the team's Slack.",
 			mode: "auto",
 			turns: [
 				{
-					min: 52,
-					prompt: "make a new agent called work. it should watch our slack, answer doc questions, hand bugs to coder, and ping me on telegram when something needs me. purple.",
+					min: 14,
+					event: {
+						source: "slack",
+						kind: "slack",
+						about: "the team's Slack",
+						note: "Answer what the docs cover. Hand bugs to coder.",
+						payload: {
+							channel: "#support",
+							user: "Dana",
+							text: "checkout says \"Payment failed\" with Apple Pay on Safari. is that on us?",
+							attachment: "safari-apple-pay-error.png",
+						},
+					},
 					work: [
-						{ tool: "manual", subject: "sources: slack, telegram", preview: "## Slack & Telegram\nSlack reports channel messages and mentions. Telegram pairs with your phone via a six-digit code." },
-						{ tool: "create_agent", subject: "work", preview: "Created agent work · model local/qwen3-coder · mode safe" },
+						{ tool: "grep", subject: "\"Apple Pay\" ~/dev/shop/docs", preview: "docs/payments.md:12: Apple Pay is offered where the browser has a wallet." },
+						{ tool: "delegate", subject: "coder: fix Apple Pay on Safari", preview: "Handed to coder" },
+						{ tool: "send", subject: "slack #support", preview: "Posted: \"That is a bug on our side. A fix is on its way.\"" },
 					],
-					answer: "**work** is ready in the sidebar (`safe` mode). Tell it which Slack channels to watch — Pine will ask you for the Slack and Telegram tokens through a secure prompt when it connects them.",
+					answer: "Dana is right, it is a bug in the checkout. I told her so in the thread, and **coder** is on it.",
 				},
 				{
 					min: 3,
-					prompt: "what are my agents up to?",
-					work: [
-						{ tool: "agents", subject: "status", preview: "6 specialist agents active · 5 sources · 2 routes · 2 schedules" },
-						{ tool: "conversations", subject: "recent activity", preview: "coder: fixed Apple Pay (4m) · swarm: 12 locales verified (2m) · payments: water bill €219.41 (9m) · watchdog: night alarm (21m) · scout: CVE-2026-2231 (38m)" },
-					],
-					answer: "| Agent | Last active | Status |\n|---|---|---|\n| **swarm** | 2 min ago | Translated the shop into 12 locales on a shared board, verified by checker |\n| **coder** | 4 min ago | Fixed Apple Pay on Safari (`pine/apple-pay`), 5/5 tests pass, checked in browser |\n| **work** | 6 min ago | Triaged Dana's Safari bug, handed it to `coder`, updated Slack and Telegram |\n| **payments** | 9 min ago | Scanned water bill (€219.41, due 26 Nov) — waiting on your browser OK |\n| **watchdog** | 21 min ago | **Alarm** sent to Telegram: masked person in the garden at 02:15 while away |\n| **scout** | 38 min ago | Route filtered 41 noisy posts for $0; flagged Node 24.12 security fix |\n\nOnly **payments** is waiting on your click. Today's 08:00 summary is also in `briefing.md`.",
+					prompt: "is it fixed?",
+					work: [],
+					answer: "Yes. **coder** fixed it on the branch `pine/apple-pay`, and all five tests pass. The checkout goes through in Safari now.\n\nRead the diff in coder's conversation. Merge it when you like it, and I'll tell Dana.",
 				},
 			],
 		},
 		coder: {
 			title: "Fix Apple Pay",
-			description: "You are coder. You work on ~/dev/shop. Every fix lives in its own git worktree, gets unit tests, and is verified in the browser before you call it done.",
+			description: "Fixes bugs, each on its own worktree.",
 			color: "#5b8def",
 			mode: "safe",
 			folder: TREE,
 			turns: [
 				{
 					min: 6,
-					from: "work",
-					prompt: "From work: Dana reported in #support that Apple Pay fails on Safari checkout (\"Payment failed\" right when pressing Pay). Fix it in a worktree, add tests, verify in browser, and report back.",
+					from: "main",
+					prompt: "Apple Pay fails in the Safari checkout: \"Payment failed\" as soon as you press Pay. Dana saw it. Fix it on a worktree, with tests.",
 					todos: ["Find where Apple Pay is offered", "Fix wallet check & cent rounding", "Add unit tests and run suite", "Verify fixed checkout in browser"],
 					work: [
 						{ todo: 0 },
@@ -219,282 +221,28 @@
 						{ tool: "bash", subject: "npm test", preview: "▶ Apple Pay\n  ✔ is off without a wallet (0.4ms)\n  ✔ asks the wallet whether it can pay (0.3ms)\n  ✔ charges in cents (0.2ms)\n# tests 5 · pass 5 · fail 0" },
 						{ todo: 3 },
 						{ tool: "browser_take_screenshot", subject: "http://localhost:3000/checkout", preview: "Captured Safari checkout confirmation (Order #1048 · ap_3840)", image: "safari-fixed" },
-						{ tool: "delegate", subject: "work: fixed & verified on pine/apple-pay", preview: "Delivered update to work" },
 						{ todo: 4 },
 					],
-					answer: "Found two bugs in `src/pay/apple.ts`:\n\n1. Safari defines `ApplePaySession` on every page even without a configured wallet — the button needs to check `ApplePaySession.canMakePayments()` first.\n2. `charge()` sent raw euros (`38.4`) instead of integer cents (`3840`), so the wallet rejected the payload.\n\n**Changes on worktree `pine/apple-pay`:**\n- `src/pay/apple.ts`: checks `canMakePayments()` and converts euros to cents\n- `test/apple.test.ts`: 3 unit tests added (**5/5 pass**)\n- Verified checkout end-to-end in Pine's browser (see screenshot above and the **Changes** / **Browser** tabs on the right).",
-				},
-			],
-		},
-		swarm: {
-			title: "Translate 12 locales",
-			description: "You are swarm. You coordinate large parallel jobs across sub-agents on a shared task board, then have an independent checker verify every output.",
-			mode: "safe",
-			folder: SHOP,
-			turns: [
-				{
-					min: 2,
-					swarm: true,
-					prompt: "translate the shop into 12 languages: a file locales/<code>.json for each, from locales/en.json",
-					work: [],
-					answer: "",
-				},
-			],
-		},
-		payments: {
-			title: "Water bill",
-			description: "You are payments. You watch ~/Documents/scans for incoming letters, extract payment details into TODO.md, and ask before opening the owner's browser to pay.",
-			mode: "safe",
-			turns: [
-				{
-					min: 31,
-					prompt: "watch ~/Documents/scans. for each letter, extract the payment details into TODO.md, then ask me if you should pay it",
-					work: [
-						{ tool: "add_source", subject: "scans (folder): ~/Documents/scans", preview: "Added folder source scans; payments is subscribed." },
-						{ tool: "edit", subject: "AGENTS.md", preview: "Saved scan workflow to AGENTS.md." },
-					],
-					answer: "Watching `~/Documents/scans`. Whenever a letter lands there, I'll read every page, add a line to `TODO.md`, and ask before opening your browser to pay it.",
-				},
-				{
-					min: 9,
-					event: {
-						source: "scans",
-						kind: "folder",
-						about: "the scanner's folder",
-						note: "Read every page, extract payment details into TODO.md, then ask whether to pay.",
-						payload: { path: `${HOME}/Documents/scans/water-bill.pdf`, file: "water-bill.pdf", size: 190465 },
-					},
-					work: [
-						{ tool: "bash", subject: "pdftoppm -r 60 -png ~/Documents/scans/water-bill.pdf pages/water-bill", preview: "Rendered 2 pages" },
-						{ tool: "read", subject: "pages/water-bill-1.png", preview: "Read image [image/png]", image: "water-bill-1" },
-						{ tool: "read", subject: "pages/water-bill-2.png", preview: "Read image [image/png]", image: "water-bill-2" },
-						{ tool: "edit", subject: "TODO.md", preview: "Added water bill (€219.41, due 26 Nov) to TODO.md." },
-					],
-					ask: {
-						header: "Pay the bill",
-						question: "Should I fill in this transfer in your browser?",
-						options: [
-							{ label: "Yes, in my browser", description: "Opens your bank tab, fills the transfer, and stops before you confirm" },
-							{ label: "No, I'll pay it myself", description: "Keeps it in TODO.md and reminds you on 24 Nov" },
-						],
-					},
-					answer: "Scanned **water bill** (2 pages) from Stadtwerke Musterstadt.\n\n| Field | Value |\n|---|---|\n| Payee | Stadtwerke Musterstadt GmbH |\n| IBAN | `DE89 3704 0044 0532 0130 00` |\n| Amount | **€219.41** |\n| Due | 26 Nov 2026 |\n| Reference | `WA-2026-104233` |\n\nMonthly prepayment also rises to **€49.00** starting 15 Dec. Logged in `TODO.md` (open **Files** to inspect the scan and list).",
-				},
-			],
-		},
-		work: {
-			title: "Safari bug triage",
-			description: "You are work. You watch #support and #deploys in Slack. Answer doc questions in-thread, delegate code bugs to coder, and relay anything that needs the owner to Telegram.",
-			mode: "safe",
-			turns: [
-				{
-					min: 48,
-					prompt: "watch #support and #deploys. answer what the docs cover, send bugs to coder, and ping me on telegram if something needs me",
-					work: [
-						{ tool: "add_source", subject: "slack (#support, #deploys)", preview: "Connected Slack source; work is subscribed." },
-						{ tool: "add_source", subject: "telegram (owner's phone)", preview: "Connected Telegram source." },
-					],
-					answer: "Listening in **#support** and **#deploys**. Doc questions get answered in the thread, bugs go straight to **coder**, and anything needing your call goes to Telegram.",
-				},
-				{
-					min: 8,
-					images: ["safari-error"],
-					event: {
-						source: "slack",
-						kind: "slack",
-						about: "the team's Slack",
-						note: "Answer from docs, hand bugs to coder, escalate owner decisions to Telegram.",
-						payload: {
-							channel: "#support",
-							user: "Dana",
-							text: "checkout says \"Payment failed\" with Apple Pay on Safari the second you hit Pay — screenshot attached. is that on us?",
-							attachment: "safari-apple-pay-error.png",
-							thread: "1764.2231",
-						},
-					},
-					work: [
-						{ tool: "grep", subject: "\"Apple Pay\" ~/dev/shop/docs", preview: "docs/payments.md:12: Apple Pay is offered where the browser has a wallet." },
-						{ tool: "delegate", subject: "coder: fix Apple Pay on Safari checkout", preview: "Handed to coder (task #3)" },
-						{ tool: "send", subject: "slack #support (thread)", preview: "Posted: \"Looks like a bug on our side — coder is fixing it now, I'll update this thread.\"" },
-						{ tool: "send", subject: "telegram", preview: "Sent: \"Dana (#support): Apple Pay fails on Safari checkout. Handed to coder.\"" },
-					],
-					answer: "Checked `docs/payments.md` and Dana's screenshot — this is a real checkout bug, not a config issue.\n\n- Delegated the fix to **coder** (now fixed and passing 5/5 tests on `pine/apple-pay`)\n- Replied to Dana in `#support`\n- Pinged you on Telegram (because this chat read outside Slack content, Pine checked trust rules before sending).",
-				},
-				{
-					min: 4,
-					event: {
-						source: "telegram",
-						kind: "telegram",
-						about: "the owner's phone",
-						note: "Message from your owner on Telegram.",
-						payload: { from: "you", text: "nice. tell dana it ships today" },
-					},
-					work: [
-						{ tool: "send", subject: "slack #support (thread)", preview: "Posted: \"Fixed and verified on Safari — it ships today. Thanks for catching it, Dana!\"" },
-					],
-					answer: "Posted the update in Dana's `#support` thread: fix ships today.",
-				},
-			],
-		},
-		watchdog: {
-			title: "Garden camera",
-			description: "You are watchdog, the house watcher. You watch camera clips uploaded over FTP, learn household faces in MEMORY.md, and send Telegram alarms when something looks wrong.",
-			mode: "safe",
-			turns: [
-				{
-					min: 4320,
-					prompt: "watch the backyard and front cameras. they upload motion clips over ftp",
-					work: [
-						{ tool: "add_source", subject: "cameras · ftp, port 2121", preview: "Opened FTP drop on 192.168.1.20:2121 (user: cameras). Password stored in pine's .env." },
-					],
-					answer: "FTP drop is live on `192.168.1.20:2121` (user `cameras`, password in Pine's `.env`). Point the cameras there and I'll inspect every clip.",
-				},
-				{
-					min: 2940,
-					images: ["garden-afternoon"],
-					event: {
-						source: "cameras",
-						kind: "ftp",
-						about: "garden camera FTP",
-						note: "Inspect clip, identify anyone against camera/people/, notify owner if unknown.",
-						payload: { file: "garden_00_20261203154210.mp4", from: "192.168.1.31", camera: "garden", size: 3412090 },
-					},
-					work: [],
-					answer: "**Garden camera · 15:42** — Spotted an unknown woman (dark ponytail, olive green jacket, holding a rake) with a red-and-white Shiba dog on the lawn. House is home, daytime, looks calm — tell me who they are if I should recognize them next time.",
-				},
-				{
-					min: 2880,
-					prompt: "that was lena in the garden this afternoon, with miso. she does the garden a lot",
-					work: [],
-					answer: "Got it — **Lena** lives here and **Miso** is your dog. I saved both to the household lineup and `MEMORY.md` so Lena gardening while you're home won't ping you again.",
-				},
-				{
-					min: 1500,
-					prompt: "we're away until sunday evening",
-					work: [],
-					answer: "House status set to **AWAY** until Sunday 6 Dec, 18:00. Any unknown person in the garden until then triggers an immediate Telegram alarm.",
-				},
-				{
-					min: 21,
-					event: {
-						source: "cameras",
-						kind: "ftp",
-						about: "garden camera FTP",
-						note: "Inspect clip, check lineup against household faces, judge skip / tell / alarm.",
-						payload: { file: "garden_00_20261206021533.mp4", from: "192.168.1.31", camera: "garden", size: 4823011 },
-					},
-					todos: ["Ingest clip", "Run vision & face match", "Compare against household lineup", "Log verdict & send Telegram alarm"],
-					work: [
-						{ todo: 0 },
-						{ tool: "bash", subject: "python3 camera/book.py next garden_00_20261206021533.mp4", preview: "CLIP garden-20261206-021533 · 02:15:33 NIGHT · HOUSE: AWAY until Sun 18:00" },
-						{ todo: 1 },
-						{ tool: "mcp__media__watch_video", subject: "garden_00_20261206021533.mp4", preview: "1 person, night vision, moving toward patio · white hoodie, dark trousers, backpack, face covered" },
-						{ tool: "mcp__media__find_person", subject: "garden_00_20261206021533.mp4", preview: "matches: [] (compared against Jonas, Lena, Miso) · face covered" },
-						{ todo: 2 },
-						{ tool: "read", subject: "camera/frames/garden-20261206-021533/f3.jpg", preview: "Read image [image/jpeg]", image: "garden" },
-						{ todo: 3 },
-						{ tool: "send", subject: "telegram (with f3.jpg)", preview: "Sent ALARM: \"Garden 02:15 — unknown person with covered face and backpack walking toward the house while you're away.\"" },
-						{ todo: 4 },
-					],
-					answer: "**ALARM sent to Telegram** with the night-vision frame.\n\n- **Time:** 02:15 (house marked **AWAY**)\n- **Match:** Not Jonas, Lena, or Miso — face covered, white hoodie, backpack, walking across the lawn toward the patio\n- **Saved:** `camera/evidence/garden-20261206-021533.jpg` (open **Files** to browse both garden frames and `MEMORY.md`).",
-				},
-			],
-		},
-		scout: {
-			title: "Node 24 releases",
-			description: "You are scout. A fast local decision-model route pre-filters noisy RSS feeds before waking you, so you only investigate releases that actually affect ~/dev/shop.",
-			mode: "safe",
-			turns: [
-				{
-					min: 200,
-					prompt: "watch the node.js release feed, but don't waste tokens on every post. filter it with a route and only wake me for security fixes or http/crypto changes on node 24",
-					work: [
-						{ tool: "add_source", subject: "releases (feed): nodejs.org/en/feed/releases.xml", preview: "Added RSS source releases." },
-						{ tool: "add_route", subject: "releases-filter (ask: local/decider)", preview: "Route active: decider scores each entry in ~120ms and only wakes scout when relevant=true." },
-					],
-					answer: "Wired up `releases` behind the `releases-filter` route. Every new feed post hits the local `decider` model first (~120ms, zero agent tokens). I only wake up when a release touches Node 24 security, HTTP, or crypto.",
-				},
-				{
-					min: 38,
-					event: {
-						source: "releases",
-						kind: "feed",
-						about: "filtered by route releases-filter (decider: relevant=yes, 0.98)",
-						note: "41 earlier entries skipped by decider. Check if this CVE affects ~/dev/shop.",
-						payload: {
-							title: "Node v24.12.0 (LTS)",
-							link: "https://nodejs.org/en/blog/release/v24.12.0",
-							published: "2026-11-18",
-							route_decision: { model: "local/decider", relevant: true, confidence: 0.98, latency_ms: 118, skipped_since_last: 41 },
-						},
-					},
-					work: [
-						{ tool: "mcp__web__fetch", subject: "nodejs.org/en/blog/release/v24.12.0", preview: "Notable changes: (CVE-2026-2231) HTTP/1.1 header parsing smuggling fix · root CA update · 41 commits" },
-						{ tool: "bash", subject: "node --version", preview: "v24.11.1" },
-						{ tool: "write", subject: "advisories/CVE-2026-2231.md", preview: "Wrote impact report and upgrade checklist (612 bytes)." },
-					],
-					answer: "**Node v24.12.0 (LTS)** fixes **CVE-2026-2231** in HTTP header parsing (the `releases-filter` route silently dropped 41 non-security posts before waking me).\n\n- **Your version:** `v24.11.1` (affected)\n- **Exposure:** `~/dev/shop` uses Node's built-in `http` server directly\n- **Action:** Upgrade this week (`nvm install 24.12.0`)\n\nFull impact note is open in `advisories/CVE-2026-2231.md` on the right.",
+					answer: "It was two bugs in `src/pay/apple.ts`:\n\n1. The button showed up without a wallet. It asks `canMakePayments()` first now.\n2. The total went out in euros. Apple Pay wants cents.\n\nThere are three new tests, and all five pass. I went through the checkout in Safari to be sure.",
 				},
 			],
 		},
 	};
 
-	const ORDER = ["main", "coder", "swarm", "payments", "work", "watchdog", "scout"];
+	const ORDER = ["main", "coder"];
 
 	const JOBS = {
-		main: "## What I manage\n\n- All specialist agents and their modes\n- Shared event sources, routes, schedules, and MCP servers\n- Daily 08:00 schedule: overnight summary in `briefing.md`\n",
+		main: "## Slack\n\n- Watch `#support`\n- Answer in the thread what the docs cover\n- Hand bugs to `coder`\n",
 		coder: "## Code rules\n\n- Repo: `~/dev/shop`\n- One git worktree per fix, never commit straight to `main`\n- Run `npm test` and verify UI changes in Pine's browser before reporting done\n",
-		swarm: "## Swarm workflow\n\n- Break large multi-file jobs into parallel board tasks\n- Share one clear `note` of conventions so sub-agents stay aligned\n- Always run an independent checker sub-agent before closing\n",
-		payments: "## Scans\n\nWatch `~/Documents/scans` for new letters:\n- Render every page and extract payee, IBAN, amount, due date, reference\n- Append to `TODO.md`\n- Ask the owner before opening their browser to fill the transfer\n",
-		work: "## Slack & Telegram\n\nWatch `#support` and `#deploys`:\n- Answer doc questions in the thread\n- Delegate bugs to `coder` with screenshots attached\n- Send concise Telegram pings for anything that needs the owner\n",
-		watchdog: "## Camera clips\n\n1. Ingest FTP upload and check house status (`home` vs `away`)\n2. Run `watch_video` and `find_person` against `camera/people/`\n3. Skip known household members during daytime\n4. Send immediate Telegram alarm with frame if unknown at night or while away\n",
-		scout: "## Release radar\n\n- Pre-filtered by route `releases-filter` using `local/decider`\n- Only wake for Node 24 security fixes, HTTP/crypto changes, or breaking LTS updates\n- Write a short upgrade note under `advisories/`\n",
 	};
 
 	const WORKSPACE = {
 		main: {
 			files: {
-				"briefing.md": "# Morning briefing · 08:00\n\nGenerated automatically by schedule `morning`.\n\n## Overnight highlights\n\n- **watchdog** — Sent **1 ALARM** at 02:15 (unknown person in garden while away). Evidence saved.\n- **payments** — Logged water bill from Stadtwerke Musterstadt (**€219.41**, due 26 Nov). Waiting on your browser approval.\n- **coder** — Fixed Safari Apple Pay bug on `pine/apple-pay` (5/5 tests pass, browser verified).\n- **swarm** — Translated `locales/en.json` into 12 languages across 12 sub-agents; checker passed.\n- **scout** — `releases-filter` skipped 41 routine RSS items ($0) and flagged Node v24.12.0 (`CVE-2026-2231`).\n",
 				"AGENTS.md": null,
-				"MEMORY.md": "- Created `work` on 3 Dec for Slack triage + Telegram escalation.\n- Household away until Sunday 6 Dec, 18:00 (synced with `watchdog`).\n",
+				"MEMORY.md": "- Dana runs customer support.\n- Deploys go out on Tuesdays and Thursdays.\n",
 			},
-			show: "briefing.md",
-		},
-		payments: {
-			files: {
-				"AGENTS.md": null,
-				"TODO.md": "# To pay\n\n- [ ] Water — Stadtwerke Musterstadt, **€219.41**, due 26 Nov, ref `WA-2026-104233`\n- [ ] Rent — Hausverwaltung Nord, €1,030.00, due 1 Dec\n- [ ] Car insurance — €412.80, due 15 Dec\n\n# Paid\n\n- [x] Electricity — €88.10 (3 Nov)\n",
-				"MEMORY.md": "- Water prepayment increases to €49.00/month starting 15 Dec 2026.\n",
-				"pages/water-bill-1.png": "water-bill-1",
-				"pages/water-bill-2.png": "water-bill-2",
-			},
-			show: "pages/water-bill-1.png",
-		},
-		work: {
-			files: {
-				"screenshots/safari-apple-pay-error.png": "safari-error",
-				"docs/payments.md": "# Checkout Payments\n\n## Apple Pay\nApple Pay is offered when the browser reports an active wallet.\nAmounts must be sent in **integer minor units (cents)**.\n\n## Escalation\nCheckout payment errors on production browsers go directly to `coder`.\n",
-				"AGENTS.md": null,
-				"MEMORY.md": "- Dana runs customer support and attaches clean Safari repros.\n- Deploys run Tuesdays and Thursdays.\n",
-			},
-			show: "screenshots/safari-apple-pay-error.png",
-		},
-		watchdog: {
-			files: {
-				"camera/evidence/garden-20261206-021533.jpg": "garden",
-				"camera/frames/garden-afternoon.jpg": "garden-afternoon",
-				"MEMORY.md": "# Household\n\n- **Jonas** (owner): tall, short brown hair, glasses.\n- **Lena** (lives here): dark hair in a ponytail, olive green jacket, often gardening.\n- **Miso** (dog): red-and-white Shiba Inu with curled tail.\n\n# Cameras\n\n- **garden**: backyard lawn seen from the patio. Private — no visitors expected at night.\n- **front**: front door and parcel drop.\n",
-				"AGENTS.md": null,
-			},
-			show: "camera/evidence/garden-20261206-021533.jpg",
-		},
-		scout: {
-			files: {
-				"advisories/CVE-2026-2231.md": "# Node v24.12.0 (LTS) · CVE-2026-2231\n\n- **Detected via:** `releases` RSS → route `releases-filter` (`local/decider`: `relevant=true`, 0.98, 118 ms)\n- **Noise skipped:** 41 unrelated feed posts dropped without waking an agent\n- **Installed version:** `v24.11.1` (affected)\n- **Severity:** High (HTTP/1.1 header parsing smuggling)\n\n## Affected project\n`~/dev/shop` serves checkout traffic through Node's `http` module directly.\n\n## Upgrade checklist\n- [ ] `nvm install 24.12.0 && nvm alias default 24.12.0`\n- [ ] Re-run `npm test` in `~/dev/shop`\n- [ ] Restart production daemon\n",
-				"AGENTS.md": null,
-				"MEMORY.md": "- ~/dev/shop currently runs Node v24.11.1 on macOS.\n- Local decision model `decider` handles feed triage before waking scout.\n",
-			},
-			show: "advisories/CVE-2026-2231.md",
+			show: "AGENTS.md",
 		},
 	};
 	const fileOf = (agent, name) => (name === "AGENTS.md" ? `${WORLD[agent].description}\n\n${JOBS[agent] ?? ""}` : WORKSPACE[agent]?.files[name]);
@@ -503,7 +251,7 @@
 	let taskIds = 0, eventIds = 0;
 	for (const id of ORDER) {
 		for (const t of WORLD[id].turns) {
-			t.id = t.swarm ? 501 : ++taskIds;
+			t.id = ++taskIds;
 			if (t.images?.length) TASK_IMAGES.set(t.id, t.images);
 		}
 	}
@@ -511,7 +259,6 @@
 	const mine = new Map();
 
 	const statsOf = (turn) => {
-		if (turn.swarm && SWARM) return SWARM.stats;
 		const tools = [...new Set(turn.work.filter((w) => w.tool).map((w) => w.tool))];
 		return {
 			input: 16_000 + turn.work.length * 4_200,
@@ -598,24 +345,7 @@
 
 	let base = {};
 	let more;
-	let SWARM = null;
-	const world = Promise.all([
-		fetch("live-base.json").then((r) => r.json()).then((b) => void (base = b)),
-		fetch("live-swarm.json").then((r) => r.json()).then((w) => {
-			SWARM = w;
-			for (const t of WORLD.swarm.turns) if (t.swarm) t.answer = w.answer;
-		}).catch(() => {}),
-	]);
-
-	let swarmAt = 0, swarmNow = null;
-	const SWARM_SPEED = 1.9; // crisp playback so all 12 sub-agents finish in ~7s
-	const swarmed = (list) => {
-		if (!list?.length) return [];
-		const t = swarmAt ? (Date.now() - swarmAt) * SWARM_SPEED : -1;
-		let a = list[0][1];
-		for (const [when, answer] of list) if (when <= t) a = answer;
-		return structuredClone(a.data);
-	};
+	const world = fetch("live-base.json").then((r) => r.json()).then((b) => void (base = b));
 
 	const ok = (data, status = 200) => ({ ok: true, status, data: structuredClone(data) });
 	const notFound = { ok: false, status: 404, data: { error: "not found" } };
@@ -663,32 +393,11 @@
 	const allTasks = () => ORDER.flatMap((a) => history(a)).sort((x, y) => y.id - x.id);
 
 	const SOURCES = [
-		{ name: "scans", scope: "payments", type: "folder", description: "the scanner's folder (~/Documents/scans)", subscribers: ["payments"], events: 14 },
-		{ name: "slack", scope: "work", type: "slack", description: "team Slack (#support, #deploys)", subscribers: ["work"], events: 212 },
-		{ name: "telegram", scope: "work", type: "telegram", description: "owner's phone on Telegram", subscribers: ["work", "watchdog"], events: 38 },
-		{ name: "cameras", scope: "watchdog", type: "ftp", description: "backyard & front camera FTP clips", subscribers: ["watchdog"], events: 412 },
-		{ name: "releases", scope: "scout", type: "feed", description: "Node.js release feed (pre-filtered by route)", subscribers: ["scout"], events: 42 },
+		{ name: "slack", scope: "main", type: "slack", description: "the team's Slack (#support)", subscribers: ["main"], events: 212 },
 	];
-	const sources = () => SOURCES.map((s) => ({ ...s, trust: s.name === "telegram" ? "owner" : "untrusted", running: true, topic: `source/${s.name}@${s.scope}` }));
+	const sources = () => SOURCES.map((s) => ({ ...s, trust: "untrusted", running: true, topic: `source/${s.name}@${s.scope}` }));
 
-	const ROUTES = [
-		{
-			name: "releases-filter",
-			on: ["source/releases@scout/entry"],
-			ask: {
-				model: "decider",
-				questions: { relevant: { type: "boolean", question: "Does this Node.js release include a security fix or change HTTP/crypto on Node 24?" } },
-			},
-			publish: { topic: "route/releases-filter/checked" },
-		},
-		{
-			name: "releases-wake-scout",
-			on: ["route/releases-filter/checked"],
-			when: { "answers.relevant": true },
-			agent: "scout",
-			prompt: "Investigate this filtered Node.js release against ~/dev/shop and write an advisory.",
-		},
-	];
+	const ROUTES = [];
 
 	const SCHEDULES = [
 		{
@@ -696,35 +405,22 @@
 			scope: "main",
 			session: "main",
 			when: 'at "0 8 * * *" (daily 08:00)',
-			task: "Summarize what happened overnight across all agents into briefing.md.",
+			task: "Say what happened overnight.",
 			next: NOW + 9 * 3600_000,
 			topic: "timer/morning@main",
 			cron: "0 8 * * *",
-		},
-		{
-			name: "bill-check",
-			scope: "payments",
-			session: "main",
-			when: 'at "0 9 * * 1" (Mondays 09:00)',
-			task: "Check TODO.md for bills due in the next 3 days and remind the owner.",
-			next: NOW + 48 * 3600_000,
-			topic: "timer/bill-check@payments",
-			cron: "0 9 * * 1",
 		},
 	];
 
 	const DECISIONS = {
 		typesafe: { signedIn: false, console: "https://console.typesafe.ai" },
 		models: [
-			{ name: "decider", model: "local/decider-4b", where: "local (http://localhost:1234/v1 · ~120ms)", routes: ["releases-filter"] },
+			{ name: "decider", model: "local/decider-4b", where: "local (http://localhost:1234/v1 · ~120ms)", routes: [] },
 		],
 	};
 
 	const SKILLS = [
-		{ name: "invoice-extract", description: "Render PDF bills to PNG, verify IBAN checksum, and append structured lines to TODO.md.", scope: "agent", agent: "payments", dir: `${HOME}/.pine/agents/payments/skills/invoice-extract` },
-		{ name: "garden-watch", description: "Compare backyard clips against camera/people/, skip known household members when home, alarm while away.", scope: "agent", agent: "watchdog", dir: `${HOME}/.pine/agents/watchdog/skills/garden-watch` },
 		{ name: "safe-worktree", description: "Keep every bug fix on its own pine/<slug> worktree with tests and a browser check.", scope: "agent", agent: "coder", dir: `${HOME}/.pine/agents/coder/skills/safe-worktree` },
-		{ name: "cve-triage", description: "Cross-check Node.js security advisories against ~/dev/shop and write an upgrade checklist.", scope: "agent", agent: "scout", dir: `${HOME}/.pine/agents/scout/skills/cve-triage` },
 	];
 
 	const DIFF_APPLE = `diff --git a/src/pay/apple.ts b/src/pay/apple.ts
@@ -816,7 +512,6 @@ new file mode 100644
 				}
 				return notFound;
 			}
-			if (path === "/boards" && SWARM) return ok(swarmed(SWARM.boards));
 			if (path === "/routes") return ok(ROUTES);
 			if (path === "/schedules") return ok(SCHEDULES);
 			if (path === "/decisions") return ok(DECISIONS);
@@ -867,10 +562,8 @@ new file mode 100644
 				});
 			}
 			if (path === "/work") {
-				const boards = SWARM ? swarmed(SWARM.boards) : [];
 				const todos = ORDER.map((a) => ({ agent: a, session: "main", items: todosOf(a) })).filter((t) => t.items.length > 0);
-				const swarms = swarmNow ? [swarmNow] : [];
-				return ok({ boards, todos, goals: [], swarms });
+				return ok({ boards: [], todos, goals: [], swarms: [] });
 			}
 			if (path === "/storage") {
 				const s = fromBase("GET /storage")?.data;
@@ -879,43 +572,12 @@ new file mode 100644
 					const baseCleanup = s.agents[0]?.cleanup ?? { conversationDays: 7, runDays: 7, scratchDays: 7, cacheMb: 1024, trashDays: 7, idleDays: 14, receivedDays: 7, tidy: "auto", folders: {}, protect: [] };
 					const agents = ORDER.map((id) => {
 						const row = byId.get(id) ?? { id, conversations: 0, runs: 0, workspace: 180, trash: 0, scratch: 0, caches: 0, home: 0, cleanup: baseCleanup, own: [] };
-						if (id === "payments") return { ...row, trash: 284_160 };
-						if (id === "watchdog") return { ...row, trash: 144_440 };
 						return row;
 					});
-					return ok({ ...s, total: (s.total ?? 0) + 428_600, agents });
+					return ok({ ...s, agents });
 				}
 			}
-			if (path === "/storage/trash") {
-				return ok({
-					root: `${HOME}/.pine/trash`,
-					total: 428_600,
-					items: [
-						{
-							agent: "payments",
-							path: "water-bill-2025-10.pdf",
-							homePath: `${HOME}/.pine/trash/payments/water-bill-2025-10.pdf`,
-							original: `${HOME}/.pine/agents/payments/workspace/scans/water-bill-2025-10.pdf`,
-							folder: false,
-							bytes: 284_160,
-							files: 1,
-							at: ago(1_440),
-							expires: NOW + 6 * 86_400_000,
-						},
-						{
-							agent: "watchdog",
-							path: "camera/clips/2026-11-18-wind.mp4",
-							homePath: `${HOME}/.pine/trash/watchdog/camera/clips/2026-11-18-wind.mp4`,
-							original: `${HOME}/.pine/agents/watchdog/workspace/camera/clips/2026-11-18-wind.mp4`,
-							folder: false,
-							bytes: 144_440,
-							files: 1,
-							at: ago(4_320),
-							expires: NOW + 4 * 86_400_000,
-						},
-					],
-				});
-			}
+			if (path === "/storage/trash") return ok({ root: `${HOME}/.pine/trash`, total: 0, items: [] });
 			if (path === "/acp") {
 				return ok({
 					installed: [],
@@ -993,8 +655,6 @@ new file mode 100644
 					} : {});
 				}
 				if (rest === "/todos") return ok(todosOf(agent));
-				if (agent === "swarm" && rest === "/swarm" && swarmNow) return ok({ swarm: swarmNow });
-				if (agent === "swarm" && rest === "/boards" && SWARM) return ok(swarmed(SWARM.board));
 				if (rest === "/goal" || rest === "/swarm") return ok({});
 				if (rest === "/programs" || rest === "/boards" || rest === "/bookmarks") return ok([]);
 				if (rest === "/sources") {
@@ -1099,11 +759,11 @@ new file mode 100644
 	// ---- tabs & active agent ----------------------------------------------------------------------------
 
 	const FIRST = WORLD[q.get("agent")] ? q.get("agent") : "main";
-	let tabs = { tabs: ORDER.map((agent) => ({ agent, session: "main" })), active: Math.max(0, ORDER.indexOf(FIRST)), code: innerWidth >= 640 };
+	let tabs = { tabs: [{ agent: FIRST, session: "main" }], active: 0, code: innerWidth >= 640 && FIRST === "coder" };
 	const said = () => {
 		const t = tabs.tabs[tabs.active];
 		if (!t) return;
-		boardView(t.agent === "swarm");
+		sidePanel(t.agent === "coder");
 		post("agent", { agent: t.agent });
 		scheduleSidePanel(t.agent);
 	};
@@ -1183,8 +843,7 @@ new file mode 100644
 		// History returns earlier turns as "done" (instant, clean timestamps, no "elsewhere" badge) and the
 		// showcase last turn as "running" so past() registers its root ID, then we settle its tool calls + answer cleanly.
 		telling.set(agent, last.id);
-		if (last.swarm) void playSwarm(agent);
-		else void settleTurn(agent, last);
+		void settleTurn(agent, last);
 	}
 
 	/** Emits the showcase turn's tool calls, images, question card, and answer in ONE clean batch: zero jumping. */
@@ -1235,44 +894,16 @@ new file mode 100644
 		});
 	}
 
-	/** Plays the 12-agent /swarm recording on the dedicated swarm agent alongside the Overview board. */
-	async function playSwarm(agent) {
-		if (!SWARM) return void telling.delete(agent);
-		if (tabs.tabs[tabs.active]?.agent === agent) boardView(true);
-		await sleep(180);
-		swarmAt = Date.now();
-		for (const [t, e] of SWARM.events) {
-			const target = swarmAt + t / SWARM_SPEED;
-			const wait = target - Date.now();
-			if (wait > 0) await sleep(wait);
-			if (e.topic.endsWith("/swarm")) swarmNow = e.payload;
-			if (e.topic === `agent/${agent}/done` && e.payload.task === 501) telling.delete(agent);
-			const ev = { ...structuredClone(e), id: e.id ? ++eventIds : 0, ts: Date.now() };
-			if (ev.id) log.push(ev);
-			emit("pine:events", [ev]);
-		}
-		telling.delete(agent);
-	}
-
-	const hasView = () => [...document.querySelectorAll("[role=tab]")].some((t) => /^View\b/.test((t.textContent ?? "").trim()));
-	function boardView(wantView, retries = 0) {
+	/** The panel with the files and the diff is beside coder's conversation, and folded away beside main's. */
+	function sidePanel(wanted, retries = 0) {
 		// (On a phone the panel lies over the conversation: it is the visitor's to open.)
 		if (innerWidth < 640) return;
 		if (!listeners["pine:menu"]?.size) {
-			if (retries < 25) setTimeout(() => boardView(wantView, retries + 1), 80);
+			if (retries < 25) setTimeout(() => sidePanel(wanted, retries + 1), 80);
 			return;
 		}
-		const hasCode = Boolean(document.querySelector("[data-slot=code-panel]"));
-		const viewOpen = hasView();
-		if (wantView) {
-			if (hasCode) emit("pine:menu", "code");
-			if (!viewOpen) emit("pine:menu", "view");
-			setTimeout(() => widen(0.55), 220);
-		} else {
-			if (viewOpen) emit("pine:menu", "view");
-			if (!hasCode) emit("pine:menu", "code");
-			setTimeout(() => widen(0.32), 220);
-		}
+		if (Boolean(document.querySelector("[data-slot=code-panel]")) !== wanted) emit("pine:menu", "code");
+		if (wanted) setTimeout(() => widen(0.42), 220);
 	}
 
 	function widen(share) {
@@ -1300,10 +931,8 @@ new file mode 100644
 		}
 	}
 
-	const asking = (agent) => !mine.get(agent)?.length && Boolean(WORLD[agent]?.turns.at(-1)?.ask);
 	function reply(agent, text) {
 		const id = ++taskIds;
-		const answers = asking(agent);
 		const m = { id, prompt: text, answer: "", created: Date.now() };
 		(mine.get(agent) ?? mine.set(agent, []).get(agent)).push(m);
 		const p = { task: id, agent, session: "main", root: id, depth: 0 };
@@ -1315,11 +944,7 @@ new file mode 100644
 			send(`agent/${agent}/tool`, { ...p, call: `call_${id}_0`, phase: "start", tool: "manual", subject: "pine.pmnd.re" });
 			await sleep(180);
 			send(`agent/${agent}/tool`, { ...p, call: `call_${id}_0`, phase: "end", tool: "manual", ok: true, ms: 164, preview: "Browser demo mode — no live LLM attached." });
-			m.answer = answers
-				? (/^\W*(\d+\W*)?no\b/i.test(text)
-					? "Got it — left in `TODO.md`, due 26 Nov. I'll remind you on the 24th."
-					: "In your own Pine, I'd open your bank tab in Chrome, fill in the transfer to Stadtwerke Musterstadt (€219.41), and stop at confirmation for you to click Pay. This browser preview has no model or bank login — grab Pine below: [pine.pmnd.re/#install](https://pine.pmnd.re/#install).")
-				: `This preview runs in your browser without a model, so I can't run new tasks here. Install Pine on your own machine to put **${agent}** to work for real: [pine.pmnd.re/#install](https://pine.pmnd.re/#install).\n\nTry clicking the other agents, switching the sidebar lenses (**Chats**, **Work**, **Automations**, **Search**), exploring the **Code panel** (**Files**, **Changes**, **Browser**), or opening the **⋯** menu at the top right for **View**, **Events**, and **Settings**.`;
+			m.answer = `This window runs in your browser, without a model, so **${agent}** can't take on new work here. In your own Pine it can: [pine.pmnd.re/#install](https://pine.pmnd.re/#install).`;
 			await stream(agent, m.answer, p);
 			send(`agent/${agent}/message`, { ...p, input: 9_000, output: 60, cached: 0 });
 			m.finished = Date.now();
@@ -1358,7 +983,7 @@ new file mode 100644
 	/** Opens finished work blocks cleanly once (no transition animation, no forced scroll bounce). */
 	function openWork() {
 		const agent = tabs.tabs[tabs.active]?.agent;
-		if (!agent || agent === "swarm") return;
+		if (!agent) return;
 		[...document.querySelectorAll("[data-item=work]")].forEach((work, n) => {
 			const k = `${agent}:${n}`;
 			if (opened.has(k)) return;
@@ -1378,7 +1003,7 @@ new file mode 100644
 
 	/** Opens the right file or diff in the side panel quickly (50ms micro-steps instead of a slow poll). */
 	function openSidePanel(agent) {
-		if (!agent || agent === "swarm" || telling.has(agent)) return true;
+		if (!agent || telling.has(agent)) return true;
 		if (agent === "coder") {
 			if (diffShown) return true;
 			const tab = find("[data-slot=code-panel] [role=tab]", /^Changes$/);

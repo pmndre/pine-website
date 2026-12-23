@@ -248,8 +248,14 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 	opacity: 0;
 	transition: opacity 0.4s var(--ease);
 }
-.shot.live .win::after { opacity: 1; }
+.shot.live > .win::after { opacity: 1; }
 .shot[data-phone] .win::after { content: none; }
+
+/* A window torn off another one, over its corner. */
+.torn { position: absolute; right: -28px; bottom: -44px; z-index: 4; width: 46%; --w: 640; --h: 460; --win: 640; --hin: 460; --wv: 640; --xc: 0; --xh: 0; visibility: hidden; opacity: 0; transform: translateY(-20px) scale(0.92); transform-origin: 60% 0; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09), 0 28px 60px -12px rgb(6 7 11 / 0.7); }
+.torn.live { visibility: visible; opacity: 1; transform: none; transition: opacity 0.25s, transform 0.4s var(--ease); }
+@media (max-width: 1279px) { .torn { right: 12px; } }
+@media (max-width: 719px) { .torn { width: 78%; right: 8px; } }
 
 /* The owner's hand: its tip is the point. It keeps its size whatever the scale of the window. */
 .pointer {
@@ -266,9 +272,14 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 }
 .pointer.on { opacity: 1; }
 .pointer svg { display: block; width: 24px; height: 24px; fill: #0b0b0b; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); transform-origin: 5px 2.5px; }
+.pointer span { position: absolute; font-style: normal; left: 18px; top: 20px; padding: 5px 10px; border-radius: 8px; background: #2a2d39; color: #e8e9ee; font-size: 13px; line-height: 18px; white-space: nowrap; box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5); }
+.pointer span:empty { display: none; }
 .pointer b { position: absolute; left: -11px; top: -13.5px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; opacity: 0; }
 .pointer.click svg { animation: press 0.32s; }
 .pointer.click b { animation: ripple 0.6s ease-out; }
+/* On the phone it is a finger. */
+.shot[data-phone] .pointer svg { display: none; }
+.shot[data-phone] .pointer::before { content: ""; position: absolute; left: -9px; top: -11.5px; width: 28px; height: 28px; border-radius: 50%; background: rgb(255 255 255 / 0.32); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); }
 @keyframes press { 40% { transform: scale(0.82); } }
 @keyframes ripple { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(1.4); } }
 

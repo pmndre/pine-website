@@ -1,48 +1,39 @@
 {
-	"hero": [
+	"code": [
 		"main-CGhIJYld.css",
 		"main-DHgB8uE5.js",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
-	"code": [
-		"main-CGhIJYld.css",
-		"main-DHgB8uE5.js",
-		"modulepreload-polyfill-Cka0uDmV.js",
-		"shellscript-C7H6wcyh.js",
-		"shellscript-CyOa9Urj.js",
-		"view-CmaMrag9.js"
-	],
 	"events": [
 		"main-CGhIJYld.css",
 		"main-DHgB8uE5.js",
-		"modulepreload-polyfill-Cka0uDmV.js",
-		"shellscript-C7H6wcyh.js",
-		"shellscript-CyOa9Urj.js"
-	],
-	"log": [
-		"github-dark-C-LZuMrd.js",
-		"github-light-EUqPIrTm.js",
-		"main-CGhIJYld.css",
-		"main-DHgB8uE5.js",
-		"modulepreload-polyfill-Cka0uDmV.js",
-		"shellscript-C7H6wcyh.js",
-		"view-CmaMrag9.js"
+		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"swarm": [
 		"main-CGhIJYld.css",
 		"main-DHgB8uE5.js",
 		"modulepreload-polyfill-Cka0uDmV.js",
-		"shellscript-C7H6wcyh.js",
-		"shellscript-CyOa9Urj.js",
 		"view-CmaMrag9.js"
 	],
 	"design": [
 		"design-frame-91bf16e5.js",
 		"main-CGhIJYld.css",
 		"main-DHgB8uE5.js",
-		"modulepreload-polyfill-Cka0uDmV.js",
-		"shellscript-C7H6wcyh.js",
-		"shellscript-CyOa9Urj.js",
-		"view-CmaMrag9.js"
+		"modulepreload-polyfill-Cka0uDmV.js"
+	],
+	"layout": [
+		"main-CGhIJYld.css",
+		"main-DHgB8uE5.js",
+		"modulepreload-polyfill-Cka0uDmV.js"
+	],
+	"machines": [
+		"main-CGhIJYld.css",
+		"main-DHgB8uE5.js",
+		"modulepreload-polyfill-Cka0uDmV.js"
+	],
+	"phone": [
+		"main-CGhIJYld.css",
+		"main-DHgB8uE5.js",
+		"modulepreload-polyfill-Cka0uDmV.js"
 	]
 }

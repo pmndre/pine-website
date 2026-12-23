@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-Bo3j-S0u.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-q837QcUT.css">
+  <script type="module" crossorigin src="/assets/index-CYzLvzBK.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-Cg4Pl1lp.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,9 +18,11 @@
 	<a class="logo" href="/" aria-label="Pine"><svg viewBox="0 0 800 800" aria-hidden="true"><use href="#logo"/></svg></a>
 	<nav aria-label="Page">
 		<a class="wide" href="#events">Events</a>
+		<a class="wide" href="#layout">Layout</a>
 		<a class="wide" href="#code">Code</a>
 		<a class="wide" href="#design">Design</a>
-		<a class="wide" href="#teams">Teams</a>
+		<a class="wide" href="#machines">Machines</a>
+		<a class="wide" href="#mobile">Mobile</a>
 		<a href="https://github.com/pmndre/pine">GitHub</a>
 		<a class="btn small" href="#install">Download</a>
 	</nav>
@@ -38,21 +40,6 @@
 	<p class="note">This is the app itself, with made-up data. Click around.</p>
 </section>
 
-<section class="wrap" id="setup" aria-labelledby="setup-h">
-	<div class="head">
-		<h2 id="setup-h">Say it once.</h2>
-		<p>Tell Pine what to watch and what to do about it. It sets up the agent, and the agent takes it from there.</p>
-	</div>
-	<div class="steps" role="group" aria-label="Parts of this recording">
-			<button type="button" data-show="make">Ask for an agent</button>
-			<button type="button" data-show="tell">Say what to watch</button>
-			<button type="button" data-show="wake">A letter is scanned</button>
-			<button type="button" data-show="due">The bill is on your list</button>
-			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
-		</div>
-	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="hero"></div>
-</section>
-
 <section class="wrap" id="events" aria-labelledby="events-h">
 	<div class="head">
 		<h2 id="events-h">Something happens.<br>An agent gets to work.</h2>
@@ -67,9 +54,6 @@
 			<button type="button" data-show="ev-fridge">A price drops</button>
 			<button type="button" data-show="ev-onvif">The door camera sees someone</button>
 			<button type="button" data-show="ev-modbus">The solar battery fills up</button>
-			<button type="button" data-show="ev-smtp">A disk starts to fail</button>
-			<button type="button" data-show="ev-ftp">The scanner sends a letter</button>
-			<button type="button" data-show="ev-system">Your Mac wakes up</button>
 			<button type="button" data-show="ev-yours">You have a device of your own</button>
 			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 		</div>
@@ -77,21 +61,35 @@
 	</div>
 </section>
 
-<section class="wrap" id="code" aria-labelledby="code-h">
+<section class="wrap" id="layout" aria-labelledby="layout-h">
 	<div class="head">
-		<h2 id="code-h">Write code with it.</h2>
-		<p>Each conversation can have its own folder and branch. Read the diff, use the terminal and open the page, all in one window.</p>
+		<h2 id="layout-h">Arrange it your way.</h2>
+		<p>Pin agents, folders and saved views to the rail. Sort conversations into zones. Drag a tab to an edge to split the window, or out of it to open a new one.</p>
 	</div>
 	<div class="steps" role="group" aria-label="Parts of this recording">
-			<button type="button" data-show="folder">Files</button>
-			<button type="button" data-show="worktree">Worktree</button>
-			<button type="button" data-show="diff">Diff</button>
-			<button type="button" data-show="run">Terminal</button>
-			<button type="button" data-show="steps goal">Goal</button>
-			<button type="button" data-show="browser">Browser</button>
-			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
-		</div>
-	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="code"></div>
+		<button type="button" data-show="rail">Rail</button>
+		<button type="button" data-show="zone">Zones</button>
+		<button type="button" data-show="split">Split</button>
+		<button type="button" data-show="window">New window</button>
+		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
+	</div>
+	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="layout" data-torn="slaunchpo"></div>
+</section>
+
+<section class="wrap" id="code" aria-labelledby="code-h">
+	<div class="head">
+		<h2 id="code-h">Every change on<br>its own branch.</h2>
+		<p>Give a conversation its own Git worktree. Read the diff, set a goal and merge when it&rsquo;s done. A swarm takes the big jobs.</p>
+	</div>
+	<div class="steps" role="group" aria-label="Parts of this recording">
+		<button type="button" data-show="worktree">Worktree</button>
+		<button type="button" data-show="changes">Changes</button>
+		<button type="button" data-show="steps goal">Goal</button>
+		<button type="button" data-show="merge">Merge</button>
+		<button type="button" data-show="swarm:swarm swarm:overview swarm:board swarm:check">Swarm</button>
+		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
+	</div>
+	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="code" data-then="swarm"></div>
 </section>
 
 <section class="wrap" id="design" aria-labelledby="design-h">
@@ -100,46 +98,44 @@
 		<p>Pages, posters and app screens share one canvas. Pin a note to anything or edit it yourself, then export to PDF, PNG or HTML.</p>
 	</div>
 	<div class="steps" role="group" aria-label="Parts of this recording">
-			<button type="button" data-show="draw">Ask for a design</button>
-			<button type="button" data-show="pin">Pin a note</button>
-			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
-		</div>
+		<button type="button" data-show="draw">Ask for a design</button>
+		<button type="button" data-show="pin">Pin a note</button>
+		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
+	</div>
 	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540; --xs: 520" data-reel="design" data-fixed></div>
 </section>
 
-<section class="wrap" id="teams" aria-labelledby="teams-h">
+<section class="wrap" id="machines" aria-labelledby="machines-h">
 	<div class="head">
-		<h2 id="teams-h">Big jobs get a team.</h2>
-		<p>Pine splits the job between sub-agents. One that did none of the work checks the result. The overview shows who is doing what.</p>
+		<h2 id="machines-h">Pair a machine.<br>Share a room.</h2>
+		<p>Use an agent on your other computer, or switch the whole window over to it. Send a friend a link, and they join the chat with their own agents.</p>
 	</div>
 	<div class="steps" role="group" aria-label="Parts of this recording">
-			<button type="button" data-show="swarm">Give it the job</button>
-			<button type="button" data-show="overview board">They work side by side</button>
-			<button type="button" data-show="check">The result is checked</button>
-			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
-		</div>
-	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 630; --xs: 650" data-reel="swarm" data-fixed></div>
+		<button type="button" data-show="agent">Use an agent over there</button>
+		<button type="button" data-show="switch">Switch machines</button>
+		<button type="button" data-show="room">Share a room</button>
+		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
+	</div>
+	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="machines"></div>
 </section>
 
-<section class="wrap" id="everywhere" aria-labelledby="everywhere-h">
+<section class="wrap" id="mobile" aria-labelledby="mobile-h">
 	<div class="away">
 		<div>
-			<h2 id="everywhere-h">Close the window.<br>They keep working.</h2>
-			<p class="lead">Pine runs in the background on your computer. Look in on your agents from wherever you are.</p>
+			<h2 id="mobile-h">Answer from<br>your phone.</h2>
+			<p class="lead">Close the window and your agents keep working. When one of them needs you, your phone shows the question, and a tap answers it.</p>
 			<ul class="places">
-				<li><b>Desktop</b><span>macOS, Windows and Linux</span></li>
-				<li><b>Phone</b><span><a href="https://apps.apple.com/app/id6841558109">iPhone</a> and <a href="https://github.com/pmndre/pine/releases/latest" data-dl-file="android">Android</a></span></li>
+				<li><b>iPhone</b><span><a href="https://apps.apple.com/app/id6841558109">Pine Remote on the App Store</a></span></li>
+				<li><b>Android</b><span><a href="https://github.com/pmndre/pine/releases/latest" data-dl-file="android">Pine Remote as an APK</a></span></li>
 				<li><b>Browser</b><span><a href="https://pine-main.drcmda.workers.dev">The web client</a></span></li>
-				<li><b>Terminal</b><span>On this machine or over SSH</span></li>
-				<li><b>Telegram</b><span>Write to an agent, get an answer</span></li>
 			</ul>
 		</div>
-		<div class="stage"><button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button><div class="phone"><div class="shot" style="--w: 390; --h: 800" data-reel="events" data-apart data-phone data-at="ev-onvif ev-telegram ev-fridge ev-calendar"></div></div></div>
+		<div class="stage"><button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button><div class="phone"><div class="shot" style="--w: 390; --h: 800" data-reel="phone" data-phone data-at="alarm"></div></div></div>
 	</div>
 	<div class="facts">
-		<div><h3>Any model</h3><p>Use your Claude, ChatGPT or Copilot subscription, an API key, or a model on your own computer. Claude Code, Codex and Gemini CLI plug in too.</p></div>
+		<div><h3>Any model</h3><p>Use your Claude, ChatGPT or Copilot subscription, an API key, or a model on your own computer.</p></div>
 		<div><h3>Your machine</h3><p>Pine is open source under the MIT license. It runs locally and sends no telemetry.</p></div>
-		<div><h3>Your say</h3><p>By default, Pine asks before it uses sudo, force-pushes or touches your SSH keys. Undo takes back a message and the files it changed.</p></div>
+		<div><h3>Your say</h3><p>By default, Pine asks before it uses sudo, force-pushes or touches your SSH keys.</p></div>
 	</div>
 </section>
 
