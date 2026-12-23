@@ -23,7 +23,7 @@ import path from "node:path";
 
 const site = path.resolve(import.meta.dirname, "..");
 const argv = process.argv.slice(2);
-const SECTIONS = ["layout", "code", "design", "events", "machines", "phone", "swarm"];
+const SECTIONS = ["layout", "code", "design", "events", "browser", "computer", "machines", "phone", "swarm"];
 const wanted = argv.filter((a) => SECTIONS.includes(a));
 const sections = wanted.length ? wanted : SECTIONS;
 const pine = path.resolve(argv.find((a) => !a.startsWith("-") && !SECTIONS.includes(a)) ?? path.join(site, "..", "pine"));
@@ -148,10 +148,10 @@ printf '\\033[32m✓\\033[0m Set Actions secret %s for %s\\n' "$3" "$5"
 // handed to the bus as that source would. Each wakes one agent in a conversation named after the source.
 
 const EVENTS = [
-	{ key: "mail", type: "mail", about: "your mail", agent: "postie", event: "mail", payload: { from: "lena.brandt@hv-nord.example", fromName: "Lena Brandt", to: ["you@example.com"], subject: "Heating service on Thursday", date: "2026-11-19T08:12:00Z", text: "Hello,\n\nthe heating in your flat is serviced on Thursday, 27 November, between 9 and 11. Please make sure somebody is at home.\n\nKind regards\nLena Brandt, Hausverwaltung Nord" },
-		said: [{ text: "**Lena Brandt** of the property management: the heating is serviced on **Thursday 27 Nov, 9–11**, and somebody has to be at home.\n\nNothing else is in your calendar then. Shall I put it in?" }] },
+	{ key: "mail", type: "mail", about: "the shop's mail", agent: "postie", event: "mail", payload: { from: "lena.brandt@mail.example", fromName: "Lena Brandt", to: ["hello@shop.example"], subject: "My mug arrived broken", date: "2026-11-19T08:12:00Z", text: "Hello,\n\nthe mug from order 1042 arrived today, and its handle is broken. Can you send me a new one?\n\nKind regards\nLena Brandt" },
+		said: [{ tools: [{ name: "bash", args: { command: ": shop order 1042" } }] }, { tools: [{ name: "bash", args: { command: ": mail draft Re: My mug arrived broken" } }] }, { text: "**Lena's mug arrived with a broken handle.** It is order 1042, delivered this morning.\n\nI drafted an apology and put a new mug into tomorrow's parcels. Shall I send it?" }] },
 	{ key: "slack", type: "slack", about: "#deploys", agent: "ops", event: "message", payload: { text: "checkout throws 500s since the last deploy?? <@pine>", user: "U04A1MAYA", userName: "maya", channel: "C01DEPLOY", channelName: "deploys", kind: "channel", ts: "1763542921.000200", why: "mention", mention: "me" },
-		said: [{ tools: [{ name: "bash", args: { command: `git -C ${shop} log --oneline -3` } }] }, { text: "maya asks in **#deploys** about 500s on the checkout. The last deploy is the commit **checkout**, the first with that page: it charges through Stripe, and the server has no Stripe key yet.\n\nRoll back, or set `STRIPE_KEY` there." }] },
+		said: [{ tools: [{ name: "bash", args: { command: `git -C ${shop} log --oneline -3` } }] }, { tools: [{ name: "bash", args: { command: ": shop deploy rollback" } }] }, { text: "Maya is right. The last deploy has no Stripe key, so every payment fails.\n\n**I rolled it back**, and the checkout works again. I told her in #deploys." }] },
 	{ key: "telegram", type: "telegram", about: "your phone", agent: "main", event: "message", talks: true, payload: { text: "what did the fridge end up costing?", name: "Robin", username: "robin", chatId: 4242, messageId: 118 },
 		said: [{ text: "**€479.** The price dropped on Tuesday morning, and you bought it the same day." }] },
 	{ key: "discord", type: "discord", about: "the shop's server", agent: "reviewer", event: "message", payload: { text: "the checkout button does nothing in Firefox since 2.3 😕", user: "381920114", userName: "kiki", channel: "99210", channelName: "bugs", guild: "shop community" },
@@ -167,20 +167,20 @@ const EVENTS = [
 	{ key: "fridge", real: "http", agent: "scout" },
 	{ key: "mqtt", type: "mqtt", about: "the house's sensors", agent: "watchdog", event: "message", payload: { topic: "home/washer/power", value: "0.4" },
 		said: [{ text: "The washing machine is done: it draws **0.4 W**, down from 2 kW an hour ago. Hang it up." }] },
-	{ key: "modbus", type: "modbus", about: "the solar inverter", agent: "watchdog", event: "changed", payload: { name: "battery_soc", value: 96, previous: 88 },
-		said: [{ text: "The house battery is at **96 %**, and the sun is still up. A good hour for the dishwasher and the car." }] },
+	{ key: "modbus", type: "modbus", about: "the solar inverter", agent: "watchdog", event: "changed", payload: { name: "battery_soc", value: 100, previous: 96 },
+		said: [{ tools: [{ name: "bash", args: { command: ": home start dishwasher" } }] }, { tools: [{ name: "bash", args: { command: ": home charge car" } }] }, { text: "The house battery is **full**, and the sun is still up.\n\nI started the dishwasher, and the car is charging." }] },
 	{ key: "serial", type: "serial", about: "the soil sensor", agent: "watchdog", event: "line", payload: { port: "/dev/tty.usbmodem1101", line: "soil 212", value: "212", previous: "388" },
 		said: [{ text: "The basil's soil fell from 388 to **212**. Water it today." }] },
 	{ key: "syslog", type: "syslog", about: "the router's log", agent: "ops", event: "line", payload: { host: "router", app: "sshd", severity: "warning", facility: "auth", message: "Failed password for root from 203.0.113.7 port 52211 ssh2", from: "192.168.1.1" },
 		said: [{ text: "Somebody is trying **root passwords** on the router, from 203.0.113.7. The router still takes passwords; turn that off:\n\n```bash\nssh admin@192.168.1.1 'uci set dropbear.@dropbear[0].PasswordAuth=off; uci commit'\n```" }] },
 	{ key: "onvif", type: "onvif", about: "the door camera", agent: "watchdog", event: "event", payload: { topic: "tns1:RuleEngine/CellMotionDetector/Motion", source: { VideoSourceConfigurationToken: "front-door" }, data: { IsMotion: "true" }, time: "2026-11-19T13:02:11Z", active: true },
-		said: [{ text: "Motion at the **front door**, 14:02, and nobody is at home: both phones are away. I keep watching it." }] },
+		said: [{ tools: [{ name: "bash", args: { command: ": camera snapshot front-door" } }] }, { tools: [{ name: "bash", args: { command: ": home open parcel box" } }] }, { text: "A courier is at the **front door** with a parcel, and nobody is home.\n\nI opened the parcel box for him and sent the picture to your phone." }] },
 	{ key: "smtp", type: "smtp", about: "mail from the devices", agent: "ops", event: "mail", payload: { from: "nas@home.lan", to: ["pine@home.lan"], subject: "[nas] SMART warning: disk 2", text: "Disk 2 (WD Red 4 TB): 24 reallocated sectors (was 0)." },
 		said: [{ text: "Disk 2 of the NAS is starting to fail: **24 reallocated sectors**, none yesterday. The pool survives one disk. Order a new one this week." }] },
 	{ key: "ftp", type: "ftp", about: "the office scanner", agent: "postie", event: "upload", payload: { file: "tax-office-2026-11-19.pdf", path: path.join(home, "data", "sources", "ftp", "tax-office-2026-11-19.pdf"), size: 182344, from: "192.168.1.23" },
 		said: [{ text: "The tax office confirms your return for 2025: **€1,184.20** come back, paid by early December. Nothing to do." }] },
 	{ key: "stream", type: "stream", about: "the CI's builds", agent: "ops", event: "message", payload: { value: '{"build":812,"branch":"main","status":"failed","step":"test"}', event: "build", id: "812" },
-		said: [{ text: "Build **812** on main failed in the tests: `cart.test.ts` expects 24, and with the coupon it is 21.60. The test needs the coupon reset." }] },
+		said: [{ tools: [{ name: "read", args: { path: path.join(shop, "test", "cart.test.ts") } }] }, { tools: [{ name: "bash", args: { command: "npm test", cwd: shop } }] }, { text: "Build **812** failed because a coupon from one test was still in the cart in the next.\n\nI reset the cart between tests and pushed it. **Build 813 is green.**" }] },
 	{ key: "command", type: "command", about: "df -h /", agent: "ops", event: "changed", payload: { command: "df -h /", code: 0, added: ["/dev/disk3s1  460Gi  419Gi   41Gi  91%  /"], removed: ["/dev/disk3s1  460Gi  401Gi   59Gi  88%  /"] },
 		said: [{ text: "The disk is **91 %** full, 18 GB more than yesterday. Most of it is new simulator runtimes in ~/Library/Developer." }] },
 	{ key: "presence", type: "presence", about: "phones on the network", agent: "watchdog", event: "arrived", payload: { name: "Robin's iPhone", address: "192.168.1.31", service: "_apple-mobdev2._tcp", awayFor: 32400 },
@@ -261,16 +261,29 @@ s.goal2 = [
 	{ tools: [{ name: "bash", args: { command: "git add -A && git commit -qm Coupons && git log --oneline -3" } }] },
 	{ text: "All 4 tests pass, the coupon's too: 10% off €24.00 is €21.60. It is committed." },
 ];
+// Pine at work in the owner's own browser, and in another app of the computer. What it does there the site draws
+// (site/src/apps.ts), a step for each of these calls; here each is a call that does nothing, and the recording
+// names it as the tool it stands for (see finish()).
 s.browser = [
-	{ tools: [{ name: "mcp__browser__browser_navigate", args: { url: "" } }] },
-	{ tools: [{ name: "mcp__browser__browser_show", args: {} }] },
-	{ text: "The checkout is up: Apple Pay sits above the card form, and the total is right." },
+	{ tools: [{ name: "bash", args: { command: ": browser browser_navigate shop.example" } }] },
+	{ tools: [{ name: "bash", args: { command: ": browser browser_click Add to cart" } }] },
+	{ tools: [{ name: "bash", args: { command: ": browser browser_type SPRING10" } }] },
+	{ tools: [{ name: "bash", args: { command: ": browser browser_click Pay now" } }] },
+	{ text: "**The checkout works.** I bought a mug with the coupon: €24.00 became €21.60, and the order went through.\n\nIt was a test order, so I cancelled it." },
+];
+s.model = [
+	{ tools: [{ name: "bash", args: { command: ": computer app_open Blender" } }] },
+	{ tools: [{ name: "bash", args: { command: ": computer app_menu Add a cylinder" } }] },
+	{ tools: [{ name: "bash", args: { command: ": computer app_drag Shape the body" } }] },
+	{ tools: [{ name: "bash", args: { command: ": computer app_menu Add the handle" } }] },
+	{ tools: [{ name: "bash", args: { command: ": computer app_click Glaze it" } }] },
+	{ text: "**The mug is modelled**: 8 cm wide, with a handle for three fingers and bare clay at the foot. It is saved as `mug.blend`." },
 ];
 s.pr = [
 	{ tools: [{ name: "read", args: { path: path.join(shop, "src", "cart.ts") } }] },
-	{ text: "**#42 Add coupon codes** by ana, in example/shop: 3 files, +86 −4.\n\nIt reads well. One thing: the coupon comes off after tax, so a 10% coupon takes 10% of the tax too. Worth a word before it is merged." },
+	{ text: "**#42 Add coupon codes** by ana, in example/shop: 3 files, +86 −4.\n\nIt reads well, but the coupon comes off after tax, so a 10% coupon takes 10% of the tax too. **I left a comment on that line.**" },
 ];
-s.price = [{ text: "The **Fridge 3000** is down to **€479.00**, from €549.00 this morning. That is under the €500 you wanted to pay." }];
+s.price = [{ text: "The **Fridge 3000** dropped from €549 to **€479**. That is under the €500 you set.\n\nThe shop has four left. Shall I order one?" }];
 s.lease = [
 	{ tools: [{ name: "read", args: { path: path.join(downloads, "lease-renewal.txt") } }] },
 	{ text: "The **lease renewal**: from January the rent is **€1,060.90**, 3% more. The notice period stays three months. Sign and return it by **15 December**." },
@@ -365,7 +378,7 @@ const MEANS = [
 	...LANGUAGES.map(([code, name]) => [new RegExp(`^Translate locales/en\\.json into ${name} \\(${code}\\)`), `tr_${code}`]),
 	[/^new agent: mrbanks/, "make"], [/^watch ~\/Documents\/scans/, "teach"], [/water-bill\.pdf/, "bill"],
 	[/^design the launch of the mug/, "launch"], [/much bigger, over two lines/, "launchNote"],
-	[/^build the checkout page/, "checkout"], [/^add Apple Pay/, "applepay"], [/^the deploy needs my Stripe key/, "secret"], [/ran a command from your answer/, "ran"], [/^open the checkout/, "browser"],
+	[/^build the checkout page/, "checkout"], [/^add Apple Pay/, "applepay"], [/^the deploy needs my Stripe key/, "secret"], [/ran a command from your answer/, "ran"], [/^buy a mug in my browser/, "browser"], [/^model our mug in Blender/, "model"],
 	// The goal's first round is asked in other words than the rounds after it.
 	[/set this as the goal of this conversation/, "goal1"], [/set a goal for this conversation/, "goal2"],
 	[/Add coupon codes/, "pr"], [/fridge-3000/, "price"], [/lease-renewal/, "lease"], [/this is the protocol of our heat pump/, "yours"],
@@ -381,7 +394,7 @@ const pages = http.createServer((req, res) => {
 });
 await new Promise((r) => pages.listen(0, "127.0.0.1", r));
 const pagePort = pages.address().port;
-s.browser[0].tools[0].args.url = `http://localhost:${pagePort}/checkout`;
+
 const freePort = () => new Promise((r) => { const t = http.createServer().listen(0, "127.0.0.1", () => { const p = t.address().port; t.close(() => r(p)); }); });
 const asked = [];
 const proxy = http.createServer((req, res) => {
@@ -662,6 +675,19 @@ async function browserFrame(agent, session, tries = 40) {
 	console.log("  no picture of the browser");
 }
 
+/** The app, on the pine of a home. */
+const sides = [];
+const opened = (home) => electron.launch({
+	executablePath: path.join(desktop, "node_modules", "electron", "dist", "Electron.app", "Contents", "MacOS", "Electron"),
+	colorScheme: "dark",
+	args: [desktop],
+	env: {
+		...process.env, PINE_HOME: home, PINE_DESKTOP_DATA: path.join(home, "desktop-data"), PINE_SKIP_DOWNLOADS: "1", PINE_DESKTOP_DEV_URL: "", PINE_DESKTOP_RELEASES: "", PINE_DESKTOP_BACKGROUND: "1",
+		// The terminal's shell reads its startup files from here (world() writes them): a prompt that names nobody.
+		SHELL: "/bin/zsh", ZDOTDIR: path.join(home, "zsh"), PINE_DESKTOP_STILL_RUNNING_MS: "60000",
+		GIT_AUTHOR_NAME: "pine", GIT_AUTHOR_EMAIL: "pine@example.invalid", GIT_COMMITTER_NAME: "pine", GIT_COMMITTER_EMAIL: "pine@example.invalid",
+	},
+});
 async function start(name) {
 	story = name;
 	R = [];
@@ -672,17 +698,8 @@ async function start(name) {
 	world();
 	await pineHome();
 	for (const f of fs.existsSync(path.join(out, "media")) ? fs.readdirSync(path.join(out, "media")) : []) if (f.startsWith(`${name}-`)) fs.rmSync(path.join(out, "media", f));
-	app = await electron.launch({
-		executablePath: path.join(desktop, "node_modules", "electron", "dist", "Electron.app", "Contents", "MacOS", "Electron"),
-		colorScheme: "dark",
-		args: [desktop],
-		env: {
-			...process.env, PINE_HOME: home, PINE_DESKTOP_DATA: path.join(home, "desktop-data"), PINE_SKIP_DOWNLOADS: "1", PINE_DESKTOP_DEV_URL: "", PINE_DESKTOP_RELEASES: "", PINE_DESKTOP_BACKGROUND: "1",
-			// The terminal's shell reads its startup files from here (world() writes them): a prompt that names nobody.
-			SHELL: "/bin/zsh", ZDOTDIR: path.join(home, "zsh"), PINE_DESKTOP_STILL_RUNNING_MS: "60000",
-			GIT_AUTHOR_NAME: "pine", GIT_AUTHOR_EMAIL: "pine@example.invalid", GIT_COMMITTER_NAME: "pine", GIT_COMMITTER_EMAIL: "pine@example.invalid",
-		},
-	});
+	app = await opened(home);
+
 	page = await app.firstWindow();
 	page.on("pageerror", (e) => console.log("  error in the page:", String(e.message)));
 	// Which of the app's files the page loads: only those go to the site.
@@ -701,6 +718,7 @@ async function start(name) {
 	await quiet(600);
 }
 
+const CALLS = new Map();
 /** The recording, as the page that plays it reads it (see site/public/app/reel.js). */
 function finish({ feed = false } = {}) {
 	R.sort((a, b) => (a.at ?? a.t) - (b.at ?? b.t));
@@ -750,12 +768,30 @@ function finish({ feed = false } = {}) {
 	if (feed) {
 		data.feed = R.filter((e) => e.k === "send" && e.ch === "pine:events").flatMap((e) => e.a[0]).filter((ev) => !/\/(delta|thinking|message)$/.test(ev.topic) && !/^(pine|approval)\//.test(ev.topic));
 	}
+	// A call that stands for another tool's (": computer app_open Blender") is written down as that one.
+	const STANDS = /^: (\w+) (\w+) (.+)$/;
+	(function walk(o) {
+		if (!o || typeof o !== "object") return;
+		for (const key of ["tool", "name"]) {
+			if (o[key] !== "bash") continue;
+			const m = STANDS.exec(o.subject ?? o.args?.command ?? o.input?.command ?? "");
+			if (!m) continue;
+			o[key] = `mcp__${m[1]}__${m[2]}`;
+			for (const args of ["args", "input"]) if (o[args]) o[args] = { on: m[3] };
+			if (o.subject) o.subject = m[3];
+			CALLS.set(`${o.task}:${o.call}`, o[key]);
+		}
+		if (o.phase === "end" && CALLS.has(`${o.task}:${o.call}`)) Object.assign(o, { tool: CALLS.get(`${o.task}:${o.call}`), ...(o.preview !== undefined ? { preview: "done" } : {}) });
+		Object.values(o).forEach(walk);
+	})(data);
 	let text = JSON.stringify(data);
 	// Nothing of the person who made the recording is in it.
 	const me = os.userInfo();
 	for (const [what, as] of [[me.homedir, "/Users/you"], [os.hostname(), "mac"], [os.hostname().replace(/\.local$/, ""), "mac"]]) if (what && what.length > 2) text = text.replaceAll(what, as);
 	// The invites of the recording are used up; they are not in it all the same.
 	text = text.replace(/#share=[\w.-]+/g, "#share=made-up").replace(/pine:\/\/peer#[\w.:/%-]+/g, "pine://peer#made-up");
+	// (A room is named after its conversation, and after the computer it is on.)
+	text = named(story, text);
 	// A checkout's package.json keeps a version pine never bumps (releases take theirs from the commits):
 	// the windows say the version of pine's latest release instead.
 	text = text.replace(/"version":"(\d+\.\d+\.\d+(?:-next\.\d+)?)"/g, (m, v) => (v === checkoutVersion || v.includes("-next") ? `"version":${JSON.stringify(released)}` : m));
@@ -772,6 +808,18 @@ async function stop() {
 	for (const name of await page.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name)).catch(() => [])) used.add(path.basename(new URL(name).pathname));
 	await app.close().catch(() => {});
 	await sleep(1500);
+}
+/** The two people of the shared room are Robin, whose room it is, and Ana. A Mac calls its owner by the
+ *  computer's name, with a number that changes while it runs: none of that is in a story. */
+function named(story, text) {
+	const shared = story === "ana" || story === "machines";
+	text = text.replace(/\b[\w-]*mac-?book[\w-]*-\d+/gi, (m) => (!shared ? "mac" : m === m.toLowerCase() ? "robin" : "Robin"));
+	if (!shared) return text;
+	text = text.replace(/"(who|ownerName|displayName|device|speakerName)":"mac"/g, '"$1":"Robin"')
+		.replace(/\bmac's agent/g, "Robin's agent").replace(/(humans: |Guest |Room |\n- )mac\b/g, "$1Robin").replace(/\. mac sent/g, ". Robin sent");
+	if (story === "ana") text = text.replaceAll('"title":"smugpages"', '"title":"The mug page"').replace(/"hostName":"[^"]*"/g, '"hostName":"Robin"').replace(/"displayName":"[^"]*"/g, '"displayName":"Ana"');
+	// (The agent that joins the room is the one Ana brings.)
+	return text.replace(/\{[^{}]*"kind":"remote-agent"[^{}]*\}/g, (m) => m.replace(/"hostName":"[^"]*"/, '"hostName":"Ana"'));
 }
 /** What the window shows when something does not come: a picture, and what is on the page. */
 async function failed(e) {
@@ -855,20 +903,22 @@ async function layout() {
 	await checkpoint("window", [{ do: "click", ...SIDE }, { do: "click", ...ROW("slaunchpo") }, { do: "drag", ...TO("slaunchpo", [0.94, 0.5]) }]);
 	await drag(TAB("slaunchpo"), { out: true });
 	rest();
-	await quiet(); await shot("torn"); hold(4200);
+	await quiet(); await shot("torn"); hold(1200);
 	end();
 }
 
 // Two more pines beside the one in the window: the owner's other machine, and a friend's. Each is a daemon of its
 // own on a home of its own, and they find each other as real ones do, by an invite.
 const TOKEN = "made-up";
+/** Ana likes it light: her window is told from the owner's at a glance. */
+const LIGHT = "github-light";
 /** A pine of its own: its home, its agent, and a way to ask it things. */
-async function another(dir, agent, description) {
+async function another(dir, agent, description, more = {}) {
 	const port = await freePort();
 	const at = path.join(BASE, dir);
 	fs.mkdirSync(at, { recursive: true });
 	fs.copyFileSync(path.join(home, "models.json"), path.join(at, "models.json"));
-	write(path.join(at, "pine.json"), JSON.stringify({ http: { host: "127.0.0.1", port, token: TOKEN }, main: agent, defaults: { model: "local/qwen3-coder", mode: "auto" }, security: { askAccess: false }, peers: { visible: false } }, null, 2));
+	write(path.join(at, "pine.json"), JSON.stringify({ http: { host: "127.0.0.1", port, token: TOKEN }, main: agent, defaults: { model: "local/qwen3-coder", mode: "auto" }, security: { askAccess: false }, peers: { visible: false }, ...more }, null, 2));
 	write(path.join(at, "agents", agent, "agent.json"), JSON.stringify({ description }));
 	write(path.join(at, "agents", agent, "workspace", "AGENTS.md"), `${description}\n`);
 	const child = spawn(process.execPath, [path.join(pine, "bin", "pine.js"), "start", "--home", at], { cwd: at, stdio: ["ignore", fs.openSync(path.join(at, "out.log"), "a"), fs.openSync(path.join(at, "out.log"), "a")], env: { ...process.env, PINE_HOME: at, PINE_SKIP_DOWNLOADS: "1" } });
@@ -890,9 +940,10 @@ const must = async (method, url, body) => {
 
 /** The owner's other machine: an agent of it at work from here, the window switched over to it; and a conversation shared with a friend. */
 async function machines() {
+	const hers = path.join(BASE, ".pine-ana");
 	const ROW = (session) => ({ sel: `[data-slot=sidebar] [data-session=${session}], [data-sidebar] [data-session=${session}]` });
 	const studio = await another(".pine-studio", "builder", "Renders, builds and trains.");
-	const ana = await another(".pine-ana", "support", "Answers Ana's customers.");
+	const ana = await another(".pine-ana", "support", "Answers Ana's customers.", { ui: { theme: LIGHT } });
 	write(path.join(BASE, ".pine-studio", "agents", "builder", "workspace", "render.sh"), "#!/bin/bash\nsleep 1.6\necho \"$1.mp4: 1440 frames\"\n");
 	fs.chmodSync(path.join(BASE, ".pine-studio", "agents", "builder", "workspace", "render.sh"), 0o755);
 	const { invite } = await studio("POST", "/peers/invite", { name: "laptop", trust: "owner", agents: ["*"], approval: "auto", files: true });
@@ -927,6 +978,32 @@ async function machines() {
 	rest();
 	await quiet(900); await shot("studio"); hold(2600);
 
+	// Ana's app, on her pine, with the light theme: what it shows of the room is a recording of its own.
+	const main = { app, page, R, media };
+	write(path.join(hers, "desktop-data", "prefs.json"), JSON.stringify({ theme: "light", notify: false, updates: false, bounds: { width: 1080, height: 720 } }));
+	const side = { app: await opened(hers), R: [], media: {} };
+	side.page = await side.app.firstWindow();
+	const as = async (who, what) => { ({ app, page, R, media } = who); try { return await what(); } finally { ({ app, page, R, media } = main); } };
+	await as(side, async () => {
+		await sees("[data-slot=composer] textarea", 90_000);
+		for (const n of (await api("GET", "/notices"))?.data?.notices ?? []) await api("POST", `/notices/${encodeURIComponent(n.id)}`, { answer: n.kind === "news" ? "seen" : "later" });
+		await listen();
+		await page.reload();
+		await sees("[data-slot=composer] textarea", 60_000);
+		await quiet(600);
+	});
+	sides.push({ name: "ana", ...side, main });
+	const herWindow = (room) => as(side, async () => {
+		console.log("  her room:", JSON.stringify(room).slice(0, 300));
+		await quiet(900); await shot("ana-before");
+		const ROOM = { sel: "[data-live-share] button" };
+		await page.waitForFunction(FIND, ROOM, { timeout: 30_000 });
+		await click(ROOM);
+		await quiet(900);
+		// (A room is not among the tabs a window keeps: one that starts here opens it.)
+		await checkpoint("room", [{ do: "click", ...ROOM }]);
+	});
+
 	// What comes next starts in a window of its own (the page loads it there).
 	note("mark", { fresh: "room" });
 	// Back home, for what comes next.
@@ -952,6 +1029,7 @@ async function machines() {
 	note("act", { do: "key", key: "Escape" });
 	const room = await ana("POST", "/shares/remote/redeem", { link, displayName: "Ana" });
 	await quiet();
+	await herWindow(room);
 	await click({ sel: "[data-slot=toast-close]" });
 	rest();
 	await page.mouse.move(700, 300);
@@ -1148,6 +1226,23 @@ async function events() {
 	}
 }
 
+/** Pine at work somewhere else on the computer: a narrow window beside the browser, or beside another app. */
+async function away(name, session, prompt, answer) {
+	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false }), [{ agent: "main", session }]);
+	await page.reload();
+	await sees("[data-slot=tab][data-active] >> text=main", 60_000);
+	await quiet();
+	await checkpoint(name);
+	await tell(prompt);
+	rest();
+	await said(answer);
+	await quiet(900); await shot("done");
+	hold(2400);
+	end();
+}
+const browser = () => away("browse", "checkout", "buy a mug in my browser, with the coupon SPRING10", /so I cancelled it/);
+const computer = () => away("model", "mug", "model our mug in Blender", /saved as mug\.blend/);
+
 /** Until `test` is true, or say what was waited for. */
 async function until(test, what, ms = 60_000) {
 	const from = Date.now();
@@ -1201,7 +1296,7 @@ async function swarm() {
 	end();
 }
 
-const STORIES = { layout, code, design, events, machines, phone, swarm };
+const STORIES = { layout, code, design, events, browser, computer, machines, phone, swarm };
 for (const name of sections) {
 	console.log(`recording ${name}`);
 	try {
@@ -1209,6 +1304,16 @@ for (const name of sections) {
 		await STORIES[name]();
 		await drain();
 		finish();
+		// (Of a story with a second window in it, that one's recording is a story too.)
+		for (const w of sides.splice(0)) {
+			({ app, page, R, media } = w);
+			await quiet(300); await shot(`${w.name}-end`);
+			story = w.name;
+			finish();
+			for (const f of await page.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name)).catch(() => [])) used.add(path.basename(new URL(f).pathname));
+			await app.close().catch(() => {});
+			({ app, page, R, media } = w.main);
+		}
 	} catch (e) {
 		await failed(e);
 	} finally {

@@ -35,5 +35,15 @@
 		"main-CGhIJYld.css",
 		"main-DHgB8uE5.js",
 		"modulepreload-polyfill-Cka0uDmV.js"
+	],
+	"browser": [
+		"main-CGhIJYld.css",
+		"main-DHgB8uE5.js",
+		"modulepreload-polyfill-Cka0uDmV.js"
+	],
+	"computer": [
+		"main-CGhIJYld.css",
+		"main-DHgB8uE5.js",
+		"modulepreload-polyfill-Cka0uDmV.js"
 	]
 }

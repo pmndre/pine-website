@@ -71,7 +71,7 @@
 
 	// What the app keeps in the browser (which list is folded, how wide a panel is) is this window's alone.
 	const kept = new Map();
-	if (ONLY || ["events", "code", "design", "swarm", "phone"].includes(NAME)) kept.set("pine.sidebar", "hidden");
+	if (ONLY || ["events", "browser", "computer", "code", "design", "swarm", "phone"].includes(NAME)) kept.set("pine.sidebar", "hidden");
 	try {
 		Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => void kept.set(k, String(v)), removeItem: (k) => void kept.delete(k), clear: () => kept.clear(), key: (i) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } });
 	} catch {}
@@ -312,6 +312,9 @@
 		termWrite: nothing, termResize: nothing, termClose: nothing,
 		// A conversation's tab that is let go outside the window goes to a window of its own, which the page around this one shows.
 		tabDrag: (d) => ((lifted = d?.tab), nothing()),
+		// ... and one that is dropped on this window's row of tabs from there is asked for, and opens here again.
+		tabDrop: () => asked(() => (lifted ? { tab: structuredClone(lifted) } : undefined)),
+		onTabDrag: on("pine:tab-drag"),
 		tabDragEnd: (d) => asked(() => (d?.outside ? (post("torn", { agent: lifted?.agent, session: lifted?.session }), true) : false)),
 		onTermData: on("pine:term-data"), onTermExit: on("pine:term-exit"), onTermRun: on("pine:term-run"),
 		onService: on("pine:service"), onEvents: on("pine:events"), onConnection: on("pine:connection"),
@@ -390,7 +393,7 @@
 		if ((mid.x - W() / 2) * nx + (mid.y - H() / 2) * ny < 0) (nx = -nx), (ny = -ny);
 		const bow = Math.min(190, dist * 0.32);
 		const c = { x: mid.x + nx * bow, y: mid.y + ny * bow };
-		const ms = Math.max(420, Math.min(1150, 260 + dist * 1.05));
+		const ms = Math.max(380, Math.min(900, 220 + dist * 0.85));
 		const start = pnow();
 		for (;;) {
 			await gate();
@@ -456,6 +459,29 @@
 		for (const type of ["keydown", "keyup"]) el.dispatchEvent(new KeyboardEvent(type, { key: name, code: name, bubbles: true, cancelable: true, composed: true }));
 	};
 
+	/** The end of the row of tabs, where a tab of another window can be let go. */
+	const rowEnd = () => [...document.querySelectorAll("[data-slot=row-end]")][0];
+	let docked;
+	/** A torn off window is over the row of tabs (`over`), then let go there: its conversation is a tab of this window again. */
+	async function dock(over) {
+		const data = new DataTransfer();
+		data.setData("application/x-pine-tab", JSON.stringify({ window: "other" }));
+		if (over) emit("pine:tab-drag", true);
+		await raw(30);
+		const to = rowEnd()?.firstElementChild ?? rowEnd();
+		if (!to) return docked?.();
+		const r = to.getBoundingClientRect();
+		const send = (type) => to.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer: data, clientX: r.left + 4, clientY: r.top + r.height / 2 }));
+		send("dragenter");
+		send("dragover");
+		if (over) return;
+		send("drop");
+		emit("pine:tab-drag", false);
+		await raw(120);
+		docked?.();
+		docked = undefined;
+	}
+
 	/**
 	 * Something is picked up, carried and let go: on a place in something, or outside the window. The page gets the
 	 * events a browser sends for it, all with the one DataTransfer (the capture does the same), and shows on the way
@@ -505,13 +531,24 @@
 		if (el.isConnected || a.to.out) send(el, "dragend", end ?? from);
 		else send(document.body, "dragend", end ?? from);
 		carried = undefined;
-		if (!quick) (say(), await wait(200, mine));
+		if (!quick) (say(), await wait(a.to.out ? 60 : 200, mine));
+		// The window that was torn off flies about on the page around this one, whose hand brings it back.
+		if (a.to.out && host && !quick) {
+			pointer = undefined;
+			say();
+			await new Promise((r) => (docked = r));
+			alive(mine);
+		}
 	}
 
 	/** One thing the owner did, done again. `quick`: at once and without the hand (what sets a checkpoint up). */
 	async function act(a, mine, quick = false) {
 		if (a.do === "menu") return void emit("pine:menu", a.command);
-		if (a.do === "key") return void key(a.key);
+		if (a.do === "key") {
+			key(a.key);
+			if (a.key === "Enter" && !quick) post("sent");
+			return;
+		}
 		if (a.do === "widen") {
 			// The edge between the conversation and the panel beside it, by its own keys.
 			for (let i = 0; i < a.steps; i++) {
@@ -561,7 +598,8 @@
 			for (let i = 1; i <= a.value.length; i++) {
 				setValue(el, a.value.slice(0, i));
 				const ch = a.value[i - 1];
-				await wait(ch === " " ? 34 + Math.random() * 40 : /[.,:]/.test(ch) ? 90 + Math.random() * 60 : 16 + Math.random() * 30, mine);
+				// (A long message is typed faster: nobody waits for the end of a line.)
+				await wait((ch === " " ? 34 + Math.random() * 40 : /[.,:]/.test(ch) ? 70 + Math.random() * 50 : 16 + Math.random() * 30) / Math.max(1, a.value.length / 26), mine);
 			}
 			return wait(260, mine);
 		}
@@ -576,9 +614,11 @@
 	// (Which pine the window uses is told where a story is about that.)
 	const SKIP = new Set(["pine:menu", "pine:focus", "pine:connection", ...(NAME === "machines" ? [] : ["pine:service"])]);
 	/** The longest that nothing happens: a wait of the recording that was longer is cut to this. */
-	const LULL = 600;
+	const LULL = 420;
 	/** The longest the hand waits before it moves: its way to the control is the moment an owner takes. */
 	const REACH = 200;
+	/** What stays on the screen to be read stays a little shorter than it was recorded with. */
+	const held = (ms) => Math.min(ms * 0.62, 1800);
 	const isHand = (e) => e?.[1] === "act" && ["click", "type", "drag"].includes(e[2].do) && !e[2].quiet;
 	/**
 	 * How long the player waits before an entry. The recording's own waits are not the story's: the capture
@@ -594,6 +634,11 @@
 		if (e[1] === "act") return isHand(e) ? Math.min(gap, REACH) : 0;
 		return Math.min(gap, LULL);
 	}
+	/** The story of a second window (Ana's, in the shared room). */
+	const FOLLOWS = NAME === "ana";
+	let leader = 0, told;
+	const AWAY = ["browser", "computer"].includes(NAME);
+	let stepped;
 	const marks = () => S.tl.map((e, i) => ({ i, t: e[0], ...(e[1] === "mark" ? e[2] : {}) })).filter((m) => m.checkpoint);
 	let playing;
 	/** About how long the part that starts at an entry plays: to its end, or to the next checkpoint. */
@@ -603,8 +648,8 @@
 			const [, kind, a] = S.tl[i];
 			ms += pause(i);
 			if (kind === "mark" && (a.checkpoint || a.end || a.fresh || a.feed)) break;
-			if (kind === "mark" && a.hold) ms += a.hold;
-			if (kind === "act") ms += a.quiet ? 0 : a.do === "type" ? 1100 + a.value.length * 36 : a.do === "click" ? 1150 : a.do === "drag" ? 2800 : a.do === "rest" ? 600 : 0;
+			if (kind === "mark" && a.hold) ms += held(a.hold);
+			if (kind === "act") ms += a.quiet ? 0 : a.do === "type" ? 1100 + Math.min(a.value.length, 26) * 36 : a.do === "click" ? 1150 : a.do === "drag" ? 2800 : a.do === "rest" ? 600 : 0;
 		}
 		return ms;
 	}
@@ -632,7 +677,20 @@
 				clock.stop();
 			}
 			clock.set(t);
-			if (kind === "send") { if (!SKIP.has(a)) emit(a, ...args); }
+			// (A second window of a story keeps to the time of the first one, which the page around passes on.)
+			if (FOLLOWS) while (leader < epoch + t) (await wait(30, mine));
+			if (host && t !== told) post("clock", { t: epoch + (told = t) });
+			if (kind === "send") {
+				if (!SKIP.has(a)) emit(a, ...args);
+				// Where the agent works in another window, that window does its step first, and the recording goes on after it.
+				const call = AWAY && host && a === "pine:events" && args[0]?.find((e) => e.payload?.phase === "start" && /^mcp__(browser|computer)__/.test(e.payload.tool));
+				if (call) {
+					await gate();
+					post("step", { name: call.payload.tool });
+					await new Promise((r) => (stepped = r));
+					alive(mine);
+				}
+			}
 			else if (kind === "act") {
 				// The hand does not leave the window when it is needed again in a moment (as the player plays it).
 				let soon = Infinity;
@@ -642,7 +700,7 @@
 			else if (kind === "mark") {
 				if (a.checkpoint && i !== from) post("chapter", { name: (playing = a.checkpoint), ms: lasts(i) });
 				if (a.feed && S.feed?.length) return feed(mine);
-				if (a.hold) (clock.run(S.tl[i + 1]?.[0] ?? t), await wait(a.hold, mine), clock.stop());
+				if (a.hold) (clock.run(S.tl[i + 1]?.[0] ?? t), await wait(held(a.hold), mine), clock.stop());
 				if (a.end) return post("end", { name: playing });
 				// (What follows starts in a new window: the page that shows this one loads it.)
 				if (a.fresh && host) return post("fresh", { name: a.fresh });
@@ -698,6 +756,13 @@
 		pause() { paused = true; },
 		/** Go to a checkpoint without loading the page again. */
 		seek(name) { return going(begin(name, true)); },
+		/** Where a window can be docked, in this one's pixels, and the two halves of doing it. */
+		slot() { const r = rowEnd()?.getBoundingClientRect(); return r ? { x: r.left + 4, y: r.top + r.height / 2 } : undefined; },
+		dock,
+		/** The step in the other window is done. */
+		stepped() { stepped?.(); stepped = undefined; },
+		/** The time the first window's story has come to. */
+		follow(t) { leader = t; },
 		clock,
 		missed,
 	};
