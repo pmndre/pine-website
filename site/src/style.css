@@ -84,8 +84,8 @@ h3 { font-size: 17px; line-height: 1.5; font-weight: 640; letter-spacing: -0.01e
 /* ---------------------------------------------------------------- top and bottom of the page */
 
 .nav { display: flex; align-items: center; justify-content: space-between; height: 80px; }
-.logo { display: block; }
-.logo svg { display: block; height: 22px; aspect-ratio: 3280 / 800; }
+.logo { display: block; margin: -11px; padding: 11px; }
+.logo svg { display: block; width: 22px; height: 22px; }
 .nav nav { display: flex; align-items: center; gap: 28px; font-size: 15px; font-weight: 520; }
 .nav nav a:not(.btn), .foot a { padding: 10px 0; color: var(--muted); transition: color 0.15s; }
 .nav nav a:not(.btn):hover, .foot a:hover { color: var(--ink); }
