@@ -45,5 +45,17 @@
 		"main-CGhIJYld.css",
 		"main-DHgB8uE5.js",
 		"modulepreload-polyfill-Cka0uDmV.js"
+	],
+	"hero": [
+		"design-frame-91bf16e5.js",
+		"main-CGhIJYld.css",
+		"main-DHgB8uE5.js",
+		"modulepreload-polyfill-Cka0uDmV.js"
+	],
+	"room": [
+		"design-frame-91bf16e5.js",
+		"main-CGhIJYld.css",
+		"main-DHgB8uE5.js",
+		"modulepreload-polyfill-Cka0uDmV.js"
 	]
 }

@@ -1,12 +1,6 @@
-// Runs in a page (export.mjs): the models as files, and the frames of the mug being modelled.
-import { AmbientLight, DirectionalLight, Group, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer } from "three";
-import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
-import { laptop, phone } from "./devices";
+// Runs in a page (export.mjs): the frames of the mug being modelled.
+import { AmbientLight, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import { Mug } from "./mug";
-
-const b64 = (b: ArrayBuffer) => { let s = ""; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
-const glb = async (g: Group) => b64((await new GLTFExporter().parseAsync(g, { binary: true })) as ArrayBuffer);
-const finished = () => { const m = new Mug(); m.shape(1); m.grip(1); m.finish(true); m.outline(false); m.group.visible = true; const wire = m.group.children[0].children[1]; wire.removeFromParent(); return m.group; };
 
 /** The 3D app's view, w x h at twice its size, at a moment of the work: the parts are named in site/src/apps.ts (Modeller). */
 function viewer(w: number, h: number) {
@@ -47,4 +41,4 @@ function viewer(w: number, h: number) {
 		return out.toDataURL("image/jpeg", 0.96).split(",")[1];
 	};
 }
-Object.assign(window, { models: async () => ({ dark: await glb(laptop("#34363d").group), light: await glb(laptop("#c9cbd1").group), phone: await glb(phone().group), mug: await glb(finished()) }), viewer });
+Object.assign(window, { viewer });

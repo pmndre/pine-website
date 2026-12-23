@@ -19,13 +19,13 @@ const damp = (from: number, to: number, ms: number, tau = TAU) => to + (from - t
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-// The photos (scripts/renders/scene.py). Each screen in one is a page of --pw x --ph points, laid on the glass by a
-// matrix that takes its corners to where they are in the photo: top left, top right, bottom right, bottom left.
+// The pictures of machines (scripts/renders/scene.py). Each screen in one is a page of --pw x --ph points, laid on the glass by a
+// matrix that takes its corners to where they are in the picture: top left, top right, bottom right, bottom left.
 type Corners = [number, number][];
 const GLASS: Record<string, Record<string, Corners>> = {
-	desk: {"laptop": [[0.25754, 0.04401], [0.87297, 0.07157], [0.84585, 0.79356], [0.21842, 0.71973]]},
-	room: {"laptop": [[0.02976, 0.15311], [0.42797, 0.13943], [0.4399, 0.62177], [0.03462, 0.65101]], "guest": [[0.57123, 0.1345], [0.9648, 0.14787], [0.95989, 0.6398], [0.55941, 0.61123]]},
-	phone: {"phone": [[0.22688, 0.07709], [0.65404, 0.07801], [0.58082, 0.9359], [0.13949, 0.91024]]},
+	laptop: {"laptop": [[0.24563, 0.06986], [0.89726, 0.08201], [0.88395, 0.71438], [0.22737, 0.68507]]},
+	pair: {"laptop": [[0.06945, 0.05717], [0.46148, 0.04929], [0.4662, 0.66584], [0.07187, 0.68051]], "other": [[0.53853, 0.04929], [0.93056, 0.05717], [0.92813, 0.68051], [0.5338, 0.66584]]},
+	phone: {"phone": [[0.2639, 0.07741], [0.69205, 0.0764], [0.69084, 0.84822], [0.26536, 0.83868]]},
 };
 /** The matrix that lays a page of w x h on four corners, given in pixels. */
 function lay(w: number, h: number, [a, b, c, d]: Corners): string {
@@ -40,9 +40,6 @@ for (const photo of document.querySelectorAll<HTMLElement>("[data-photo]")) {
 	const fit = () => {
 		for (const s of bed.querySelectorAll<HTMLElement>("[data-screen]")) s.style.transform = lay(num(s, "--pw"), num(s, "--ph"), glass[s.dataset.screen!].map(([x, y]) => [x * bed.clientWidth, y * bed.clientHeight]) as Corners);
 	};
-	// The daylight on the glass, from the photo, goes over the app again.
-	const shine = bed.querySelector<HTMLElement>(".shine");
-	if (shine) shine.style.clipPath = `polygon(${Object.values(glass)[0].map(([x, y]) => `${x * 100}% ${y * 100}%`).join()})`;
 	fit();
 	new ResizeObserver(fit).observe(bed);
 }
@@ -66,7 +63,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	const list = marks[0]?.parentElement;
 	/** What happened, over the window that shows what Pine made of it (events). */
 	const cards = [...(shot.parentElement?.querySelectorAll<HTMLElement>("[data-for]") ?? [])];
-	const holdButton = (list ?? shot.closest("[data-photo]"))?.querySelector<HTMLButtonElement>("[data-hold]");
+	const holdButton = (list ?? shot.closest("section"))?.querySelector<HTMLButtonElement>("[data-hold]");
 
 	/** The window's height as the page says it; a window that fills the room it is given gets that room's height instead. */
 	const high = shot.style.getPropertyValue("--h");
@@ -202,7 +199,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		mend();
 	}
 
-	// ---- in a photo: the window Pine works in, and the other computer
+	// ---- the window Pine works in, and the window of somebody else
 
 	const screen = shot.closest<HTMLElement>(".screen");
 	/** The browser and the 3D app beside the window: the recording stops at each call until its step is done. */
@@ -210,36 +207,52 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	let steps = 0;
 	for (const app of Object.values(beside ?? {})) screen!.append(app.el);
 
-	/** The other computer: it renders a film when it is asked to, and in the shared room it is the guest's. */
-	const other = "guest" in shot.dataset ? screen!.parentElement!.querySelector<HTMLElement>("[data-screen=guest]")! : undefined;
-	const film = other?.appendChild(Object.assign(document.createElement("div"), { className: "film", innerHTML: '<div class="frames"><img src="/media/mug.webp" alt=""><i></i></div><p><span></span><b><u></u></b></p>' }));
-	const show = (p: number) => {
-		film?.style.setProperty("--p", p.toFixed(3));
-		if (film) film.querySelector("span")!.textContent = p <= 0 ? "Waiting for work" : p >= 1 ? "1,440 frames rendered" : `Frame ${Math.round(p * 1440).toLocaleString("en")} of 1,440`;
-	};
-	show(0);
+	/**
+	 * Whose window stands beside this one: the owner's other computer, or a friend who joins the conversation. It plays
+	 * a recording of its own that was made at the same time, and keeps to the clock of this one.
+	 */
+	const seat = shot.dataset.guest ? shot.closest("section")!.querySelector<HTMLElement>("[data-seat]")! : undefined;
 	let guest: HTMLIFrameElement | undefined;
+	let stale = false;
 	let spoke = 0;
 	const guestReel = () => (guest?.contentWindow as (Window & { reel?: Reel }) | null | undefined)?.reel;
-	const invite = (on: boolean) => {
-		if (!other) return;
-		if (!on) { guest?.remove(); guest = undefined; other.classList.remove("joined"); return; }
-		if (guest) return;
-		guest = Object.assign(document.createElement("iframe"), { className: "app", title: "The guest's Pine", tabIndex: -1, inert: true, src: "/app/#story=ana&at=room" });
-		guest.setAttribute("aria-hidden", "true");
-		other.append(guest);
+	const settle = () => {
+		if (!seat || !guest) return;
+		// (In a machine's screen the window is as large as the screen; on the page it is scaled to its place.)
+		const w = num(seat, "--pw", num(seat, "--w", 500)), s = seat.clientWidth / w;
+		guest.style.width = `${w}px`;
+		guest.style.height = `${seat.clientHeight / s}px`;
+		guest.style.transform = `scale(${s})`;
+		seat.style.setProperty("--s", String(s));
 	};
-	/** On a narrow screen one of the two computers shows: the one where something happens. */
+	if (seat) new ResizeObserver(settle).observe(seat);
+	const enter = () => {
+		if (!seat || !guest) return;
+		for (const f of seat.querySelectorAll("iframe")) if (f !== guest) setTimeout(() => f.remove(), 450);
+		guest.classList.add("on");
+		seat.classList.add("live");
+	};
+	const invite = (chapter: string) => {
+		if (!seat || (guest && !stale)) return;
+		stale = false;
+		if (chapter === shot.dataset.late) { seat.classList.remove("live"); for (const f of seat.querySelectorAll("iframe")) { f.classList.remove("on"); setTimeout(() => f.remove(), 450); } }
+		guest = Object.assign(document.createElement("iframe"), { className: "app", title: "Another window of Pine", tabIndex: -1, inert: true, src: `/app/#story=${shot.dataset.guest}&at=${chapter}` });
+		guest.setAttribute("aria-hidden", "true");
+		seat.append(guest);
+		settle();
+	};
+	/** On a narrow screen one of the two shows: the one where something happens. */
 	const look = (there: boolean) => {
 		clearTimeout(spoke);
 		if (there) spoke = window.setTimeout(() => look(false), 2400);
 		shot.closest("[data-photo]")?.classList.toggle("there", there);
 	};
-	if (other) addEventListener("message", (e) => {
+	if (seat) addEventListener("message", (e) => {
 		const said = e.data as Said;
 		if (e.origin !== location.origin || !guest || e.source !== guest.contentWindow) return;
-		if (said.type === "ready") { guest.classList.add("on"); other.classList.add("joined"); }
-		else if (said.type === "clock") look(true);
+		// (Who comes later is there from the first thing that happens in their window.)
+		if (said.type === "ready" && (said.name !== shot.dataset.late || still.matches)) enter();
+		else if (said.type === "clock") { enter(); look(true); }
 	});
 
 	/** The app, loaded anew: from the story's start, or from one of its checkpoints. */
@@ -250,7 +263,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		steps = 0;
 		for (const app of Object.values(beside ?? {})) { app.reset(); if (app instanceof Modeller) void app.load(); }
 		if (still.matches && !asked) (beside?.[story] as Modeller | undefined)?.finished?.();
-		show(0);
+		stale = true;
 		look(false);
 		ready = false;
 		shot.classList.remove("live");
@@ -330,8 +343,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		} else if (said.type === "chapter" && said.name) {
 			mark(full(said.name), said.ms);
 			if (said.name === "window") tear();
-			if (said.name === "agent") show(0);
-			invite(said.name === "room");
+			invite(said.name);
 		} else if (said.type === "torn") void trip();
 		else if (said.type === "step") {
 			const app = beside?.[story];
@@ -340,11 +352,6 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		} else if (said.type === "clock") {
 			guestReel()?.follow(said.t!);
 			guestReel()?.play();
-		} else if (said.type === "sent" && other && at === "agent" && !still.matches) {
-			// The other machine gets to work, and the answer comes when it is done.
-			reel()?.pause();
-			look(true);
-			void tween(1900, show).then(() => seen && may() && reel()?.play());
 		}
 		else if (said.type === "fresh" && said.name && !still.matches) load(full(said.name));
 		else if (said.type === "end" || said.type === "fresh") {

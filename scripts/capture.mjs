@@ -23,7 +23,7 @@ import path from "node:path";
 
 const site = path.resolve(import.meta.dirname, "..");
 const argv = process.argv.slice(2);
-const SECTIONS = ["layout", "code", "design", "events", "browser", "computer", "machines", "phone", "swarm"];
+const SECTIONS = ["hero", "layout", "code", "design", "events", "browser", "computer", "machines", "room", "phone", "swarm"];
 const wanted = argv.filter((a) => SECTIONS.includes(a));
 const sections = wanted.length ? wanted : SECTIONS;
 const pine = path.resolve(argv.find((a) => !a.startsWith("-") && !SECTIONS.includes(a)) ?? path.join(site, "..", "pine"));
@@ -148,7 +148,7 @@ printf '\\033[32m✓\\033[0m Set Actions secret %s for %s\\n' "$3" "$5"
 // handed to the bus as that source would. Each wakes one agent in a conversation named after the source.
 
 const EVENTS = [
-	{ key: "mail", type: "mail", about: "the shop's mail", agent: "postie", event: "mail", payload: { from: "lena.brandt@mail.example", fromName: "Lena Brandt", to: ["hello@shop.example"], subject: "My mug arrived broken", date: "2026-11-19T08:12:00Z", text: "Hello,\n\nthe mug from order 1042 arrived today, and its handle is broken. Can you send me a new one?\n\nKind regards\nLena Brandt" },
+	{ key: "shop-mail", type: "mail", about: "the shop's mail", agent: "postie", event: "mail", payload: { from: "lena.brandt@mail.example", fromName: "Lena Brandt", to: ["hello@shop.example"], subject: "My mug arrived broken", date: "2026-11-19T08:12:00Z", text: "Hello,\n\nthe mug from order 1042 arrived today, and its handle is broken. Can you send me a new one?\n\nKind regards\nLena Brandt" },
 		said: [{ tools: [{ name: "bash", args: { command: ": shop order 1042" } }] }, { tools: [{ name: "bash", args: { command: ": mail draft Re: My mug arrived broken" } }] }, { text: "**Lena's mug arrived with a broken handle.** It is order 1042, delivered this morning.\n\nI drafted an apology and put a new mug into tomorrow's parcels. Shall I send it?" }] },
 	{ key: "slack", type: "slack", about: "#deploys", agent: "ops", event: "message", payload: { text: "checkout throws 500s since the last deploy?? <@pine>", user: "U04A1MAYA", userName: "maya", channel: "C01DEPLOY", channelName: "deploys", kind: "channel", ts: "1763542921.000200", why: "mention", mention: "me" },
 		said: [{ tools: [{ name: "bash", args: { command: `git -C ${shop} log --oneline -3` } }] }, { tools: [{ name: "bash", args: { command: ": shop deploy rollback" } }] }, { text: "Maya is right. The last deploy has no Stripe key, so every payment fails.\n\n**I rolled it back**, and the checkout works again. I told her in #deploys." }] },
@@ -167,19 +167,19 @@ const EVENTS = [
 	{ key: "fridge", real: "http", agent: "scout" },
 	{ key: "mqtt", type: "mqtt", about: "the house's sensors", agent: "watchdog", event: "message", payload: { topic: "home/washer/power", value: "0.4" },
 		said: [{ text: "The washing machine is done: it draws **0.4 W**, down from 2 kW an hour ago. Hang it up." }] },
-	{ key: "modbus", type: "modbus", about: "the solar inverter", agent: "watchdog", event: "changed", payload: { name: "battery_soc", value: 100, previous: 96 },
+	{ key: "solar", type: "modbus", about: "the solar inverter", agent: "watchdog", event: "changed", payload: { name: "battery_soc", value: 100, previous: 96 },
 		said: [{ tools: [{ name: "bash", args: { command: ": home start dishwasher" } }] }, { tools: [{ name: "bash", args: { command: ": home charge car" } }] }, { text: "The house battery is **full**, and the sun is still up.\n\nI started the dishwasher, and the car is charging." }] },
 	{ key: "serial", type: "serial", about: "the soil sensor", agent: "watchdog", event: "line", payload: { port: "/dev/tty.usbmodem1101", line: "soil 212", value: "212", previous: "388" },
 		said: [{ text: "The basil's soil fell from 388 to **212**. Water it today." }] },
 	{ key: "syslog", type: "syslog", about: "the router's log", agent: "ops", event: "line", payload: { host: "router", app: "sshd", severity: "warning", facility: "auth", message: "Failed password for root from 203.0.113.7 port 52211 ssh2", from: "192.168.1.1" },
 		said: [{ text: "Somebody is trying **root passwords** on the router, from 203.0.113.7. The router still takes passwords; turn that off:\n\n```bash\nssh admin@192.168.1.1 'uci set dropbear.@dropbear[0].PasswordAuth=off; uci commit'\n```" }] },
-	{ key: "onvif", type: "onvif", about: "the door camera", agent: "watchdog", event: "event", payload: { topic: "tns1:RuleEngine/CellMotionDetector/Motion", source: { VideoSourceConfigurationToken: "front-door" }, data: { IsMotion: "true" }, time: "2026-11-19T13:02:11Z", active: true },
+	{ key: "front-door", type: "onvif", about: "the door camera", agent: "watchdog", event: "event", payload: { topic: "tns1:RuleEngine/CellMotionDetector/Motion", source: { VideoSourceConfigurationToken: "front-door" }, data: { IsMotion: "true" }, time: "2026-11-19T13:02:11Z", active: true },
 		said: [{ tools: [{ name: "bash", args: { command: ": camera snapshot front-door" } }] }, { tools: [{ name: "bash", args: { command: ": home open parcel box" } }] }, { text: "A courier is at the **front door** with a parcel, and nobody is home.\n\nI opened the parcel box for him and sent the picture to your phone." }] },
 	{ key: "smtp", type: "smtp", about: "mail from the devices", agent: "ops", event: "mail", payload: { from: "nas@home.lan", to: ["pine@home.lan"], subject: "[nas] SMART warning: disk 2", text: "Disk 2 (WD Red 4 TB): 24 reallocated sectors (was 0)." },
 		said: [{ text: "Disk 2 of the NAS is starting to fail: **24 reallocated sectors**, none yesterday. The pool survives one disk. Order a new one this week." }] },
 	{ key: "ftp", type: "ftp", about: "the office scanner", agent: "postie", event: "upload", payload: { file: "tax-office-2026-11-19.pdf", path: path.join(home, "data", "sources", "ftp", "tax-office-2026-11-19.pdf"), size: 182344, from: "192.168.1.23" },
 		said: [{ text: "The tax office confirms your return for 2025: **€1,184.20** come back, paid by early December. Nothing to do." }] },
-	{ key: "stream", type: "stream", about: "the CI's builds", agent: "ops", event: "message", payload: { value: '{"build":812,"branch":"main","status":"failed","step":"test"}', event: "build", id: "812" },
+	{ key: "builds", type: "stream", about: "the CI's builds", agent: "ops", event: "message", payload: { value: '{"build":812,"branch":"main","status":"failed","step":"test"}', event: "build", id: "812" },
 		said: [{ tools: [{ name: "read", args: { path: path.join(shop, "test", "cart.test.ts") } }] }, { tools: [{ name: "bash", args: { command: "npm test", cwd: shop } }] }, { text: "Build **812** failed because a coupon from one test was still in the cart in the next.\n\nI reset the cart between tests and pushed it. **Build 813 is green.**" }] },
 	{ key: "command", type: "command", about: "df -h /", agent: "ops", event: "changed", payload: { command: "df -h /", code: 0, added: ["/dev/disk3s1  460Gi  419Gi   41Gi  91%  /"], removed: ["/dev/disk3s1  460Gi  401Gi   59Gi  88%  /"] },
 		said: [{ text: "The disk is **91 %** full, 18 GB more than yesterday. Most of it is new simulator runtimes in ~/Library/Developer." }] },
@@ -190,7 +190,7 @@ const EVENTS = [
 	{ key: "yours", agent: "main", yours: true },
 ];
 // What the page lists, in its order.
-const LISTED = ["mail", "slack", "github", "stream", "fridge", "onvif", "modbus", "yours"];
+const LISTED = ["shop-mail", "slack", "github", "builds", "fridge", "front-door", "solar", "yours"];
 EVENTS.splice(0, EVENTS.length, ...LISTED.map((key) => EVENTS.find((e) => e.key === key)));
 // The shop's own check, which rings on the phone (phone()).
 const UPTIME = { key: "uptime", type: "webhook", about: "the shop's uptime check", agent: "main", event: "down", payload: { check: "checkout", status: "failing", since: "14:09", failed: 12 } };
@@ -207,6 +207,8 @@ const mock = await startMock({
 	withoutTools: ({ system, user }) => (JUDGE.test(system) ? (++judged === 1 ? "CONTINUE: the coupon test fails, the coupon is not in yet" : "MET: all 4 tests pass, the coupon one too") : /Shared room/.test(system + user) ? "NO_REPLY" : `SUMMARY-OK chars=${user.length}`),
 });
 const s = mock.state.scripts;
+const ART = path.join(import.meta.dirname, "design");
+const art = (name) => fs.readFileSync(path.join(ART, name), "utf8");
 s.make = [
 	{ tools: [{ name: "create_agent", args: { id: "mrbanks", description: "Keeps the bills", color: "#d4a017", instructions: "You are mrbanks. You keep your owner's bills: what is to be paid, to whom and by when.\nKeep the open ones in TODO.md, one line each.\n" } }] },
 	{ text: "**mrbanks** is there. It is in the sidebar; tell it what to watch." },
@@ -289,11 +291,9 @@ s.lease = [
 	{ text: "The **lease renewal**: from January the rent is **€1,060.90**, 3% more. The notice period stays three months. Sign and return it by **15 December**." },
 ];
 s.yours = [{ text: "No problem. I'll study `protocol.pdf` and add a source for it, unless one of the types we have covers it already: a heat pump often speaks Modbus, and that one is there." }];
-for (const e of EVENTS) if (e.said) s[`ev_${e.key}`] = e.said;
+for (const e of EVENTS) if (e.said) s[`ev_${e.key}`] = s[`ev_${e.key.replaceAll("-", "_")}`] = e.said;
 // The launch of a mug: two artboards on the canvas, and the owner's note pinned on one of them.
-const ART = path.join(import.meta.dirname, "design");
 const LAUNCH = path.join(home, "agents", "main", "designs", "launch");
-const art = (name) => fs.readFileSync(path.join(ART, name), "utf8");
 s.launch = [
 	{ tools: [{ name: "write", args: { path: path.join(LAUNCH, "phone.html"), content: art("phone.html") } }] },
 	{ tools: [{ name: "write", args: { path: path.join(LAUNCH, "poster.html"), content: art("poster.html") } }] },
@@ -360,19 +360,39 @@ s.disk = [{ text: "**1.2 TB** of 4 TB. The renders of last month take 310 GB of 
 s.train = [{ text: "Trained on 2,400 photos in 41 minutes. It tells the glazes apart in **97%** of them now." }];
 s.backup = [{ text: "The library is backed up: 18,200 photos, 212 GB, and every file was compared." }];
 s.mugpage = [{ text: "The mug has its page: one photo, two lines, one button. It is at `/mug`." }];
-s.render = [{ tools: [{ name: "bash", args: { command: "./render.sh mug-loop" } }], delayMs: 500 }, { text: "The film of the mug is rendered here, on the big machine: **1,440 frames in 6 minutes**. It is `mug-loop.mp4`, 11 MB." }];
-s.roomHost = [{ text: "The page is ready: photo, two lines, one button. It loads in **0.4 s** on a phone." }];
-s.roomAna = [{ text: "From the first ten customers: they ask whether it goes **in the dishwasher**. It does. That belongs above the button." }];
-s.roomFix = [{ text: "It is there now: *Dishwasher safe*, right above **Add to cart**." }];
+s.tests = [{ tools: [{ name: "bash", args: { command: "./test-all.sh" } }], delayMs: 500 }, { text: "All **214 tests** pass. It took 38 seconds here." }];
+// The hero: the build's agent mends the test, and the diff grows beside it.
+s.heroBuild = [
+	{ tools: [{ name: "read", args: { path: path.join(shop, "test", "cart.test.ts") } }], delayMs: 300 },
+	{ tools: [{ name: "edit", args: { path: path.join(shop, "test", "cart.test.ts"), edits: [{ oldText: 'import { test } from "node:test";\nimport { cart } from "../src/cart.ts";\n', newText: 'import { afterEach, test } from "node:test";\nimport { cart } from "../src/cart.ts";\n\nafterEach(() => {\n  cart.items.length = 0;\n  cart.coupon = 0;\n});\n' }] } }], delayMs: 500 },
+	{ tools: [{ name: "bash", args: { command: "npm test", cwd: shop } }], delayMs: 400 },
+	{ text: "Build **812** failed because a coupon from one test was still in the cart in the next.\n\nThe cart is emptied after each test now, and all five pass. Shall I push it?" },
+];
+// The shared room: two people and their agents on one page.
+const PAGE = path.join(home, "agents", "main", "designs", "mug-page");
+s.pageBuild = [
+	{ tools: [{ name: "write", args: { path: path.join(PAGE, "page.html"), content: art("mug-page.html") } }] },
+	{ tools: [{ name: "design", args: { action: "open", scope: "agent", workspace: "mug-page", files: ["page.html"] } }] },
+	{ text: "The mug has its page: one photo, two lines, one button." },
+];
+s.pageWash = [
+	{ tools: [{ name: "edit", args: { path: path.join(PAGE, "page.html"), edits: [{ oldText: "<!-- line -->", newText: '<p class="wash">Dishwasher safe</p>' }] } }], delayMs: 500 },
+	{ text: "Done. It says *Dishwasher safe* right above the button." },
+];
+s.pagePhoto = [
+	{ tools: [{ name: "edit", args: { path: path.join(PAGE, "page.html"), edits: [{ oldText: "height: 330px;", newText: "height: 470px;" }] } }], delayMs: 500 },
+	{ text: "The photo is taller now. You see the whole mug." },
+];
+s.roomAna = [{ text: "Seven of the last ten asked if it goes **in the dishwasher**. It does." }];
 s.alarm = [{ tools: [{ name: "question", args: { question: "The checkout fails since the 14:02 deploy. Roll it back?", options: ["Roll back", "Leave it"] } }] }, { text: "Twelve checks in a row failed. Nobody can pay at the moment." }];
 s.rolled = [{ tools: [{ name: "bash", args: { command: "./deploy.sh rollback" } }], delayMs: 400 }, { text: "Rolled back to the build of 11:30. The checkout works again, and no order was lost." }];
 const MEANS = [
 	// In a shared room the agent that is spoken to answers. The others hear it too, and have nothing to say.
-	[/put that on the page$/, "roomFix"],
+	[/make the photo bigger$/, "pagePhoto"], [/put that above the button$/, "pageWash"],
 	[/^\[Shared room[^\n]*you \(support\) were directly/, "roomAna"], [/^\[Shared room/, "quiet"],
-	[/^how much disk is left/, "disk"], [/^train the model/, "train"], [/^back up the photo/, "backup"], [/^build the mug page/, "mugpage"],
-	[/^write the launch post/, "post"], [/^plan the photo shoot/, "shoot"], [/^make the images load faster/, "faster"], [/^render the film/, "render"],
-	[/is the page ready/, "roomHost"], [/what do customers ask/, "roomAna"], [/put that on the page/, "roomFix"], [/"uptime" \(/, "alarm"],
+	[/^how much disk is left/, "disk"], [/^train the model/, "train"], [/^back up the photo/, "backup"], [/^build the mug page/, "mugpage"], [/^make a page for the mug/, "pageBuild"], [/^run all the tests/, "tests"],
+	[/^write the launch post/, "post"], [/^plan the photo shoot/, "shoot"], [/^make the images load faster/, "faster"],
+	[/"uptime" \(/, "alarm"],
 	[/^Check the answer below before the one who asked for it relies on it/, "swarmCheck"],
 	[/^translate the shop into 12 languages/, "lead"],
 	...LANGUAGES.map(([code, name]) => [new RegExp(`^Translate locales/en\\.json into ${name} \\(${code}\\)`), `tr_${code}`]),
@@ -413,10 +433,10 @@ const proxy = http.createServer((req, res) => {
 				const said = textOf(last.content).replace(/<pine-note>[\s\S]*?<\/pine-note>\s*/g, "").replace(/^\s*\[task from peer [^\]]*\]\s*/, "").trim();
 				asked.push(said.slice(0, 200));
 				if (process.env.ASKED) console.log("  asked:", JSON.stringify(said.slice(0, 160)), "…", JSON.stringify(said.slice(-300)));
-				const ref = MEANS.find(([re]) => re.test(said))?.[1];
+				const ref = (story === "hero" && /"builds" \(/.test(said) ? [null, "heroBuild"] : undefined)?.[1] ?? MEANS.find(([re]) => re.test(said))?.[1];
 				if (ref) {
-					if (typeof last.content === "string") last.content += ` @@REF:${ref}@@`;
-					else last.content.push({ type: "text", text: ` @@REF:${ref}@@` });
+					if (typeof last.content === "string") last.content += ` @@REF:${ref.replaceAll("-", "_")}@@`;
+					else last.content.push({ type: "text", text: ` @@REF:${ref.replaceAll("-", "_")}@@` });
 					body = Buffer.from(JSON.stringify(json));
 				}
 			}
@@ -755,7 +775,7 @@ function finish({ feed = false } = {}) {
 			const l = e.a[0];
 			if (l?.tabs) tabs.push([rel(e.at), { tabs: l.tabs, active: l.active ?? 0, code: l.code === true }]);
 		} else if (e.k === "invoke") { if (["pine:term-open", "pine:term-run", "pine:pick-folder"].includes(e.ch)) (invoke[e.ch] ??= []).push([rel(e.at), e.r]); }
-		else if (e.k === "send") { if (["pine:events", "pine:term-data", "pine:term-exit", "pine:term-run", "pine:init-line"].includes(e.ch) || (story === "machines" && e.ch === "pine:service")) tl.push([rel(e.t), "send", e.ch, e.a]); }
+		else if (e.k === "send") { if (["pine:events", "pine:term-data", "pine:term-exit", "pine:term-run", "pine:init-line"].includes(e.ch) || (["machines", "studio"].includes(story) && e.ch === "pine:service")) tl.push([rel(e.t), "send", e.ch, e.a]); }
 		else tl.push([rel(e.t), e.k, e.a]);
 	}
 	tabs.sort((a, b) => a[0] - b[0]);
@@ -812,12 +832,12 @@ async function stop() {
 /** The two people of the shared room are Robin, whose room it is, and Ana. A Mac calls its owner by the
  *  computer's name, with a number that changes while it runs: none of that is in a story. */
 function named(story, text) {
-	const shared = story === "ana" || story === "machines";
+	const shared = ["ana", "room"].includes(story);
 	text = text.replace(/\b[\w-]*mac-?book[\w-]*-\d+/gi, (m) => (!shared ? "mac" : m === m.toLowerCase() ? "robin" : "Robin"));
 	if (!shared) return text;
 	text = text.replace(/"(who|ownerName|displayName|device|speakerName)":"mac"/g, '"$1":"Robin"')
 		.replace(/\bmac's agent/g, "Robin's agent").replace(/(humans: |Guest |Room |\n- )mac\b/g, "$1Robin").replace(/\. mac sent/g, ". Robin sent");
-	if (story === "ana") text = text.replaceAll('"title":"smugpages"', '"title":"The mug page"').replace(/"hostName":"[^"]*"/g, '"hostName":"Robin"').replace(/"displayName":"[^"]*"/g, '"displayName":"Ana"');
+	if (story === "ana") text = text.replace(/"title":"(smugpages|make a page for the mug)"/g, '"title":"The mug page"').replace(/"hostName":"[^"]*"/g, '"hostName":"Robin"').replace(/"displayName":"[^"]*"/g, '"displayName":"Ana"');
 	// (The agent that joins the room is the one Ana brings.)
 	return text.replace(/\{[^{}]*"kind":"remote-agent"[^{}]*\}/g, (m) => m.replace(/"hostName":"[^"]*"/, '"hostName":"Ana"'));
 }
@@ -938,53 +958,13 @@ const must = async (method, url, body) => {
 	return r.data;
 };
 
-/** The owner's other machine: an agent of it at work from here, the window switched over to it; and a conversation shared with a friend. */
-async function machines() {
-	const hers = path.join(BASE, ".pine-ana");
-	const ROW = (session) => ({ sel: `[data-slot=sidebar] [data-session=${session}], [data-sidebar] [data-session=${session}]` });
-	const studio = await another(".pine-studio", "builder", "Renders, builds and trains.");
-	const ana = await another(".pine-ana", "support", "Answers Ana's customers.", { ui: { theme: LIGHT } });
-	write(path.join(BASE, ".pine-studio", "agents", "builder", "workspace", "render.sh"), "#!/bin/bash\nsleep 1.6\necho \"$1.mp4: 1440 frames\"\n");
-	fs.chmodSync(path.join(BASE, ".pine-studio", "agents", "builder", "workspace", "render.sh"), 0o755);
-	const { invite } = await studio("POST", "/peers/invite", { name: "laptop", trust: "owner", agents: ["*"], approval: "auto", files: true });
-	await must("POST", "/peers/join", { link: invite.link ?? invite.url ?? invite, name: "studio", trust: "owner", agents: ["*"], approval: "auto", files: true });
-	await studio("POST", "/agents/builder/prompt", { prompt: "train the model on the new photos", session: "straining", wait: true, via: "app" });
-	await studio("POST", "/agents/builder/prompt", { prompt: "back up the photo library", session: "sbackupph", wait: true, via: "app" });
-	await seeded("smugpages", "build the mug page", shop);
-	await must("POST", "/peers/chat", { peer: "studio", agent: "builder", session: "", text: "how much disk is left?", wait: true });
-	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [{ agent: "main", session: "smugpages" }]);
-	await page.reload();
-	await sees("[role=tab][data-session=smugpages]", 60_000);
-	await quiet();
-
-	await checkpoint("agent");
-	hold(500);
-	await click({ sel: "[data-slot=sidebar] [data-session], [data-sidebar] [data-session]", text: "how much disk" });
-	await quiet();
-	await tell("render the film of the mug");
-	rest();
-	await said(/1,440 frames/);
-	await quiet(); await shot("rendered"); hold(1800);
-
-	await checkpoint("switch");
-	hold(300);
-	await click({ sel: "[data-slot=service-status]" });
-	await quiet(); hold(500);
-	await click({ sel: "[role=menuitem], [role=menuitemradio]", text: "^studio" });
-	const THERE = { sel: "[data-session=straining]" };
-	await page.waitForFunction(FIND, THERE, { timeout: 60_000 });
-	await quiet(900);
-	await click(THERE);
-	rest();
-	await quiet(900); await shot("studio"); hold(2600);
-
-	// Ana's app, on her pine, with the light theme: what it shows of the room is a recording of its own.
+/** Who is recorded: the window in front, or a second one beside it (its story follows this one's clock). */
+async function beside(name, dir) {
 	const main = { app, page, R, media };
-	write(path.join(hers, "desktop-data", "prefs.json"), JSON.stringify({ theme: "light", notify: false, updates: false, bounds: { width: 1080, height: 720 } }));
-	const side = { app: await opened(hers), R: [], media: {} };
+	const side = { app: await opened(path.join(BASE, dir)), R: [], media: {} };
 	side.page = await side.app.firstWindow();
-	const as = async (who, what) => { ({ app, page, R, media } = who); try { return await what(); } finally { ({ app, page, R, media } = main); } };
-	await as(side, async () => {
+	const as = async (what) => { ({ app, page, R, media } = side); try { return await what(); } finally { ({ app, page, R, media } = main); } };
+	await as(async () => {
 		await sees("[data-slot=composer] textarea", 90_000);
 		for (const n of (await api("GET", "/notices"))?.data?.notices ?? []) await api("POST", `/notices/${encodeURIComponent(n.id)}`, { answer: n.kind === "news" ? "seen" : "later" });
 		await listen();
@@ -992,61 +972,190 @@ async function machines() {
 		await sees("[data-slot=composer] textarea", 60_000);
 		await quiet(600);
 	});
-	sides.push({ name: "ana", ...side, main });
-	const herWindow = (room) => as(side, async () => {
-		console.log("  her room:", JSON.stringify(room).slice(0, 300));
-		await quiet(900); await shot("ana-before");
-		const ROOM = { sel: "[data-live-share] button" };
-		await page.waitForFunction(FIND, ROOM, { timeout: 30_000 });
-		await click(ROOM);
+	sides.push({ name, ...side, main });
+	return as;
+}
+
+/** The owner's other machine: its agent asked from here, and then the window switched over to it. Its own window shows both. */
+async function machines() {
+	const there = path.join(BASE, ".pine-studio");
+	const studio = await another(".pine-studio", "builder", "Builds and tests.");
+	write(path.join(there, "agents", "builder", "workspace", "test-all.sh"), "#!/bin/bash\nsleep 1.4\necho \"214 passed\"\n");
+	fs.chmodSync(path.join(there, "agents", "builder", "workspace", "test-all.sh"), 0o755);
+	write(path.join(there, "desktop-data", "prefs.json"), JSON.stringify({ theme: "dark", notify: false, updates: false, bounds: { width: 1080, height: 720 } }));
+	const { invite } = await studio("POST", "/peers/invite", { name: "laptop", trust: "owner", agents: ["*"], approval: "auto", files: true });
+	// (It has just started: it takes a moment until it can be found.)
+	let last;
+	await until(() => must("POST", "/peers/join", { link: invite.link ?? invite.url ?? invite, name: "studio", trust: "owner", agents: ["*"], approval: "auto", files: true }).then(() => true, (e) => { last = e; return sleep(2000); }), "the other machine to be found", 60_000).catch((e) => { throw last ?? e; });
+	await studio("POST", "/agents/builder/prompt", { prompt: "back up the photo library", session: "sbackupph", wait: true, via: "app" });
+	await seeded("slaunchpo", "write the launch post", photos);
+	await must("POST", "/peers/chat", { peer: "studio", agent: "builder", session: "", text: "how much disk is left?", wait: true });
+	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [{ agent: "main", session: "slaunchpo" }]);
+	await page.reload();
+	await sees("[role=tab][data-session=slaunchpo]", 60_000);
+	await quiet();
+	const DISK = { sel: "[data-slot=sidebar] [data-session], [data-sidebar] [data-session]", text: "how much disk" };
+	// (Over there it goes by the machine that it came from.)
+	const THERE = { sel: DISK.sel, text: "laptop" };
+	const on = await beside("studio", ".pine-studio");
+	await on(async () => {
+		await page.waitForFunction(FIND, THERE, { timeout: 30_000 });
+		await click(THERE);
 		await quiet(900);
-		// (A room is not among the tabs a window keeps: one that starts here opens it.)
-		await checkpoint("room", [{ do: "click", ...ROOM }]);
+		await checkpoint("agent", [{ do: "click", ...THERE }]);
 	});
 
-	// What comes next starts in a window of its own (the page loads it there).
-	note("mark", { fresh: "room" });
-	// Back home, for what comes next.
-	await page.evaluate(() => window.pine.use());
-	await page.waitForFunction(FIND, ROW("smugpages"), { timeout: 60_000 });
+	await checkpoint("agent");
+	hold(500);
+	await click(DISK);
+	await quiet(); hold(500);
+	await tell("run all the tests");
+	rest();
+	await said(/214 tests/);
+	await quiet(); await shot("tested"); hold(2000);
+
+	await checkpoint("switch");
+	await on(() => checkpoint("switch", [{ do: "click", ...THERE }]));
+	hold(300);
+	await click({ sel: "[data-slot=service-status]" });
+	await quiet(); hold(700);
+	await click({ sel: "[role=menuitem], [role=menuitemradio]", text: "^studio" });
+	await page.waitForFunction(FIND, { sel: "[data-session=sbackupph]" }, { timeout: 60_000 });
 	await quiet(900);
-	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [{ agent: "main", session: "smugpages" }]);
+	await click(THERE);
+	rest();
+	await quiet(900); await shot("studio"); hold(3000);
+	end();
+	await page.evaluate(() => window.pine.use());
+	await sleep(500);
+}
+
+/** A conversation shared with a friend: two people and their agents work on one page. */
+async function room() {
+	const INSPECTOR = { sel: "[data-slot=design-panel] button[aria-label*=nspector]" };
+	const ana = await another(".pine-ana", "support", "Answers Ana's customers.", { ui: { theme: LIGHT } });
+	write(path.join(BASE, ".pine-ana", "desktop-data", "prefs.json"), JSON.stringify({ theme: "light", notify: false, updates: false, bounds: { width: 1080, height: 720 } }));
+	fs.mkdirSync(PAGE, { recursive: true });
+	fs.copyFileSync(path.join(ART, "mug.jpg"), path.join(PAGE, "mug.jpg"));
+	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: false }), [{ agent: "main", session: "smugpages" }]);
 	await page.reload();
 	await sees("[role=tab][data-session=smugpages]", 60_000);
+	await quiet();
+	await tell("make a page for the mug");
+	await said(/one button/);
+	await sees("[data-slot=design-panel]", 60_000);
+	const open = [...new Set(R.filter((e) => e.k === "invoke" && e.ch === "pine:call" && /^\/agents\/main\/design\?session=s/.test(e.a[1] ?? "")).map((e) => e.a[1]))];
+	for (const u of open) await api("GET", u);
+	await widen(1);
+	// (The canvas has the panel to itself: the page they work on is what this is about.)
+	await click(INSPECTOR);
 	await quiet(900);
+	const as = await beside("ana", ".pine-ana");
+	const ROOM = { sel: "[data-live-share] button" };
+	const ENTER = [{ do: "click", sel: "[data-slot=sidebar-trigger]", narrow: true }, { do: "click", ...ROOM }];
 	// (The link goes nowhere near the clipboard of whoever makes the recording.)
 	await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
 
-	await checkpoint("room");
+	await checkpoint("share", [{ do: "menu", command: "code-design" }, { do: "widen", steps: 1 }, { do: "click", ...INSPECTOR }]);
 	hold(300);
 	await click({ sel: "[data-action=share-live]" });
-	await quiet(); await shot("share"); hold(700);
+	await quiet(); await shot("share"); hold(500);
 	await click({ sel: "[data-slot=popover-content] button", text: "Copy chat link" });
 	rest();
 	await quiet(); await shot("shared");
 	const { link } = R.findLast((e) => e.k === "invoke" && e.a?.[1] === "/shares/invite").r.data;
 	await page.keyboard.press("Escape");
 	note("act", { do: "key", key: "Escape" });
-	const room = await ana("POST", "/shares/remote/redeem", { link, displayName: "Ana" });
+	const joined = await ana("POST", "/shares/remote/redeem", { link, displayName: "Ana" });
 	await quiet();
-	await herWindow(room);
+	await as(async () => {
+		await quiet(900); await shot("ana-before");
+		await page.waitForFunction(FIND, ROOM, { timeout: 30_000 });
+		await click(ROOM);
+		await quiet(900);
+		// (A room is not among the tabs a window keeps: one that starts here opens it.)
+		await checkpoint("share", ENTER);
+	});
 	await click({ sel: "[data-slot=toast-close]" });
 	rest();
-	await page.mouse.move(700, 300);
-	await quiet(); await shot("joined"); hold(700);
-	await ana("POST", "/shares/remote/send", { id: room.id, text: "It looks lovely! I'm asking my support agent what customers want to know." });
-	await quiet(900); hold(900);
-	await ana("POST", "/shares/remote/run-local", { id: room.id, agent: "support", text: "@support what do customers ask?", wait: true });
+	await quiet(); await shot("joined"); hold(400);
+	await ana("POST", "/shares/remote/send", { id: joined.id, text: "Lovely! What do customers ask about it? I'll ask my agent." });
+	await quiet(900); hold(700);
+	await checkpoint("agents", [{ do: "menu", command: "code-design" }, { do: "widen", steps: 1 }, { do: "click", ...INSPECTOR }]);
+	await as(() => checkpoint("agents", ENTER));
+	await ana("POST", "/shares/remote/run-local", { id: joined.id, agent: "support", text: "@support what do customers ask?", wait: true });
 	await said(/in the dishwasher/);
-	await quiet(900); await shot("support"); hold(1300);
-	await tell("put that on the page");
+	await quiet(900); await shot("support"); hold(900);
+	await tell("@main put that above the button");
 	rest();
-	await said(/right above/);
-	await quiet(900); await shot("fixed"); hold(2600);
+	await said(/right above the button/);
+	await quiet(900); await shot("wash"); hold(1500);
+	await ana("POST", "/shares/remote/send", { id: joined.id, text: "Love it. Can the photo be bigger?" });
+	await quiet(700); hold(700);
+	await tell("@main make the photo bigger");
+	rest();
+	await said(/photo is taller/);
+	await quiet(900); await shot("photo"); hold(3000);
 	end();
 }
 
-/** A feature on a worktree of its own, its diff, a goal that is worked on until the tests pass, and the merge: one conversation. */
+/** The top of the page, in two turns: a build fails and is mended before anybody asks, and then something is asked for. */
+async function hero() {
+	const PANEL = "[data-slot=code-panel]";
+	await seeded("scheckout", "build the checkout page", shop);
+	git("add", ".");
+	git("commit", "-q", "-m", "checkout");
+	await seeded("slaunchpo", "write the launch post", photos);
+	await seeded("sfasterim", "make the images load faster", shop);
+	git("add", ".");
+	try { git("commit", "-q", "-m", "images"); } catch {}
+	fs.mkdirSync(LAUNCH, { recursive: true });
+	fs.copyFileSync(path.join(ART, "mug.jpg"), path.join(LAUNCH, "mug.jpg"));
+	await api("POST", "/agents/main/folder", { session: "builds", folder: shop });
+	const open = async (session) => {
+		await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [{ agent: "main", session }]);
+		await page.reload();
+		await sees("[data-slot=tab][data-active] >> text=main", 60_000);
+		await quiet();
+	};
+
+	await open("builds");
+	await checkpoint("now-builds");
+	hold(500);
+	const e = EVENTS.find((x) => x.key === "builds");
+	const r = await api("POST", "/events", { topic: `source/builds/${e.event}`, payload: e.payload, trust: "untrusted" });
+	if (r.status && r.status >= 400) throw new Error(`event builds: ${JSON.stringify(r)}`);
+	await said(/Shall I push it/);
+	await quiet(700); hold(1500);
+	await menu("code-changes");
+	await sees(`${PANEL} [role=option]`);
+	await widen(1);
+	await quiet();
+	await click({ sel: `${PANEL} [role=option]`, text: "cart\\.test" });
+	rest();
+	await quiet(900); await shot("builds");
+	hold(3400);
+
+	note("mark", { fresh: "now-design" });
+	await open("slaunchde");
+	await checkpoint("now-design");
+	hold(300);
+	await tell("design the launch of the mug: a page for phones, and a poster");
+	rest();
+	await sees("[data-slot=design-panel]", 60_000);
+	// (As in the design story: a player that asks now is to hear that the canvas is open, and is told to open it.)
+	const asks = [...new Set(R.filter((x) => x.k === "invoke" && x.ch === "pine:call" && /^\/agents\/main\/design\?session=s/.test(x.a[1] ?? "")).map((x) => x.a[1]))];
+	for (const u of asks) await api("GET", u);
+	note("act", { do: "menu", command: "code-design" });
+	await widen(2);
+	await click({ sel: "[data-slot=design-panel] button[aria-label*=nspector]" });
+	rest();
+	await said(/pin a note and I will/);
+	await quiet(900); await shot("design");
+	hold(4800);
+	end();
+}
+
 async function code() {
 	const PANEL = "[data-slot=code-panel]";
 	const TAB = (name) => ({ sel: `${PANEL} [role=tab]`, text: `^${name}` });
@@ -1296,7 +1405,7 @@ async function swarm() {
 	end();
 }
 
-const STORIES = { layout, code, design, events, browser, computer, machines, phone, swarm };
+const STORIES = { hero, layout, code, design, events, browser, computer, machines, room, phone, swarm };
 for (const name of sections) {
 	console.log(`recording ${name}`);
 	try {
@@ -1316,6 +1425,7 @@ for (const name of sections) {
 		}
 	} catch (e) {
 		await failed(e);
+		for (const w of sides.splice(0)) await w.app.close().catch(() => {});
 	} finally {
 		await stop();
 	}

@@ -1,5 +1,5 @@
-// node scripts/renders/export.mjs : what Blender and the page need of the models.
-// Writes scripts/renders/out/{dark,light,phone,mug}.glb and site/public/media/mug-model.mp4 (needs ffmpeg).
+// node scripts/renders/export.mjs : the clip of the mug being modelled, which the 3D app on the page shows.
+// Writes site/public/media/mug-model.mp4 (needs ffmpeg).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -16,7 +16,6 @@ const browser = await chromium.launch({ args: ["--use-angle=metal"] });
 const page = await browser.newPage();
 page.on("pageerror", (e) => { console.error(e); process.exitCode = 1; });
 await page.addScriptTag({ content: code });
-for (const [name, data] of Object.entries(await page.evaluate(() => window.models()))) fs.writeFileSync(path.join(out, `${name}.glb`), Buffer.from(data, "base64"));
 // (The clip begins with the empty view, before there is a cylinder.)
 const W = 480, H = 560, FPS = 30, LONG = 4.9, EMPTY = 0.2, frames = path.join(out, "frames");
 fs.rmSync(frames, { recursive: true, force: true });

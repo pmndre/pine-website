@@ -71,7 +71,7 @@
 
 	// What the app keeps in the browser (which list is folded, how wide a panel is) is this window's alone.
 	const kept = new Map();
-	if (ONLY || ["events", "browser", "computer", "code", "design", "swarm", "phone"].includes(NAME)) kept.set("pine.sidebar", "hidden");
+	if (ONLY || ["events", "browser", "computer", "code", "design", "swarm", "phone", "room"].includes(NAME)) kept.set("pine.sidebar", "hidden");
 	try {
 		Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => void kept.set(k, String(v)), removeItem: (k) => void kept.delete(k), clear: () => kept.clear(), key: (i) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } });
 	} catch {}
@@ -162,7 +162,7 @@
 	let seeded = null;
 	/** For the events story, jump straight to the incoming event/task so the empty welcome screen never flashes. */
 	function seedOf(s, m) {
-		if (!["events", "phone"].includes(NAME) || !s || !m) return null;
+		if (!["events", "hero", "phone"].includes(NAME) || !s || !m) return null;
 		for (let j = m.i + 1; j < s.tl.length; j++) {
 			const step = s.tl[j];
 			if (step[1] === "mark" && (step[2].checkpoint || step[2].end)) break;
@@ -255,6 +255,9 @@
 			if (!missed.has(`${method} ${url}`)) (missed.add(`${method} ${url}`), console.warn("[reel] not in the recording:", method, url));
 			return method === "POST" ? { ok: true, status: 200, data: {} } : { ok: false, status: 404, data: { error: "not found" } };
 		}
+		// (A design is looked at again and again: it is what it was by then, never what is still to come. What asks for a
+		// change asks a moment before the recording had the answer.)
+		if (/\/design\/bundle\?/.test(url)) return structuredClone(S.pool[last(list, t + 300)]);
 		return structuredClone(S.pool[nearest(list, t)]);
 	}
 	const invoked = (channel, or) => { const list = S?.invoke?.[channel]; return list?.length ? structuredClone(nearest(list, clock.now())) : or; };
@@ -558,6 +561,10 @@
 			}
 			return;
 		}
+		// (What a narrow window keeps behind a button is behind none in a wide one.)
+		if (a.narrow && innerWidth >= 768) return;
+		// (And in a narrow one the panel has the whole window: there is no edge to pull.)
+		if (a.do === "widen" && innerWidth < 768) return;
 		if (a.do === "rest") return quick || !pointer ? undefined : glide(outside(pointer), mine, true);
 		const el = await found(a, mine, quick ? 3000 : 6000);
 		if (!el) return;
@@ -612,13 +619,15 @@
 	}
 
 	// (Which pine the window uses is told where a story is about that.)
-	const SKIP = new Set(["pine:menu", "pine:focus", "pine:connection", ...(NAME === "machines" ? [] : ["pine:service"])]);
+	const SKIP = new Set(["pine:menu", "pine:focus", "pine:connection", ...(["machines", "studio"].includes(NAME) ? [] : ["pine:service"])]);
+	/** Stories that tell something in a few steps are given their time. */
+	const CALM = ["hero", "machines", "room"].includes(NAME);
 	/** The longest that nothing happens: a wait of the recording that was longer is cut to this. */
-	const LULL = 420;
+	const LULL = CALM ? 900 : 420;
 	/** The longest the hand waits before it moves: its way to the control is the moment an owner takes. */
 	const REACH = 200;
 	/** What stays on the screen to be read stays a little shorter than it was recorded with. */
-	const held = (ms) => Math.min(ms * 0.62, 1800);
+	const held = (ms) => (CALM ? ms : Math.min(ms * 0.62, 1800));
 	const isHand = (e) => e?.[1] === "act" && ["click", "type", "drag"].includes(e[2].do) && !e[2].quiet;
 	/**
 	 * How long the player waits before an entry. The recording's own waits are not the story's: the capture
@@ -634,8 +643,8 @@
 		if (e[1] === "act") return isHand(e) ? Math.min(gap, REACH) : 0;
 		return Math.min(gap, LULL);
 	}
-	/** The story of a second window (Ana's, in the shared room). */
-	const FOLLOWS = NAME === "ana";
+	/** The story of a second window (the other machine's, or Ana's in the shared room). */
+	const FOLLOWS = ["ana", "studio"].includes(NAME);
 	let leader = 0, told;
 	const AWAY = ["browser", "computer"].includes(NAME);
 	let stepped;
