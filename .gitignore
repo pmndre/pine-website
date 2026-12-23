@@ -2,3 +2,4 @@ node_modules
 .capture
 .DS_Store
 .capture-log.txt
+scripts/renders/out/

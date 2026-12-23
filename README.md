@@ -16,13 +16,10 @@ npm run build    # the site, into the top of the repository
 |---|---|
 | `site/index.html` | The page |
 | `site/privacy/index.html` | The privacy text of pine's browser extension, at `/privacy/`: the Chrome Web Store listing names it. Keep it true to `extension/PRIVACY.md` in pine |
-| `site/src/style.css` | The type, the sections, the desktops and windows on the devices' screens |
-| `site/src/main.ts` | Picks the download, copies commands, and loads the scenes |
-| `site/src/scenes.ts` | What each section shows: the camera, where the devices stand, which story plays, what leaves the screen |
-| `site/src/stage.ts` | The one picture behind the whole page: the canvas, the light, the ground shadow, and the pages laid on the screens |
-| `site/src/devices.ts`, `props.ts` | The laptop, display, small computer and phone, and the objects of the events. All drawn in code, no model files |
-| `site/src/player.ts` | One window of the app: loads a story, plays and pauses it |
+| `site/src/style.css` | The type, the sections, the frames of the app's windows, the photos |
+| `site/src/main.ts` | Puts the app's windows in, lays them on the screens in the photos, draws the pointer, keeps the lists beside them in step, picks the download |
 | `site/src/apps.ts` | The shop in the browser and the 3D app that Pine works in |
+| `scripts/renders/` | The three photos: the models, the table, the light |
 | `site/public/app/reel.js` | The player: what the app's page has instead of a daemon, in the recorded windows |
 | `site/public/app/live.js` | The live pine: what the app's page has instead of a daemon in the window visitors click through, at the top of the page |
 | `site/public/app/live/` | The pictures in the live window: the checkout before and after the fix |
@@ -93,17 +90,29 @@ source of the events. To watch one alone, with the player's own pointer:
 http://localhost:5173/app/index.html#story=code&at=changes
 ```
 
-## The stage
+On the page a window is an element with `data-reel="<story>"`, and the buttons of its section name the
+checkpoints (`data-show`, more than one where a button stands for parts that follow each other). `data-apart`:
+its parts are shown one by one, in any order; a window without buttons names them itself (`data-at`).
+`data-native`: drawn at its own size, and it can be scrolled. `data-phone`: a phone, without the Mac's window
+buttons. `data-fixed`: on a narrow screen it always shows the same part (`--xs`, `--ws` wide) and does not follow
+the pointer. `data-then`: another story that follows in the same window; its checkpoints are named
+`story:checkpoint` in `data-show`. `data-torn`: the conversation that gets a window of its own when its tab is let go
+outside (the player loads it with `only=<session>`); after a moment the pointer takes it back. `data-beside`: the browser
+and the 3D app stand next to it. `data-guest`: the second laptop belongs to it. A button with `data-hold` pauses it.
 
-One picture runs behind all sections. A sticky canvas draws the devices with three.js, and the pages on their
-screens are ordinary HTML under that canvas, bent into place with a matrix. The screens are holes in the drawing,
-so a mug can stand in front of an app. Scrolling moves the camera and the devices from one section's shot to the next.
+## The photos
 
-A section is an element with `data-act="<name>"`; its shot has the same name in `scenes.ts`. Its buttons name the
-checkpoints they start (`data-show`, more than one where a button stands for parts that follow each other), and
-`data-at` names the first one where there are no buttons. A button with `data-hold` pauses the section.
+Computer use, the shared room and the phone are three stills from Blender's Cycles. Only their screens move: each is
+the running app, laid on the glass by a matrix (`GLASS` in `main.ts` has the corners).
 
-Without WebGL the screens are shown without the devices. With reduced motion nothing starts by itself.
+```bash
+node scripts/renders/export.mjs                 # the models, and the clip of the mug being modelled
+blender -b --factory-startup -P scripts/renders/scene.py -- desk 320 100   # or room, phone
+```
+
+`scene.py` writes `scripts/renders/out/<name>.png` and the corners of its screens as `<name>.json`. When the camera
+or a device has moved, copy the corners to `GLASS`, and save the picture as `site/public/media/<name>.webp` with a
+half-size copy, `<name>-s.webp`. The devices are our own models, so there is no licence to look after.
 
 What the player could not find in a recording it says in the console (`[reel] …`).
 
