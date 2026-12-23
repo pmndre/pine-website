@@ -16,14 +16,16 @@ npm run build    # the site, into the top of the repository
 |---|---|
 | `site/index.html` | The page |
 | `site/privacy/index.html` | The privacy text of pine's browser extension, at `/privacy/`: the Chrome Web Store listing names it. Keep it true to `extension/PRIVACY.md` in pine |
-| `site/src/style.css` | The grid, the type, the panels, the scroll effects |
-| `site/src/main.ts` | Puts the app's windows in, draws the pointer, keeps the lists beside them in step |
+| `site/src/style.css` | The type, the sections, the frames of the app's windows |
+| `site/src/main.ts` | Puts the app's windows in, draws the pointer, keeps the lists beside them in step, picks the download |
 | `site/public/app/reel.js` | The player: what the app's page has instead of a daemon, in the recorded windows |
-| `site/public/app/live.js` | The live pine: what the app's page has instead of a daemon in the window visitors click through (02 · Try it) |
+| `site/public/app/live.js` | The live pine: what the app's page has instead of a daemon in the window visitors click through, at the top of the page |
 | `site/public/app/live-swarm.json` | The `swarm` recording, made coder's: what its second turn plays (made by `scripts/live-swarm.mjs`) |
 | `site/public/app/live/` | The pictures in the live window: the water bill's two pages and the garden camera's frame |
 | `site/public/app/live-base.json`, `live-more.json` | What a real pine answered for settings, models, sources, the manual and the views, which live.js answers with (made by `scripts/live-base.mjs`) |
 | `site/public/app/view-clock.js` | The recording's clock for the frame the app's view panel runs a view in |
+| `site/public/media/` | The product video. The page does not show it now |
+| `site/public/review/` | The phone app's video for Apple's review: keep its address |
 | `site/public/_headers` | CORS for the app's scripts: the view's frame is sandboxed, so it loads them cross-origin |
 | `app/` | The Pine app's page and the recordings it plays (made by the capture) |
 | `scripts/capture.mjs` | The capture |
@@ -31,7 +33,7 @@ npm run build    # the site, into the top of the repository
 ## The windows of the app
 
 They are the Pine app itself. `app/index.html` is the page of pine's `desktop/`, as pine builds it,
-and each window on the site is that page in a frame of the window's size (1280 × 800), scaled to its
+and each window on the site is that page in a frame of the window's size (`--w` × `--h` on its element), scaled to its
 place. Nothing in it is redrawn or restyled: the colours, the controls, the code pane and the
 terminal are the app's own.
 
@@ -43,7 +45,7 @@ the app's buttons. So an answer streams in, a dialog asks, a diff opens, because
 
 ```bash
 npm run capture                # every story
-npm run capture -- hero code   # some of them: hero, code, events, log, swarm
+npm run capture -- hero code   # some of them: hero, code, design, events, log, swarm
 ```
 
 starts the real app (from a pine checkout beside this one, `../pine`, with `desktop/` installed) on a
@@ -59,6 +61,7 @@ under /Users/Shared while it runs. Run it again when the app changes, then build
 | `events` | 22 parts, one for each source: an event arrives in a conversation, and its agent answers |
 | `log` | The event log, which goes on without end |
 | `code` | One conversation in a folder: a worktree, a diff, the terminal, a goal with its steps, the browser |
+| `design` | A page for phones and a poster on the canvas; the owner pins a note to the headline and the agent makes it bigger. The files are in `scripts/design/` |
 | `swarm` | `/swarm` on the shop: main hands a translation into 12 languages to 12 sub-agents at once on one board, the overview shows them and three other agents that events wake meanwhile, and a sub-agent that did none of it checks the answer |
 
 To record from another pine checkout (a branch in a worktree of its own), name its folder:
@@ -75,6 +78,13 @@ source of the events. To watch one alone, with the player's own pointer:
 ```
 http://localhost:5173/app/index.html#story=code&at=diff
 ```
+
+On the page a window is an element with `data-reel="<story>"`, and the buttons of its section name the
+checkpoints (`data-show`, more than one where a button stands for parts that follow each other). `data-apart`:
+its parts are shown one by one, in any order; a window without buttons names them itself (`data-at`).
+`data-native`: drawn at its own size, and it can be scrolled. `data-phone`: a phone, without the Mac's window
+buttons. `data-fixed`: on a narrow screen it always shows the same part (`--xs`, `--ws` wide) and does not follow
+the pointer. A button with `data-hold` pauses it.
 
 What the player could not find in a recording it says in the console (`[reel] …`).
 

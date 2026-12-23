@@ -15,64 +15,6 @@ const TAU = 110;
 /** A step of following, however long the frame was. */
 const damp = (from: number, to: number, ms: number, tau = TAU) => to + (from - to) * Math.exp(-ms / tau);
 
-// ---- what moves with the scroll ----------------------------------------------------------------------
-//
-// Where the browser has scroll timelines, the browser moves them itself, on the frame the page scrolls on
-// (style.css, under .scrolls). Elsewhere each such element gets --v here, how far the page has come for it,
-// from 0 to 1, set on every frame the page scrolls on, and style.css says what that moves (under .moves).
-
-/** Which elements, and what their 0 and 1 are. */
-const FOLLOW: Array<[string, "page" | "top" | "pass" | "arrive" | "enter"]> = [
-	[".hatch .fill", "page"], // the whole page, top to bottom
-	[".crop", "top"], // the first screen
-	[".events .shot, .try .shot", "arrive"], // from coming in to standing in the middle
-	[".src, .stats li", "enter"], // while it comes in
-];
-const timelines = CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: cover");
-if (!still.matches && timelines) document.documentElement.classList.add("scrolls");
-else if (!still.matches) {
-	type Mover = { el: HTMLElement; kind: (typeof FOLLOW)[number][1]; top: number; height: number; v: number };
-	const movers: Mover[] = FOLLOW.flatMap(([sel, kind]) => [...document.querySelectorAll<HTMLElement>(sel)].map((el) => ({ el, kind, top: 0, height: 0, v: NaN })));
-	/** Where an element stands on the page, as the layout has it: what moves it (a transform) does not count. */
-	const measure = () => {
-		for (const m of movers) {
-			let top = 0;
-			for (let el: HTMLElement | null = m.el; el; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
-			m.top = top;
-			m.height = m.el.offsetHeight;
-		}
-	};
-	const clamp = (n: number) => Math.min(1, Math.max(0, n));
-	const aimOf = (m: Mover, y: number, screen: number) => {
-		if (m.kind === "page") return clamp(y / Math.max(1, document.documentElement.scrollHeight - screen));
-		if (m.kind === "top") return clamp(y / screen);
-		const from = m.top - screen; // its top is at the bottom of the screen
-		if (m.kind === "pass") return clamp((y - from) / (m.height + screen));
-		if (m.kind === "arrive") return clamp((y - from) / ((m.height + screen) / 2));
-		return clamp((y - from) / Math.max(1, Math.min(m.height, screen)));
-	};
-	let queued = false;
-	const frame = () => {
-		queued = false;
-		const y = scrollY, screen = innerHeight;
-		for (const m of movers) {
-			const v = aimOf(m, y, screen);
-			if (Math.abs(v - m.v) < 0.0001) continue;
-			m.v = v;
-			m.el.style.setProperty("--v", v.toFixed(4));
-		}
-	};
-	const follow = () => {
-		if (!queued) (queued = true), requestAnimationFrame(frame);
-	};
-	measure();
-	document.documentElement.classList.add("moves");
-	frame();
-	addEventListener("scroll", follow, { passive: true });
-	// The page's height changes when its width does, and when a window of the app gets its height.
-	new ResizeObserver(() => { measure(); follow(); }).observe(document.querySelector("main") ?? document.body);
-}
-
 const POINTER = '<svg viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.3-4.1 2.8 6.6 3-1.3-2.8-6.5H18L5 2.5Z"/></svg><b></b>';
 
 for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
@@ -82,8 +24,12 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	/** Drawn at 1:1 native Pine UI scale and scrollable inside the frame. */
 	const native = shot.hasAttribute("data-native");
 	const marks = [...(shot.closest("section")?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];
-	const names = [...new Set(marks.map((m) => m.dataset.show!))];
-	const list = marks.find((m) => m.closest(".show-list"))?.closest<HTMLElement>(".show-list");
+	/** A mark may stand for several chapters that follow each other ("steps goal"): a click starts the first. */
+	const partsOf = (m: HTMLElement) => m.dataset.show!.split(" ");
+	// (A window without a list beside it names its parts itself.)
+	const names = [...new Set(marks.length ? marks.flatMap(partsOf) : (shot.dataset.at ?? "").split(" ").filter(Boolean))];
+	const list = marks[0]?.parentElement;
+	const holdButton = (list ?? shot.closest(".stage"))?.querySelector<HTMLButtonElement>("[data-hold]");
 
 	/** The window's height as the page says it; a window that fills the room it is given gets that room's height instead. */
 	const high = shot.style.getPropertyValue("--h");
@@ -123,7 +69,8 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	};
 	function aim(x?: number) {
 		clearTimeout(camHome);
-		if (!room()) return void (shot.style.removeProperty("--xc"), (cam = NaN), place());
+		// (Of a window that is fixed one part shows, wherever the hand goes.)
+		if (!room() || "fixed" in shot.dataset) return void (shot.style.removeProperty("--xc"), (cam = NaN), place());
 		// Where nothing is pointed at, the conversation shows: the app says where its middle is.
 		const home = talk === undefined ? num(shot, "--xh") : talk - num(shot, "--wv", 1280) / 2;
 		if (Number.isNaN(cam)) cam = Math.min(room(), Math.max(0, home));
@@ -149,7 +96,9 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	let ended = false;
 	/** With reduced motion nothing plays by itself: only what the owner asked for, by a click or by pointing. */
 	let asked = false;
-	const may = () => !still.matches || asked;
+	/** The owner has stopped it with the button beside the list. */
+	let stopped = false;
+	const may = () => !stopped && (!still.matches || asked);
 	const reel = () => (frame?.contentWindow as (Window & { reel?: Reel }) | null | undefined)?.reel;
 
 	/** The app, loaded anew: from the story's start, or from one of its checkpoints. */
@@ -169,27 +118,38 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			next.setAttribute("aria-hidden", "true");
 		}
 		turn++;
-		next.src = `/app/#story=${story}${from ? `&at=${from}` : ""}`;
+		next.src = `/app/#story=${story}${from ? `&at=${from}` : ""}${"phone" in shot.dataset ? "&phone=1" : ""}`;
 		// The window that was there stays until the new one has drawn itself.
 		frame = next;
 		win.append(next);
 	}
+	/** On a narrow screen the list is a row that scrolls: the part that plays comes into it. (Only the row moves, never the page.) */
+	const bring = (m: HTMLElement) => {
+		if (!list || list.scrollWidth <= list.clientWidth + 1) return;
+		const row = list.getBoundingClientRect(), box = m.getBoundingClientRect();
+		list.scrollTo({ left: list.scrollLeft + box.left - row.left - (row.width - box.width) / 2, behavior: still.matches ? "instant" : "smooth" });
+	};
 	const mark = (name: string, ms?: number) => {
 		at = name;
 		for (const m of marks) {
-			const on = m.dataset.show === name;
+			const on = partsOf(m).includes(name);
+			if (on && !m.classList.contains("on")) bring(m);
+			// The line under a part runs for as long as the part takes (again, when it starts again).
+			if (on && ms) m.style.setProperty("--show-ms", `${Math.round(ms)}ms`);
+			if (on) { m.classList.remove("on"); void m.offsetWidth; }
 			m.classList.toggle("on", on);
-			// The bar under a list's item runs for as long as its part of the story takes.
-			if (on && m.closest(".show-list")) {
-				if (ms) m.style.setProperty("--show-ms", `${Math.round(ms)}ms`);
-				m.style.animation = "none";
-				void m.offsetWidth;
-				m.style.animation = "";
-			}
+			m.setAttribute("aria-pressed", String(on));
 		}
+	};
+	const hold = (on: boolean) => {
+		stopped = on;
+		list?.classList.toggle("paused", on || !seen);
+		holdButton?.classList.toggle("held", on);
+		holdButton?.setAttribute("aria-label", on ? "Play" : "Pause");
 	};
 	const go = (name: string) => {
 		asked = true;
+		hold(false);
 		ended = false;
 		mark(name);
 		if (!frame) return void load(name);
@@ -216,18 +176,19 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			if (seen && may()) reel()?.play();
 		} else if (said.type === "chapter" && said.name) mark(said.name, said.ms);
 		else if (said.type === "end") {
-			if (still.matches) return;
+			// With reduced motion a part plays once, when it is asked for, and stays at its end.
+			if (still.matches) return void ((ended = true), hold(true));
 			// A story in parts starts over; of parts of their own the next one comes, unless the owner points at this one.
 			// (Unless the owner has asked for another part meanwhile.)
 			const was = turn, here = at;
 			setTimeout(() => {
 				if (turn !== was || at !== here || held || reading) return;
 				// Nobody is looking: it goes on when the window is on the screen again.
-				if (!seen) return void (ended = true);
+				if (!seen || stopped) return void (ended = true);
 				if (apart) next();
 				else load();
 			}, 350);
-		} else if (said.type === "view") {
+		} else if (said.type === "view" && !("fixed" in shot.dataset)) {
 			talk = said.x;
 			if (!hand.classList.contains("on")) aim();
 		} else if (said.type === "scroll" && typeof said.dy === "number") {
@@ -248,11 +209,27 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	});
 
 	for (const m of marks) {
-		const name = m.dataset.show!;
+		const name = partsOf(m)[0];
 		m.addEventListener("click", () => go(name));
 		// A list of the sources: the one under the pointer plays, and stays while the pointer is on the list.
 		if (m.closest("[data-hover]")) m.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && (name !== at || !held)) { held = true; go(name); } });
 	}
+	/** It goes on: with what was playing, or with what comes after it when that was over. */
+	const on = () => {
+		if (!ready || !seen || !may()) return;
+		if (!ended) return void reel()?.play();
+		ended = false;
+		if (apart) next();
+		else load();
+	};
+	holdButton?.addEventListener("click", () => {
+		if (still.matches && !asked) return void go(at);
+		hold(!stopped);
+		if (stopped) reel()?.pause();
+		else on();
+	});
+	if (still.matches) hold(true);
+	if (names.length) for (const m of marks) m.setAttribute("aria-pressed", String(m.classList.contains("on")));
 	shot.closest("section")?.querySelector("[data-hover]")?.addEventListener("pointerleave", () => { held = false; });
 	if (native) {
 		shot.addEventListener("pointerenter", () => { reading = true; });
@@ -260,16 +237,12 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	}
 
 	// The app is loaded when its window comes near the screen, and plays while it is on it.
-	new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (!frame) load(apart ? at : undefined); } }, { rootMargin: "100% 0px" }).observe(shot);
+	new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (frame) return; if (still.matches && names.length) mark(apart ? at : names[names.length - 1]); load(apart || still.matches ? at : undefined); } }, { rootMargin: "100% 0px" }).observe(shot);
 	new IntersectionObserver(([e]) => {
 		seen = e.isIntersecting;
-		list?.classList.toggle("paused", !seen);
+		list?.classList.toggle("paused", stopped || !seen);
 		if (!ready) return;
-		if (seen && ended && may()) {
-			ended = false;
-			if (apart) next();
-			else load();
-		} else if (seen && may()) reel()?.play();
+		if (seen && may()) on();
 		else reel()?.pause();
 	}, { threshold: 0.3 }).observe(shot);
 }
@@ -324,17 +297,6 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-live]")) {
 	}, { rootMargin: "50% 0px" }).observe(shot);
 }
 
-const heroVideo = document.querySelector<HTMLVideoElement>("[data-hero-video]");
-if (heroVideo) {
-	if (still.matches) heroVideo.pause();
-	else {
-		new IntersectionObserver(([e]) => {
-			if (e.isIntersecting) void heroVideo.play().catch(() => {});
-			else heroVideo.pause();
-		}, { threshold: 0.2 }).observe(heroVideo);
-	}
-}
-
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
 	button.addEventListener("click", async () => {
 		try {
@@ -357,10 +319,19 @@ if (card) {
 	const tabs = [...card.querySelectorAll<HTMLButtonElement>(".os-tabs [data-os]")];
 	const panes = [...card.querySelectorAll<HTMLElement>(".dl-os")];
 	const show = (os: Os) => {
-		for (const tab of tabs) tab.setAttribute("aria-selected", String(tab.dataset.os === os));
+		for (const tab of tabs) { tab.setAttribute("aria-selected", String(tab.dataset.os === os)); tab.tabIndex = tab.dataset.os === os ? 0 : -1; }
 		for (const pane of panes) pane.hidden = pane.dataset.os !== os;
 	};
-	for (const tab of tabs) tab.addEventListener("click", () => show(tab.dataset.os as Os));
+	for (const [i, tab] of tabs.entries()) {
+		tab.addEventListener("click", () => show(tab.dataset.os as Os));
+		tab.addEventListener("keydown", (e) => {
+			const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+			if (!by) return;
+			const to = tabs[(i + by + tabs.length) % tabs.length];
+			show(to.dataset.os as Os);
+			to.focus();
+		});
+	}
 
 	// A phone gets the Phone tab, as Android or as iOS. iPadOS says it is a Mac, and only its touch tells it apart.
 	const asked = new URLSearchParams(location.search).get("os");
@@ -376,9 +347,9 @@ if (card) {
 	// Sending the page to a computer means something only on a phone.
 	if (guessed !== "phone") card.querySelector(".dl-share")?.setAttribute("hidden", "");
 	show(os);
-	const seen = card.querySelector<HTMLElement>("[data-dl-seen]");
-	const names = { mac: "macOS", win: "Windows", linux: "Linux", phone: ios ? "an iPhone" : "an Android phone" };
-	if (seen) seen.textContent = guessed ? `Looks like ${names[guessed]}` : "Pick your system";
+	// The first button of the page says what the visitor will get, and leads here, where the choice is.
+	const first = document.querySelector<HTMLElement>("[data-dl-hero]");
+	if (first && guessed) first.textContent = { mac: "Download for macOS", win: "Download for Windows", linux: "Download for Linux", phone: "Get Pine" }[guessed];
 
 	// Chromium tells the architecture: the visitor's own kind of machine gets its file first, and the
 	// line under the button offers the other one. Safari and Firefox do not tell it.
@@ -426,7 +397,7 @@ if (card) {
 	};
 	let assets: Array<{ name: string; browser_download_url: string }> = [];
 	const link = () => {
-		for (const a of card.querySelectorAll<HTMLAnchorElement>("[data-dl-file]")) {
+		for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-dl-file]")) {
 			const hit = assets.find((x) => patterns[a.dataset.dlFile ?? ""]?.test(x.name));
 			if (hit) a.href = hit.browser_download_url;
 		}

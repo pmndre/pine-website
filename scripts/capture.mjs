@@ -23,7 +23,7 @@ import path from "node:path";
 
 const site = path.resolve(import.meta.dirname, "..");
 const argv = process.argv.slice(2);
-const SECTIONS = ["hero", "code", "events", "log", "swarm"];
+const SECTIONS = ["hero", "code", "design", "events", "log", "swarm"];
 const wanted = argv.filter((a) => SECTIONS.includes(a));
 const sections = wanted.length ? wanted : SECTIONS;
 const pine = path.resolve(argv.find((a) => !a.startsWith("-") && !SECTIONS.includes(a)) ?? path.join(site, "..", "pine"));
@@ -265,6 +265,24 @@ s.lease = [
 ];
 s.yours = [{ text: "No problem. I'll study `protocol.pdf` and add a source for it, unless one of the types we have covers it already: a heat pump often speaks Modbus, and that one is there." }];
 for (const e of EVENTS) if (e.said) s[`ev_${e.key}`] = e.said;
+// The launch of a mug: two artboards on the canvas, and the owner's note pinned on one of them.
+const ART = path.join(import.meta.dirname, "design");
+const LAUNCH = path.join(home, "agents", "main", "designs", "launch");
+const art = (name) => fs.readFileSync(path.join(ART, name), "utf8");
+s.launch = [
+	{ tools: [{ name: "write", args: { path: path.join(LAUNCH, "phone.html"), content: art("phone.html") } }] },
+	{ tools: [{ name: "write", args: { path: path.join(LAUNCH, "poster.html"), content: art("poster.html") } }] },
+	{ tools: [{ name: "design", args: { action: "open", scope: "agent", workspace: "launch", files: ["phone.html", "poster.html"] } }] },
+	{ text: "Both are on the canvas: the product page for phones, and an A4 poster. Click anything to change it, or pin a note and I will." },
+];
+s.launchNote = [
+	{ tools: [{ name: "edit", args: { path: path.join(LAUNCH, "poster.html"), edits: [
+		{ oldText: "font-size: 56px; font-weight: 600; letter-spacing: -0.03em; line-height: 1;", newText: "font-size: 252px; font-weight: 700; letter-spacing: -0.06em; line-height: 0.8;" },
+		{ oldText: "left: 48px; top: 48px;", newText: "left: 34px; top: 56px;" },
+		{ oldText: ">Stoneware</h1>", newText: ">Stone<br>ware</h1>" },
+	] } }], delayMs: 900 },
+	{ text: "The headline runs over two lines now and fills the width." },
+];
 // The swarm: the shop's words in twelve languages, a sub-agent for each, side by side on one board.
 const EN = { "cart.title": "Your cart", "cart.empty": "Your cart is empty.", "cart.add": "Add to cart", "cart.count": "{count} items", "cart.total": "Total", "checkout.title": "Checkout", "checkout.pay": "Pay now", "checkout.coupon": "Coupon code", "checkout.thanks": "Thank you for your order!" };
 const LANGUAGES = [
@@ -314,6 +332,7 @@ const MEANS = [
 	[/^translate the shop into 12 languages/, "lead"],
 	...LANGUAGES.map(([code, name]) => [new RegExp(`^Translate locales/en\\.json into ${name} \\(${code}\\)`), `tr_${code}`]),
 	[/^new agent: mrbanks/, "make"], [/^watch ~\/Documents\/scans/, "teach"], [/water-bill\.pdf/, "bill"],
+	[/^design the launch of the mug/, "launch"], [/much bigger, over two lines/, "launchNote"],
 	[/^build the checkout page/, "checkout"], [/^add Apple Pay/, "applepay"], [/^the deploy needs my Stripe key/, "secret"], [/ran a command from your answer/, "ran"], [/^open the checkout/, "browser"],
 	// The goal's first round is asked in other words than the rounds after it.
 	[/set this as the goal of this conversation/, "goal1"], [/set a goal for this conversation/, "goal2"],
@@ -382,6 +401,8 @@ async function pineHome() {
 	write(path.join(home, "models.json"), JSON.stringify({ providers: { local: { name: "Local", baseUrl: modelUrl, api: "openai-completions", apiKey: "sk-none", models: [{ id: "qwen3-coder", name: "qwen3-coder", contextWindow: 128000, maxTokens: 4096, input: ["text", "image"], cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } }] } } }));
 	write(path.join(home, "pine.json"), JSON.stringify({
 		http: { host: "127.0.0.1", port: apiPort }, main: "main", defaults: { model: "local/qwen3-coder", mode: "auto" }, security: { askAccess: false },
+		// The swarm is watched in the overview: every agent, and what it works on.
+		ui: { view: "overview" },
 		// The swarm's dozen sub-agents at once, and the agents that events wake meanwhile.
 		limits: { maxConcurrentRuns: 24, maxSubagents: 12 }, mcp: { browser: { pine: "browser" } },
 		sources: {
@@ -394,7 +415,7 @@ async function pineHome() {
 	// A few agents have a color of their own (the palette of pine's desktop/src/theme.ts); most keep none.
 	for (const [id, description, color] of [["main", "Your main agent"], ["postie", "Reads the mail and the chats", "#e0805a"], ["ops", "Keeps the servers"], ["reviewer", "Reads pull requests"], ["scout", "Watches prices and releases"], ["watchdog", "Watches the house", "#4a7fd9"]]) {
 		write(path.join(home, "agents", id, "agent.json"), JSON.stringify({ description, ...(color ? { color } : {}) }));
-		write(path.join(home, "agents", id, "workspace", "AGENTS.md"), `You are ${id}.\n`);
+		write(path.join(home, "agents", id, "workspace", "AGENTS.md"), `${description}.\n`);
 	}
 	write(path.join(home, "desktop-data", "prefs.json"), JSON.stringify({ theme: "dark", notify: false, updates: false, bounds: { width: 1280, height: 800 } }));
 }
@@ -465,6 +486,20 @@ async function click(spec, more = {}) {
 	await sleep(350);
 }
 const COMPOSER = { sel: "[data-slot=composer] textarea" };
+/** A click at a place in what is found (shares of its width and height), on whatever lies on top there. */
+async function clickAt(spec, at) {
+	const box = await (await page.waitForFunction(FIND, spec, { timeout: 30_000 })).asElement().boundingBox();
+	note("act", { do: "click", ...spec, at });
+	await page.mouse.click(box.x + box.width * at[0], box.y + box.height * at[1]);
+	await sleep(350);
+}
+/** The edge between the conversation and the panel beside it moves: `steps` of 100 pixels to the left. */
+async function widen(steps) {
+	note("act", { do: "widen", steps });
+	const edge = page.locator("[data-slot=dock-edge]").last();
+	for (let i = 0; i < steps; i++) await edge.press("Shift+ArrowLeft");
+	await sleep(300);
+}
 /** The owner writes a message and sends it. */
 async function tell(text) {
 	await page.waitForFunction(FIND, COMPOSER, { timeout: 30_000 });
@@ -484,7 +519,12 @@ const api = (method, url, body) => page.evaluate(([m, u, b]) => window.pine.call
 const said = (re, timeout = 60_000) => page.waitForFunction((src) => new RegExp(src).test(document.querySelector("[data-slot=message-scroller-content]")?.textContent ?? ""), re.source, { timeout });
 const sees = (selector, timeout = 30_000) => page.waitForSelector(selector, { timeout });
 /** The owner's yes in pine's question. */
-const ALLOW = { sel: "[data-slot=dialog-content] button, [data-slot=alert-dialog-content] button", text: "^(Allow|Create|Yes|Add)" };
+const ALLOW = { sel: "[data-slot=dialog-content] button, [data-slot=alert-dialog-content] button, [data-slot=composer-dock] button", text: "^(Allow|Create|Yes|Add)" };
+/** Pine asks for less than it used to (an agent in auto makes an agent or adds a source without asking): the yes is given where it is asked for. */
+async function allow() {
+	const asks = await page.waitForFunction(FIND, ALLOW, { timeout: 2500 }).catch(() => null);
+	if (asks) await click(ALLOW);
+}
 /** The hand leaves the window. */
 const rest = () => note("act", { do: "rest" });
 /** What is on the screen stays for a while. */
@@ -501,7 +541,16 @@ const end = () => note("mark", { end: true });
 async function checkpoint(name, setup = [], { busy = false } = {}) {
 	// (While a swarm works nothing is ever quiet: such a checkpoint is taken as things are.)
 	if (!busy) await quiet();
-	const urls = [...new Set(R.filter((e) => e.k === "invoke" && e.ch === "pine:call" && e.a[0] === "GET").map((e) => e.a[1]))];
+	const asked = new Set(R.filter((e) => e.k === "invoke" && e.ch === "pine:call" && e.a[0] === "GET").map((e) => e.a[1]));
+	// A conversation the app has just started itself has nothing to ask for, so it never asked for what a window
+	// that finds the conversation there asks for: that is what it asked of the agent's first one.
+	const sessions = new Set([...asked].map((u) => /^\/agents\/([^/]+)\/.*[?&]session=(s[a-z0-9]{8})\b/.exec(u)).filter(Boolean).map((m) => `${m[1]} ${m[2]}`));
+	for (const pair of sessions) {
+		const [agent, session] = pair.split(" ");
+		for (const what of ["folder", "worktree", "goal", "swarm", "todos", "thinking", "mode", "model"]) asked.add(`/agents/${agent}/${what}?session=${session}`);
+		for (const u of [...asked]) if (/[?&]session=main\b/.test(u) && (u.startsWith(`/agents/${agent}/`) || u.includes(`agent=${agent}&`))) asked.add(u.replace("session=main", `session=${session}`));
+	}
+	const urls = [...asked];
 	await page.evaluate(async (list) => { await Promise.all(list.map((u) => window.pine.call("GET", u).catch(() => undefined))); }, urls);
 	await drain();
 	note("mark", { checkpoint: name, ...(setup.length ? { setup } : {}) });
@@ -622,6 +671,10 @@ function finish({ feed = false } = {}) {
 		else tl.push([rel(e.t), e.k, e.a]);
 	}
 	tabs.sort((a, b) => a[0] - b[0]);
+	// A conversation that was only just opened is no kept tab until something is said in it: a story that starts in
+	// such a one has its tab from the start, or what is said there would be said in the agent's first conversation.
+	const opened = tabs.findLast((e) => e[0] <= 0), then = tabs.find((e) => e[0] > 0);
+	if (opened && then && then[1].tabs.length > opened[1].tabs.length) tabs.splice(tabs.indexOf(then), 0, [0, { ...then[1], code: opened[1].code }]);
 	const data = { name: story, epoch: first.t, state, tl: tl.filter((e) => e[0] >= 0), calls, pool, tabs, invoke, media: Object.fromEntries(Object.entries(media).map(([k, v]) => [k, Array.isArray(v) ? v.map(([t, f]) => [rel(t), f]) : v])) };
 	// For a log that never ends: what the sources reported and what the agents did about it, in the order it came.
 	if (feed) {
@@ -633,7 +686,7 @@ function finish({ feed = false } = {}) {
 	for (const [what, as] of [[me.homedir, "/Users/you"], [os.hostname(), "mac"], [os.hostname().replace(/\.local$/, ""), "mac"]]) if (what && what.length > 2) text = text.replaceAll(what, as);
 	// A checkout's package.json keeps a version pine never bumps (releases take theirs from the commits):
 	// the windows say the version of pine's latest release instead.
-	text = text.replaceAll(`"version":${JSON.stringify(checkoutVersion)}`, `"version":${JSON.stringify(released)}`);
+	text = text.replace(/"version":"(\d+\.\d+\.\d+(?:-next\.\d+)?)"/g, (m, v) => (v === checkoutVersion || v.includes("-next") ? `"version":${JSON.stringify(released)}` : m));
 	// (The user's name alone may be a word like any other: it counts where it stands for the user, before an @.)
 	const mine = [`${me.username}@`, ...["user.name", "user.email"].map((k) => { try { return execFileSync("git", ["config", "--global", k], { encoding: "utf8" }).trim(); } catch { return ""; } })].filter((x) => x && x.length > 2);
 	for (const x of mine) if (text.includes(x)) throw new Error(`${story}: the recording names you (${JSON.stringify(x)}), here: …${text.slice(Math.max(0, text.indexOf(x) - 160), text.indexOf(x) + 80)}…`);
@@ -666,7 +719,7 @@ async function hero() {
 	await checkpoint("make");
 	await tell("new agent: mrbanks, for my bills, in amber. same model");
 	rest();
-	await click(ALLOW);
+	await allow();
 	await said(/tell it what to watch/);
 	await quiet();
 	hold(250);
@@ -687,7 +740,7 @@ async function hero() {
 	await quiet();
 	await tell("watch ~/Documents/scans. for each letter: what it is, the payment details, a line in TODO.md");
 	rest();
-	await click(ALLOW);
+	await allow();
 	await said(/whenever I wake/);
 	await quiet();
 	hold(250);
@@ -703,8 +756,7 @@ async function hero() {
 	await said(/Added to/);
 	await quiet();
 	// What came of it, beside the conversation: the line in its list.
-	await click({ sel: "[data-toggle=code]" });
-	await click({ sel: `${PANEL} [role=tab]`, text: "^Changes$" });
+	await menu("code-changes");
 	await click({ sel: `${PANEL} [role=option]`, text: "TODO\\.md" });
 	await quiet();
 	hold(1800);
@@ -721,7 +773,7 @@ async function code() {
 	await menu(`folder:${shop}`);
 	await sees("[data-slot=dialog-title] >> text=Which agent works in");
 	await page.keyboard.press("Enter");
-	await sees("[data-slot=tab][data-active] [data-slot=tab-name] >> text=shop");
+	await sees("[data-slot=tab][data-active] >> text=/shop|new conversa/");
 	// (The panel's first view, once: what it asks for is then in the recording, for a window that starts with it.)
 	await menu("code-agent");
 	await sleep(900);
@@ -736,6 +788,9 @@ async function code() {
 	hold(250);
 	await click({ sel: `${PANEL} [aria-label=Files] *`, text: "^src$", last: true });
 	await click({ sel: `${PANEL} [aria-label=Files] *`, text: "^checkout\\.tsx$", last: true });
+	// (Where there is no mouse the app shows a file instead of opening it in the editor, and asks for it so.)
+	const here = R.map((e) => /[?&]session=(s[a-z0-9]{8})\b/.exec(e.a?.[1] ?? "")?.[1]).find(Boolean);
+	await api("GET", `/agents/main/view/file?session=${here}&path=src%2Fcheckout.tsx&max=2000000`);
 	await quiet();
 	hold(1800);
 	git("add", ".");
@@ -787,14 +842,14 @@ async function code() {
 	hold(1800);
 
 	// A goal: the agent keeps a list of steps and goes on, round after round, until the goal is reached.
-	await checkpoint("steps", [{ do: "menu", command: "code-changes" }]);
+	await checkpoint("steps", [{ do: "menu", command: "code-turn" }]);
 	await click(TAB("Changes"));
 	await tell("/goal the coupon works, and all tests pass");
 	rest();
 	await said(/That comes next/, 90_000);
 	// The second round starts with a pause of the model (s.goal2): the chapter turns in it.
 	await page.waitForFunction(() => /round 2/.test(document.querySelector("[data-slot=message-scroller-content]")?.textContent ?? ""), undefined, { timeout: 60_000 }).catch(() => console.log("  no line for the second round"));
-	await checkpoint("goal", [{ do: "menu", command: "code-changes" }]);
+	await checkpoint("goal", [{ do: "menu", command: "code-turn" }]);
 	await page.waitForFunction(() => /goal · met/.test(document.querySelector("[data-slot=message-scroller-content]")?.textContent ?? ""), undefined, { timeout: 90_000 });
 	await quiet();
 	hold(300);
@@ -803,15 +858,55 @@ async function code() {
 	hold(2000);
 
 	// The page itself, in the conversation's browser: the agent opens it, the owner allows the local address.
-	await checkpoint("browser", [{ do: "menu", command: "code-changes" }]);
+	await checkpoint("browser", [{ do: "menu", command: "code-turn" }]);
 	await tell("open the checkout and show it to me");
 	rest();
-	await click(ALLOW);
+	await allow();
 	await said(/Apple Pay sits above/);
 	const session = (await api("GET", "/agents/main/folders")).data.find((u) => u.folder === shop || String(u.folder).includes("shop")).session;
 	await browserFrame("main", session);
 	await quiet();
 	hold(2800);
+	end();
+}
+
+/** The canvas: the agent draws two artboards, the owner pins a note on the poster's headline, and the agent changes it. */
+async function design() {
+	const PANEL = "[data-slot=code-panel]";
+	fs.mkdirSync(LAUNCH, { recursive: true });
+	fs.copyFileSync(path.join(ART, "mug.jpg"), path.join(LAUNCH, "mug.jpg"));
+	await menu("new");
+	await sleep(500);
+	// (The player starts this story without the side bar: reel.js.)
+	const VIEW = [];
+	await quiet();
+
+	await checkpoint("draw", VIEW);
+	await tell("design the launch of the mug: a page for phones, and a poster");
+	rest();
+	await sees("[data-slot=design-panel]", 60_000);
+	// (What opened the canvas was an event; a player that asks at that moment is to hear that it is open.)
+	const open = [...new Set(R.filter((e) => e.k === "invoke" && e.ch === "pine:call" && /^\/agents\/main\/design\?session=s/.test(e.a[1] ?? "")).map((e) => e.a[1]))];
+	for (const u of open) await api("GET", u);
+	// (The canvas opens by itself; a player, which has no window that is looked at, is told to open it.)
+	note("act", { do: "menu", command: "code-design" });
+	await widen(3);
+	await said(/pin a note and I will/);
+	await quiet(900);
+	hold(1500);
+
+	await checkpoint("pin", [...VIEW, { do: "menu", command: "code-design" }, { do: "widen", steps: 3 }]);
+	await click({ sel: `${PANEL} [aria-label=Annotate]` });
+	await clickAt({ sel: "[data-frame-file='poster.html']" }, [0.2, 0.068]);
+	const NOTE = { sel: "[aria-label='Pin note']" };
+	await page.waitForFunction(FIND, NOTE, { timeout: 30_000 });
+	note("act", { do: "type", ...NOTE, value: "much bigger, over two lines" });
+	await page.fill(NOTE.sel, "much bigger, over two lines");
+	await click({ sel: `${PANEL} button`, text: "Pin & send" });
+	rest();
+	await said(/fills the width/);
+	await quiet(900);
+	hold(3200);
 	end();
 }
 
@@ -898,11 +993,13 @@ async function swarm() {
 	await menu(`folder:${shop}`);
 	await sees("[data-slot=dialog-title] >> text=Which agent works in");
 	await page.keyboard.press("Enter");
-	await sees("[data-slot=tab][data-active] [data-slot=tab-name] >> text=shop");
+	await sees("[data-slot=tab][data-active] >> text=/shop|new conversa/");
 	// The window is the conversation and the overview, which stays open throughout: the side bar is folded
 	// away for the overview's room. A window that starts at a chapter is made so too (each checkpoint's setup).
-	const VIEW = [{ do: "menu", command: "sidebar" }, { do: "menu", command: "view" }];
-	for (const a of VIEW) await menu(a.command);
+	// (The player puts the side bar away itself: reel.js.)
+	const VIEW = [{ do: "menu", command: "view" }, { do: "widen", steps: 2 }];
+	await menu("view");
+	await widen(2);
 	await sees("[data-slot=view-frame][data-ready]", 30_000);
 	await quiet();
 
@@ -936,7 +1033,7 @@ async function swarm() {
 	end();
 }
 
-const STORIES = { hero, code, events, log, swarm };
+const STORIES = { hero, code, design, events, log, swarm };
 for (const name of sections) {
 	console.log(`recording ${name}`);
 	try {
@@ -973,6 +1070,10 @@ if (!process.exitCode) {
 	// The page of the view's frame (the app's view panel runs a view in it), with its script among the files above.
 	// It keeps the recording's time as the page around it does (view-clock.js, beside reel.js).
 	write(path.join(out, "view.html"), fs.readFileSync(path.join(dist, "view.html"), "utf8").replace(/(\s*)<script type="module"/, '$1<script src="./view-clock.js"></script>$1<script type="module"'));
+	// The page of an artboard's frame (the design pane draws each in one), with its script.
+	const artboard = fs.readFileSync(path.join(dist, "design.html"), "utf8");
+	write(path.join(out, "design.html"), artboard);
+	for (const m of artboard.matchAll(/\.\/assets\/([^"]+)/g)) fs.copyFileSync(path.join(dist, "assets", m[1]), path.join(out, "assets", m[1]));
 	write(listFile, JSON.stringify(lists, null, "\t"));
 	write(path.join(out, "index.html"), html.replace(/<title>.*?<\/title>/, '<title>Pine</title>\n\t\t<meta name="robots" content="noindex" />').replace(/(\s*)<script type="module"/, '$1<script src="./reel.js"></script>$1<script type="module"'));
 	console.log(`the app's page: ${wantedFiles.size} of ${all.size} files`);

@@ -3,284 +3,228 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pine</title>
-<meta name="description" content="Pine runs persistent agents in a local daemon. Chat and code like Claude Code or Cursor, then close the window: agents wake up on folders, Slack, Telegram, cameras, feeds, and sensors.">
-<meta name="theme-color" content="#c4c4c1">
+<title>Pine: agents that don&rsquo;t wait for a prompt</title>
+<meta name="description" content="Pine runs AI agents on your own computer. They start when an email arrives, a build fails or a camera sees someone, and they write code and design with you too. Free and open source.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-DAXZlIBC.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-LM9GQ7Gy.css">
+  <script type="module" crossorigin src="/assets/index-D5QAX0GG.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-CTJAPYZ_.css">
 </head>
 <body>
-<main>
+<a class="skip" href="#main">Skip to content</a>
 
-<!-- ============================================================ 00 · PINE -->
-<section class="panel t-dark hero" aria-label="pine">
-	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
-	<div class="g">
-		<h1 class="crop" aria-label="PINE">
-			<svg viewBox="0 0 3280 800" aria-hidden="true"><use href="#logo"/></svg>
-		</h1>
-	</div>
-
-	<div class="g bar-row">
-		<div class="bar">
-			<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
-			<span class="hatch"><span class="fill"></span></span>
-			<svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" class="dot"/></svg>
-		</div>
-	</div>
-
-	<div class="g lead">
-		<div class="claim" style="--c: 1 / 6; --cm: 1 / 5">
-			<p class="h1">Agents that don&rsquo;t<br>wait for a prompt.</p>
-			<p class="small dim">Chat and code like you would in Claude Code, Codex, or Cursor. Then close the window. Pine keeps your agents running in a local daemon, waking one when a letter hits your scanner, a bug shows up in Slack, a camera uploads a clip, or a feed updates.</p>
-		</div>
-		<ul class="stats" style="--c: 7 / 13; --cm: 1 / -1">
-			<li><svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M6.5 12h3l1.5-3.5 2 7 1.5-3.5h3"/></svg><span><b>Automation</b><em>A background daemon on an event bus. Wakes agents from 21+ sources, schedules, and fast local routes even when the app is closed.</em></span><i>01</i></li>
-			<li><svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 9.5L10.5 12 8 14.5M12.5 14.5H16"/></svg><span><b>Chat and coding</b><em>Git worktrees, inline diffs, a terminal, browser and computer use, swarms, and <code>/undo</code>. Works with local, cloud, or ACP models.</em></span><i>02</i></li>
-			<li><svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><rect x="7.5" y="8" width="9" height="8" rx="1"/><path d="M11.5 8v8"/></svg><span><b>Design</b><em>An infinite canvas beside the chat. Edit HTML artboards, styles, and CSS tokens live, drop pins for the agent, and export offline to PDF or PNG.</em></span><i>03</i></li>
-		</ul>
-	</div>
-
-	<nav class="g meta top-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">Event-driven daemon</span>
-		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Local first · MIT</span>
-		<span style="--c: 7 / 10" class="hide-m">macOS · Linux · Windows · Mobile</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="links"><a href="https://github.com/pmndre/pine">GitHub ↗</a><a href="#try">Try it ↓</a><a href="#install">Install ↓</a></span>
+<header class="nav wrap">
+	<a class="logo" href="/" aria-label="Pine"><svg viewBox="0 0 3280 800" aria-hidden="true"><use href="#logo"/></svg></a>
+	<nav aria-label="Page">
+		<a class="wide" href="#events">Events</a>
+		<a class="wide" href="#code">Code</a>
+		<a class="wide" href="#design">Design</a>
+		<a class="wide" href="#teams">Teams</a>
+		<a href="https://github.com/pmndre/pine">GitHub</a>
+		<a class="btn small" href="#install">Download</a>
 	</nav>
+</header>
+
+<main id="main">
+
+<section class="hero wrap" aria-labelledby="hero-h">
+	<h1 id="hero-h">Agents that don&rsquo;t<br>wait for a prompt.</h1>
+	<div class="hero-row">
+		<p class="lead">Pine runs AI agents on your computer. They start when an email arrives, a build fails or a camera sees someone, do the work and tell you.</p>
+		<p class="actions"><a class="btn" href="#install" data-dl-hero>Download Pine</a><a class="btn quiet" href="https://github.com/pmndre/pine">See the source</a></p>
+	</div>
+	<div class="shot rise" style="--w: 1280; --h: 760; --wp: 390; --hp: 700" data-live="main"></div>
+	<p class="note">This is the app itself, with made-up data. Click around.</p>
 </section>
 
-<!-- ============================================================ 01 · DIFFERENT -->
-<section class="panel t-paper diff" id="different" aria-labelledby="diff-h">
-	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
-	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">01 — What it is</span>
-		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Chat and code</span>
-		<span style="--c: 7 / 10" class="hide-m">Background daemon</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">Woken by events</span>
+<section class="wrap" id="setup" aria-labelledby="setup-h">
+	<div class="head">
+		<h2 id="setup-h">Say it once.</h2>
+		<p>Tell Pine what to watch and what to do about it. It sets up the agent, and the agent takes it from there.</p>
 	</div>
-
-	<div class="g diff-head">
-		<h2 id="diff-h" class="h2" style="--c: 1 / 7; --cm: 1 / -1">Most tools wait for you to type. Pine starts work when something happens.</h2>
-		<p class="small" style="--c: 8 / 13; --cm: 1 / -1">Use Pine for coding and chat just like Claude Code, Codex, or Cursor: files, shell commands, MCP servers, and skills are all there. The difference is what happens after you close the window. Pine runs a background daemon on an event bus, where each agent keeps its own folder, memory, model, and job.</p>
-	</div>
-
-	<div class="g diff-cols">
-		<div class="diff-col" style="--c: 1 / 6; --cm: 1 / -1">
-			<p class="diff-h"><span>Only in Pine</span><i>What other coding tools don&rsquo;t have</i></p>
-			<ol class="diff-list">
-				<li><i>01.1</i><b>Agents wake on events</b><span>21 built-in sources: folders, mail, Slack, Telegram, Discord, webhooks, feeds, calendars, MQTT, cameras, and serial ports, plus your own protocols. Subscribe an agent and it hears about new events within seconds.</span></li>
-				<li><i>01.2</i><b>A background daemon</b><span>Close the app and nothing stops. Each agent keeps its own workspace, <code>MEMORY.md</code>, schedules, tools, and model until you stop it.</span></li>
-				<li><i>01.3</i><b>Routes and decision models</b><span>A noisy feed or webhook shouldn&rsquo;t burn an LLM turn. Routes debounce bursts, run a shell script, or ask a fast local decision model in ~120 ms, waking an agent only when it matters.</span></li>
-				<li><i>01.4</i><b>Set it up by asking</b><span>Tell <code>main</code> what you want. It creates new agents, connects sources, adds routes, schedules, and MCP servers, and asks you to confirm each one first.</span></li>
-				<li><i>01.5</i><b>Multi-machine and remote homes</b><span>One app can drive more than one Pine daemon. Switch between local <code>--home</code> folders or remote Linux, macOS, and WSL servers over a single SSH tunnel, open them side by side in separate windows, and see waiting badges across every machine.</span></li>
-			</ol>
+	<div class="steps" role="group" aria-label="Parts of this recording">
+			<button type="button" data-show="make">Ask for an agent</button>
+			<button type="button" data-show="tell">Say what to watch</button>
+			<button type="button" data-show="wake">A letter is scanned</button>
+			<button type="button" data-show="due">The bill is on your list</button>
+			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 		</div>
-		<div class="diff-col" style="--c: 6 / 13; --cm: 1 / -1">
-			<p class="diff-h"><span>Also in Pine</span><i>Coding and teams, taken further</i></p>
-			<ol class="diff-list diff-grid">
-				<li><i>01.6</i><b>Git worktrees and /undo</b><span>Give a coding chat its own folder or git worktree so two agents don&rsquo;t overwrite each other. Diffs, an editor, a terminal, and a browser sit beside the chat, and <code>/undo</code> reverts both your last message and the files it changed.</span></li>
-				<li><i>01.7</i><b>Swarms, goals, and delegation</b><span>Agents pass tasks and files to each other. <code>/swarm</code> spreads a large job across parallel sub-agents on a shared task board and checks the final output with a fresh sub-agent; <code>/goal</code> keeps going until a judge agrees the work is done.</span></li>
-				<li><i>01.8</i><b>Design</b><span>An infinite canvas in the Code panel. Place HTML artboards beside reference images, edit text, styles, and CSS tokens live, drop numbered pins for the agent to fix, and export offline to PDF, PNG, or HTML.</span></li>
-				<li><i>01.9</i><b>Computer use</b><span>For apps that don&rsquo;t have a CLI or web UI. Pine reads accessibility trees on macOS, Windows, and Linux (X11) so any model can press controls, type, and pick menus, falling back to screenshots when needed. Asks once per app.</span></li>
-				<li><i>01.10</i><b>Browser use</b><span>Run a guarded Chromium beside the chat, or work inside your own Chrome, Brave, Edge, Vivaldi, or Arc through the extension. Each chat gets a tab group with your logins and an in-page pointer that doesn&rsquo;t touch your real mouse. Drag a tab out to cut access.</span></li>
-				<li><i>01.11</i><b>Local, cloud, and ACP models</b><span>Run local models via LM Studio, Ollama, or llama.cpp, use a Claude, ChatGPT, or Copilot subscription or 43 API providers, or plug Claude Code, Codex, and Gemini CLI straight in over ACP.</span></li>
-				<li><i>01.12</i><b>Desktop, terminal, phone, Telegram</b><span>Reach the same daemon from the desktop app, terminal UI, Pine Remote on iOS and Android (paired by QR code, no SSH), the web client, or Telegram. Runs on your machine, MIT licensed.</span></li>
-				<li><i>01.13</i><b>Automatic cleanup</b><span>Long-running agents pile up files, caches, old chats, and abandoned worktrees. Pine clears stale data on a schedule, asks agents which workspace files they don&rsquo;t need anymore, and moves them to Trash first so you can inspect or restore anything. Pinned chats and protected paths stay untouched.</span></li>
-				<li><i>01.14</i><b>Skills, MCPs, views, and more</b><span>Add MCP servers, workspace skills, and pi extensions. Watch agents work in live views like <em>overview</em> and <em>office</em>, dictate prompts on-device, and inspect images, audio, video, and Mermaid diagrams right in chat.</span></li>
-			</ol>
-		</div>
-	</div>
+	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="hero"></div>
 </section>
 
-<!-- ============================================================ 02 · TRY -->
-<section class="panel t-dark try" id="try" aria-label="Pine product reel">
-	<video class="try-video" autoplay muted loop playsinline preload="metadata" poster="/media/pine-hero-poster.webp?v=0eaecb4f96" data-hero-video>
-		<source src="/media/pine-hero.av1.mp4?v=a27b4a63a7" type='video/mp4; codecs="av01.0.08M.08"'>
-		<source src="/media/pine-hero.mp4?v=1d7cee77f0" type='video/mp4; codecs="avc1.640029"'>
-	</video>
-</section>
-
-<!-- ============================================================ 03 · EVENTS -->
-<section class="panel t-light events" id="events" aria-labelledby="events-h">
-	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
-	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">03 — Events</span>
-		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Something happens</span>
-		<span style="--c: 7 / 10" class="hide-m">A subscription wakes an agent</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">→ It goes to work</span>
+<section class="wrap" id="events" aria-labelledby="events-h">
+	<div class="head">
+		<h2 id="events-h">Something happens.<br>An agent gets to work.</h2>
+		<p>Pine listens to 22 kinds of sources, from mail and Slack to cameras and sensors. If yours is missing, ask Pine to add it.</p>
 	</div>
-
-	<div class="g body">
-		<div class="copy" style="--c: 1 / 6; --cm: 1 / -1">
-			<h2 id="events-h" class="h2">21 built-in sources.<br>Plus yours.</h2>
-			<ol class="src" data-hover><li data-show="ev-mail">Mail</li><li data-show="ev-slack">Slack</li><li data-show="ev-telegram">Telegram</li><li data-show="ev-discord">Discord</li><li data-show="ev-matrix">Matrix</li><li data-show="ev-github">Webhook</li><li data-show="ev-downloads">Folder</li><li data-show="ev-feed">Feed</li><li data-show="ev-calendar">Calendar</li><li data-show="ev-fridge">HTTP</li><li data-show="ev-mqtt">MQTT</li><li data-show="ev-modbus">Modbus</li><li data-show="ev-serial">Serial</li><li data-show="ev-syslog">Syslog</li><li data-show="ev-onvif">ONVIF</li><li data-show="ev-smtp">SMTP</li><li data-show="ev-ftp">FTP</li><li data-show="ev-stream">Stream</li><li data-show="ev-command">Command</li><li data-show="ev-presence">Presence</li><li data-show="ev-system">System</li><li data-show="ev-yours" class="yours">Yours</li></ol>
-			<p class="small">Hover or click a source to see a real Pine recording. Because it all flows through one event bus, agents can react to whatever runs on your machine or local network.</p>
+	<div class="events">
+		<div class="list" role="group" aria-label="What happens" data-hover>
+			<button type="button" data-show="ev-mail">An email arrives</button>
+			<button type="button" data-show="ev-slack">Someone asks for help in Slack</button>
+			<button type="button" data-show="ev-github">A pull request opens</button>
+			<button type="button" data-show="ev-stream">A build fails</button>
+			<button type="button" data-show="ev-fridge">A price drops</button>
+			<button type="button" data-show="ev-onvif">The door camera sees someone</button>
+			<button type="button" data-show="ev-modbus">The solar battery fills up</button>
+			<button type="button" data-show="ev-smtp">A disk starts to fail</button>
+			<button type="button" data-show="ev-ftp">The scanner sends a letter</button>
+			<button type="button" data-show="ev-system">Your Mac wakes up</button>
+			<button type="button" data-show="ev-yours">You have a device of your own</button>
+			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 		</div>
-		<div class="stage" style="--c: 6 / 13; --cm: 1 / -1">
-			<div class="show-cap" aria-live="polite">
-				<p class="on" data-show="ev-mail"><i>03.01</i>An email arrives. postie summarizes what it needs from you.</p>
-				<p data-show="ev-slack"><i>03.02</i>Someone asks in #deploys. ops checks the deploy log.</p>
-				<p data-show="ev-telegram"><i>03.03</i>You message from your phone. main replies right there.</p>
-				<p data-show="ev-discord"><i>03.04</i>A bug lands in #bugs. reviewer inspects the code.</p>
-				<p data-show="ev-matrix"><i>03.05</i>Mum messages in Family. postie passes it along.</p>
-				<p data-show="ev-github"><i>03.06</i>A pull request opens. reviewer reads the diff.</p>
-				<p data-show="ev-downloads"><i>03.07</i>A PDF hits Downloads. postie extracts the details.</p>
-				<p data-show="ev-feed"><i>03.08</i>A new release drops. scout checks the release notes.</p>
-				<p data-show="ev-calendar"><i>03.09</i>An appointment moves. main catches the conflict.</p>
-				<p data-show="ev-fridge"><i>03.10</i>A tracked price drops. scout alerts you.</p>
-				<p data-show="ev-mqtt"><i>03.11</i>Washer power drops to zero. watchdog tells you it&rsquo;s done.</p>
-				<p data-show="ev-modbus"><i>03.12</i>The home battery hits 100%. watchdog says what to run.</p>
-				<p data-show="ev-serial"><i>03.13</i>Soil sensor reads dry. watchdog reminds you to water.</p>
-				<p data-show="ev-syslog"><i>03.14</i>Router logs failed SSH logins. ops flags the IP.</p>
-				<p data-show="ev-onvif"><i>03.15</i>Motion at the front door while away. watchdog stays alert.</p>
-				<p data-show="ev-smtp"><i>03.16</i>The NAS emails a disk warning. ops checks the drive.</p>
-				<p data-show="ev-ftp"><i>03.17</i>The scanner uploads a letter. postie reads the pages.</p>
-				<p data-show="ev-stream"><i>03.18</i>A CI stream fails. ops pulls the failing test.</p>
-				<p data-show="ev-command"><i>03.19</i>Disk usage crosses 90%. ops finds what filled it.</p>
-				<p data-show="ev-presence"><i>03.20</i>A phone joins Wi-Fi. watchdog knows who arrived.</p>
-				<p data-show="ev-system"><i>03.21</i>Your Mac wakes up. main recaps what you missed.</p>
-				<p data-show="ev-yours"><i>03.22</i>Custom hardware or protocol? Hand main the spec.</p>
-			</div>
-			<div class="shot" style="--w: 720; --h: 760" data-reel="events" data-apart data-native></div>
-		</div>
+		<div class="shot" style="--w: 720; --h: 680" data-reel="events" data-apart data-native></div>
 	</div>
 </section>
 
-<!-- ============================================================ 04 · INSTALL -->
-<section class="panel t-paper install" id="install" aria-labelledby="install-h">
-	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
-	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">04 — Install</span>
-		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Your machine</span>
-		<span style="--c: 7 / 10" class="hide-m">Your models, or anyone&rsquo;s</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">MIT</span>
+<section class="wrap" id="code" aria-labelledby="code-h">
+	<div class="head">
+		<h2 id="code-h">Write code with it.</h2>
+		<p>Each conversation can have its own folder and branch. Read the diff, use the terminal and open the page, all in one window.</p>
 	</div>
-
-	<div class="g headline">
-		<h2 id="install-h" class="wide" style="--c: 1 / 9; --cm: 1 / 5; --cs: 1 / -1">Run it<br>yourself</h2>
-		<p class="wide r" style="--c: 9 / 13; --cm: 5 / 7; --cs: 1 / -1" aria-label="24/7">24<br>—7</p>
-	</div>
-
-	<div class="g cards">
-		<div class="card dark dl" style="--c: 1 / -1" data-dl>
-			<div class="card-h dl-h">
-				<span>App · <b data-dl-seen>for your computer</b></span>
-				<span class="os-tabs" role="tablist" aria-label="System">
-					<button type="button" role="tab" data-os="mac" aria-selected="true">macOS</button>
-					<button type="button" role="tab" data-os="win" aria-selected="false">Windows</button>
-					<button type="button" role="tab" data-os="linux" aria-selected="false">Linux</button>
-					<button type="button" role="tab" data-os="phone" aria-selected="false">Phone</button>
-				</span>
-				<i>05.1</i>
-			</div>
-
-			<div class="dl-os" data-os="mac">
-				<div class="dl-main">
-					<p class="card-big">Pine for macOS<span data-dl-info="mac">Apple silicon · <em data-dl-version>latest</em> · macOS 13.5+</span></p>
-					<a class="dl-btn" data-dl-file="mac-arm64" href="https://github.com/pmndre/pine/releases/latest">Download .dmg<b>↓</b></a>
-					<p class="dl-alt">Intel Mac? <a data-dl-alt data-dl-file="mac-x64" href="https://github.com/pmndre/pine/releases/latest">Download for Intel</a> · <a href="https://github.com/pmndre/pine/releases/latest">All files ↗</a></p>
-					<p class="dl-alt dl-web">Pine on another machine? <a href="https://pine-main.drcmda.workers.dev">Open it in this browser ↗</a></p>
-				</div>
-				<div class="dl-pm">
-					<p class="dl-pm-h"><span>Or with Homebrew</span></p>
-					<div class="cmd">
-						<code><span>$</span> brew tap pmndre/pine https://github.com/pmndre/pine</code>
-						<code><span>$</span> brew install --cask pmndre/pine/pmndre-pine</code>
-						<button type="button" class="copy-btn" data-copy="brew tap pmndre/pine https://github.com/pmndre/pine && brew install --cask pmndre/pine/pmndre-pine">Copy</button>
-					</div>
-					<p class="dl-note">Signed and notarised. Bundles Pine and Node, and updates itself.</p>
-				</div>
-			</div>
-
-			<div class="dl-os" data-os="win" hidden>
-				<div class="dl-main">
-					<p class="card-big">Pine for Windows<span data-dl-info="win">x64 · <em data-dl-version>latest</em> · Windows 10 and 11</span></p>
-					<a class="dl-btn" data-dl-file="win-x64" href="https://github.com/pmndre/pine/releases/latest">Download installer<b>↓</b></a>
-					<p class="dl-alt">ARM PC? <a data-dl-alt data-dl-file="win-arm64" href="https://github.com/pmndre/pine/releases/latest">Download for ARM</a> · <a href="https://github.com/pmndre/pine/releases/latest">All files ↗</a></p>
-					<p class="dl-alt dl-web">Pine on another machine? <a href="https://pine-main.drcmda.workers.dev">Open it in this browser ↗</a></p>
-				</div>
-				<div class="dl-pm">
-					<p class="dl-pm-h"><span>Or with winget</span><em>Soon</em></p>
-					<div class="cmd">
-						<code><span>&gt;</span> winget install pmndre.Pine</code>
-						<button type="button" class="copy-btn" data-copy="winget install pmndre.Pine">Copy</button>
-					</div>
-					<p class="dl-pm-h"><span>Or with Scoop</span><em>Soon</em></p>
-					<div class="cmd">
-						<code><span>&gt;</span> scoop bucket add extras</code>
-						<code><span>&gt;</span> scoop install extras/pine</code>
-						<button type="button" class="copy-btn" data-copy="scoop bucket add extras ; scoop install extras/pine">Copy</button>
-					</div>
-					<p class="dl-note">Not signed yet: if Windows SmartScreen warns, click More info, then Run anyway.</p>
-					<p class="dl-note">Installs per-user without admin rights. Agent sandboxes run inside WSL.</p>
-				</div>
-			</div>
-
-			<div class="dl-os" data-os="linux" hidden>
-				<div class="dl-main">
-					<p class="card-big">Pine for Linux<span data-dl-info="linux">x86_64 · <em data-dl-version>latest</em> · any distribution</span></p>
-					<a class="dl-btn" data-dl-file="linux-appimage-x64" href="https://github.com/pmndre/pine/releases/latest">Download AppImage<b>↓</b></a>
-					<p class="dl-alt">Debian or Ubuntu? <a data-dl-deb data-dl-file="linux-deb-x64" href="https://github.com/pmndre/pine/releases/latest">Download .deb</a> · ARM? <a data-dl-alt data-dl-file="linux-appimage-arm64" href="https://github.com/pmndre/pine/releases/latest">AppImage for arm64</a> or <a data-dl-alt-deb data-dl-file="linux-deb-arm64" href="https://github.com/pmndre/pine/releases/latest">.deb for arm64</a> · <a href="https://github.com/pmndre/pine/releases/latest">All files ↗</a></p>
-					<p class="dl-alt dl-web">Pine on another machine? <a href="https://pine-main.drcmda.workers.dev">Open it in this browser ↗</a></p>
-				</div>
-				<div class="dl-pm">
-					<p class="dl-pm-h"><span>Or from the AUR</span><em>Soon</em></p>
-					<div class="cmd">
-						<code><span>$</span> yay -S pine-desktop-bin</code>
-						<button type="button" class="copy-btn" data-copy="yay -S pine-desktop-bin">Copy</button>
-					</div>
-					<p class="dl-note">Run the AppImage anywhere after <code>chmod +x</code>.</p>
-				</div>
-			</div>
-
-			<div class="dl-os" data-os="phone" data-phone="ios" hidden>
-				<div class="dl-main">
-					<p class="card-big">Pine on your phone<span data-only="android">Android 8+ · <em data-dl-version>latest</em> · direct APK</span><span data-only="ios">iPhone · iOS 17+ · on the App Store</span></p>
-					<a class="dl-btn" data-only="android" data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">Download APK<b>↓</b></a>
-					<a class="dl-btn" data-only="ios" href="https://apps.apple.com/app/id6841558109">Get it on the App Store<b>↗</b></a>
-					<p class="dl-alt" data-only="android">Or in the browser: <a href="https://pine-main.drcmda.workers.dev">the web client ↗</a> · <a href="https://github.com/pmndre/pine/blob/next/docs/references/mobile.md">How to install ↗</a> · iPhone? <a href="https://apps.apple.com/app/id6841558109">App Store ↗</a></p>
-					<p class="dl-alt" data-only="ios">Or in Safari: <a href="https://pine-main.drcmda.workers.dev">the web client ↗</a> · Android? <a data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">APK ↓</a></p>
-				</div>
-				<div class="dl-pm">
-					<p class="dl-pm-h"><span>Pairs with your computer</span></p>
-					<p class="dl-lead">Pine Remote connects to the daemon on your computer. Pair it in seconds by scanning the desktop app&rsquo;s QR code, or connect to a server over SSH.</p>
-					<div class="dl-share">
-						<button type="button" class="copy-btn" data-share>Send to my computer</button>
-					</div>
-				</div>
-			</div>
+	<div class="steps" role="group" aria-label="Parts of this recording">
+			<button type="button" data-show="folder">Files</button>
+			<button type="button" data-show="worktree">Worktree</button>
+			<button type="button" data-show="diff">Diff</button>
+			<button type="button" data-show="run">Terminal</button>
+			<button type="button" data-show="steps goal">Goal</button>
+			<button type="button" data-show="browser">Browser</button>
+			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 		</div>
+	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="code"></div>
+</section>
 
-		<div class="card grey" style="--c: 1 / 10; --cm: 1 / -1">
-			<p class="card-h"><span>Command line · Node 24+</span><i>05.2</i></p>
-			<div class="cmd">
-				<code><span>$</span> npm install -g @pmndre/pine</code>
-				<code><span>$</span> pine init</code>
-				<button type="button" class="copy-btn" data-copy="npm install -g @pmndre/pine && pine init">Copy</button>
-			</div>
+<section class="wrap" id="design" aria-labelledby="design-h">
+	<div class="head">
+		<h2 id="design-h">Point at it.<br>Say what to change.</h2>
+		<p>Pages, posters and app screens share one canvas. Pin a note to anything or edit it yourself, then export to PDF, PNG or HTML.</p>
+	</div>
+	<div class="steps" role="group" aria-label="Parts of this recording">
+			<button type="button" data-show="draw">Ask for a design</button>
+			<button type="button" data-show="pin">Pin a note</button>
+			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 		</div>
-		<a class="card outline" style="--c: 10 / 13; --cm: 1 / -1" href="https://github.com/pmndre/pine">
-			<p class="card-h"><span>Source</span><i>05.3</i></p>
-			<p class="card-big">GitHub<span>pmndre/pine ↗</span></p>
-		</a>
+	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540; --xs: 520" data-reel="design" data-fixed></div>
+</section>
+
+<section class="wrap" id="teams" aria-labelledby="teams-h">
+	<div class="head">
+		<h2 id="teams-h">Big jobs get a team.</h2>
+		<p>Pine splits the job between sub-agents. One that did none of the work checks the result. The overview shows who is doing what.</p>
+	</div>
+	<div class="steps" role="group" aria-label="Parts of this recording">
+			<button type="button" data-show="swarm">Give it the job</button>
+			<button type="button" data-show="overview board">They work side by side</button>
+			<button type="button" data-show="check">The result is checked</button>
+			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
+		</div>
+	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 630; --xs: 650" data-reel="swarm" data-fixed></div>
+</section>
+
+<section class="wrap" id="everywhere" aria-labelledby="everywhere-h">
+	<div class="away">
+		<div>
+			<h2 id="everywhere-h">Close the window.<br>They keep working.</h2>
+			<p class="lead">Pine runs in the background on your computer. Look in on your agents from wherever you are.</p>
+			<ul class="places">
+				<li><b>Desktop</b><span>macOS, Windows and Linux</span></li>
+				<li><b>Phone</b><span><a href="https://apps.apple.com/app/id6841558109">iPhone</a> and <a href="https://github.com/pmndre/pine/releases/latest" data-dl-file="android">Android</a></span></li>
+				<li><b>Browser</b><span><a href="https://pine-main.drcmda.workers.dev">The web client</a></span></li>
+				<li><b>Terminal</b><span>On this machine or over SSH</span></li>
+				<li><b>Telegram</b><span>Write to an agent, get an answer</span></li>
+			</ul>
+		</div>
+		<div class="stage"><button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button><div class="phone"><div class="shot" style="--w: 390; --h: 800" data-reel="events" data-apart data-phone data-at="ev-onvif ev-telegram ev-fridge ev-calendar"></div></div></div>
+	</div>
+	<div class="facts">
+		<div><h3>Any model</h3><p>Use your Claude, ChatGPT or Copilot subscription, an API key, or a model on your own computer. Claude Code, Codex and Gemini CLI plug in too.</p></div>
+		<div><h3>Your machine</h3><p>Pine is open source under the MIT license. It runs locally and sends no telemetry.</p></div>
+		<div><h3>Your say</h3><p>By default, Pine asks before it uses sudo, force-pushes or touches your SSH keys. Undo takes back a message and the files it changed.</p></div>
+	</div>
+</section>
+
+<section class="wrap" id="install" aria-labelledby="install-h" data-dl>
+	<div class="head">
+		<h2 id="install-h">Get Pine.</h2>
+		<div class="os-tabs" role="tablist" aria-label="System">
+			<button type="button" role="tab" id="tab-mac" aria-controls="pane-mac" data-os="mac" aria-selected="true">macOS</button>
+			<button type="button" role="tab" id="tab-win" aria-controls="pane-win" data-os="win" aria-selected="false">Windows</button>
+			<button type="button" role="tab" id="tab-linux" aria-controls="pane-linux" data-os="linux" aria-selected="false">Linux</button>
+			<button type="button" role="tab" id="tab-phone" aria-controls="pane-phone" data-os="phone" aria-selected="false">Phone</button>
+		</div>
 	</div>
 
-	<footer class="g meta top-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">Pine</span>
-		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">pine.pmnd.re</span>
-		<span style="--c: 7 / 10" class="hide-m">Event-driven agents</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">2026</span>
-	</footer>
+	<div class="dl-os" data-os="mac" id="pane-mac" role="tabpanel" aria-labelledby="tab-mac">
+		<div>
+			<a class="btn big" data-dl-file="mac-arm64" href="https://github.com/pmndre/pine/releases/latest">Download for macOS</a>
+			<p class="dl-info" data-dl-info="mac">Apple silicon · <em data-dl-version>latest</em> · macOS 13.5 or newer</p>
+			<p class="dl-alt">Intel Mac? <a data-dl-alt data-dl-file="mac-x64" href="https://github.com/pmndre/pine/releases/latest">Download for Intel</a></p>
+		</div>
+		<div>
+			<p class="dl-or">Or with Homebrew</p>
+			<div class="cmd"><pre><code>brew tap pmndre/pine https://github.com/pmndre/pine
+brew install --cask pmndre/pine/pmndre-pine</code></pre><button type="button" class="copy" data-copy="brew tap pmndre/pine https://github.com/pmndre/pine &amp;&amp; brew install --cask pmndre/pine/pmndre-pine">Copy</button></div>
+		</div>
+	</div>
+
+	<div class="dl-os" data-os="win" id="pane-win" role="tabpanel" aria-labelledby="tab-win" hidden>
+		<div>
+			<a class="btn big" data-dl-file="win-x64" href="https://github.com/pmndre/pine/releases/latest">Download for Windows</a>
+			<p class="dl-info" data-dl-info="win">x64 · <em data-dl-version>latest</em> · Windows 10 and 11</p>
+			<p class="dl-alt">ARM PC? <a data-dl-alt data-dl-file="win-arm64" href="https://github.com/pmndre/pine/releases/latest">Download for ARM</a></p>
+		</div>
+		<div>
+			<p class="dl-or">Good to know</p>
+			<p class="dl-text">The installer isn&rsquo;t signed yet. If SmartScreen warns you, click More info, then Run anyway. It needs no admin rights, and agent sandboxes run inside WSL.</p>
+		</div>
+	</div>
+
+	<div class="dl-os" data-os="linux" id="pane-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
+		<div>
+			<a class="btn big" data-dl-file="linux-appimage-x64" href="https://github.com/pmndre/pine/releases/latest">Download AppImage</a>
+			<p class="dl-info" data-dl-info="linux">x86_64 · <em data-dl-version>latest</em> · any distribution</p>
+			<p class="dl-alt">Debian or Ubuntu? <a data-dl-deb data-dl-file="linux-deb-x64" href="https://github.com/pmndre/pine/releases/latest">Download .deb</a> · ARM? <a data-dl-alt data-dl-file="linux-appimage-arm64" href="https://github.com/pmndre/pine/releases/latest">AppImage for arm64</a> or <a data-dl-alt-deb data-dl-file="linux-deb-arm64" href="https://github.com/pmndre/pine/releases/latest">.deb for arm64</a></p>
+		</div>
+		<div>
+			<p class="dl-or">Good to know</p>
+			<p class="dl-text">The AppImage runs anywhere after <code>chmod +x</code>.</p>
+		</div>
+	</div>
+
+	<div class="dl-os" data-os="phone" id="pane-phone" role="tabpanel" aria-labelledby="tab-phone" data-phone="ios" hidden>
+		<div>
+			<a class="btn big" data-only="ios" href="https://apps.apple.com/app/id6841558109">Get it on the App Store</a>
+			<a class="btn big" data-only="android" data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">Download APK</a>
+			<p class="dl-info" data-only="ios">Pine Remote · iOS 17 or newer</p>
+			<p class="dl-info" data-only="android">Pine Remote · <em data-dl-version>latest</em> · Android 8 or newer</p>
+			<p class="dl-alt" data-only="ios">Android? <a data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">Download the APK</a></p>
+			<p class="dl-alt" data-only="android"><a href="https://github.com/pmndre/pine/blob/next/docs/references/mobile.md">How to install it</a> · iPhone? <a href="https://apps.apple.com/app/id6841558109">App Store</a></p>
+		</div>
+		<div>
+			<p class="dl-or">Pairs with your computer</p>
+			<p class="dl-text">Install Pine on your computer first, then scan the QR code in its desktop app.</p>
+			<p class="dl-share"><button type="button" class="btn quiet small" data-share>Send this page to my computer</button></p>
+		</div>
+	</div>
+
+	<div class="dl-npm">
+		<p class="dl-or">For the terminal, with Node 24 or newer</p>
+		<div class="cmd"><pre><code>npm install -g @pmndre/pine
+pine init</code></pre><button type="button" class="copy" data-copy="npm install -g @pmndre/pine &amp;&amp; pine init">Copy</button></div>
+	</div>
 </section>
 
 </main>
+
+<footer class="foot wrap">
+	<span>Pine, by <a href="https://github.com/pmndre">pmndre</a></span>
+	<nav aria-label="More">
+		<a href="https://github.com/pmndre/pine">GitHub</a>
+		<a href="https://github.com/pmndre/pine/tree/main/docs/references">Docs</a>
+		<a href="https://github.com/pmndre/pine/releases/latest">Releases</a>
+		<a href="/privacy/">Extension privacy</a>
+	</nav>
+</footer>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 	<symbol id="logo" viewBox="0 0 3280 800"><rect x="280" y="560" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="280" y="280" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="0" y="280" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M560 0H280V240H560V520H800V0H560Z" fill="currentColor"/><rect x="1200" y="0" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M1200 280H920V520H1200V800H1440V280H1200Z" fill="currentColor"/><rect x="1560" y="280" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="1560" y="560" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="2120" y="560" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M2120 0H1840V240H2120V520H2360V0H2120Z" fill="currentColor"/><rect x="2760" y="0" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="3040" y="0" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="2760" y="280" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="3040" y="560" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M2480 280H2720V560H3000V800H2480V280Z" fill="currentColor"/></symbol>

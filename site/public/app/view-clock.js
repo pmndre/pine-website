@@ -15,4 +15,12 @@
 	addEventListener("message", (e) => {
 		if (e.source === window.parent && typeof e.data?.reelNow === "number") offset = e.data.reelNow - RealDate.now();
 	});
+
+	// A page that is not laid out yet has no size, and a view that draws then into a canvas of its size draws from one
+	// that has none, which a browser takes for a mistake and the view for its end. Nothing is what there is to draw.
+	const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+	CanvasRenderingContext2D.prototype.drawImage = function (image, ...rest) {
+		if (image?.width === 0 || image?.height === 0) return;
+		return drawImage.call(this, image, ...rest);
+	};
 })();

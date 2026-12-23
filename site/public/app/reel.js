@@ -69,7 +69,7 @@
 
 	// What the app keeps in the browser (which list is folded, how wide a panel is) is this window's alone.
 	const kept = new Map();
-	if (NAME === "events") kept.set("pine.sidebar", "hidden");
+	if (["events", "design", "swarm"].includes(NAME)) kept.set("pine.sidebar", "hidden");
 	try {
 		Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => void kept.set(k, String(v)), removeItem: (k) => void kept.delete(k), clear: () => kept.clear(), key: (i) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } });
 	} catch {}
@@ -121,8 +121,10 @@
 	// On a Mac the system draws the window's three buttons into the page's top left corner and tells the page how
 	// much room they take (env(titlebar-area-x), which the app's `pl-window-buttons` reads). The site draws them
 	// (site/src/style.css), and a browser has no such room to tell of, so it is said here.
-	const ROOM = "padding-left: 78px !important";
-	addEventListener("DOMContentLoaded", () => void document.head.append(Object.assign(document.createElement("style"), { textContent: `.overscroll-contain, [data-slot=scroll-area-viewport], [data-slot=message-scroller-viewport] { overscroll-behavior-y: auto !important; } .pl-window-buttons { ${ROOM}; } @media (width < 40rem) { .max-sm\\:pl-window-buttons { ${ROOM}; } }` })));
+	// (A phone has none: phone=1.)
+	const PX = q.get("phone") ? "8px" : "78px";
+	const ROOM = q.get("phone") ? "" : `padding-left: ${PX} !important`;
+	addEventListener("DOMContentLoaded", () => void document.head.append(Object.assign(document.createElement("style"), { textContent: `.overscroll-contain, [data-slot=scroll-area-viewport], [data-slot=message-scroller-viewport] { overscroll-behavior-y: auto !important; } :root { --spacing-window-buttons: ${PX} !important; } .left-window-buttons { left: ${PX} !important; } .pl-window-buttons { ${ROOM}; } @media (width < 40rem) { .max-sm\\:pl-window-buttons { ${ROOM}; } }` })));
 
 	// Chain vertical wheel scrolling out to the host page once an inner scroll container hits its top or bottom
 	// edge (or when scrolling over non-scrollable chrome), so scrolling inside the Pine window never traps page scroll.
@@ -271,7 +273,11 @@
 	const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
 	Object.defineProperty(HTMLImageElement.prototype, "src", { ...src, set(v) { src.set.call(this, pictureOf(v)); } });
 	const setAttribute = Element.prototype.setAttribute;
-	HTMLImageElement.prototype.setAttribute = function (name, value) { return setAttribute.call(this, name, name === "src" ? pictureOf(value) : value); };
+	HTMLImageElement.prototype.setAttribute = function (name, value) {
+		// (The daemon offers a picture in several sizes; the recording has the one.)
+		if (/^srcset$/i.test(name) && String(value).includes("pine-media:")) return;
+		return setAttribute.call(this, name, name === "src" ? pictureOf(value) : value);
+	};
 
 	// ---- the bridge -----------------------------------------------------------------------------------
 
@@ -410,18 +416,20 @@
 			alive(mine);
 		}
 	}
-	const spot = (el) => {
+	const spot = (el, at) => {
 		const r = el.getBoundingClientRect();
+		// (A place in it, as shares of its size: a headline on an artboard.)
+		if (at) return { x: r.left + r.width * at[0], y: r.top + r.height * at[1] };
 		return { x: r.left + Math.min(r.width / 2, 44), y: r.top + r.height / 2 };
 	};
 	/** What the keys go to: what was last clicked or typed into. (The frame cannot have the focus, so the page's own notion of it says nothing.) */
 	let keyed;
-	function press(el, at) {
+	function press(el, at, top = false) {
 		keyed = el;
 		const o = { bubbles: true, cancelable: true, composed: true, view: window, clientX: at.x, clientY: at.y, screenX: at.x, screenY: at.y, button: 0, buttons: 1, detail: 1 };
 		const p = { ...o, pointerId: 1, pointerType: "mouse", isPrimary: true, width: 1, height: 1, pressure: 0.5 };
 		const under = document.elementFromPoint(at.x, at.y);
-		const target = under && el.contains(under) ? under : el;
+		const target = under && (top || el.contains(under)) ? under : el;
 		target.dispatchEvent(new PointerEvent("pointerdown", p));
 		target.dispatchEvent(new MouseEvent("mousedown", o));
 		(target.closest("button, a, input, textarea, [tabindex]") ?? el).focus?.({ preventScroll: true });
@@ -442,6 +450,15 @@
 	async function act(a, mine, quick = false) {
 		if (a.do === "menu") return void emit("pine:menu", a.command);
 		if (a.do === "key") return void key(a.key);
+		if (a.do === "widen") {
+			// The edge between the conversation and the panel beside it, by its own keys.
+			for (let i = 0; i < a.steps; i++) {
+				const edge = [...document.querySelectorAll("[data-slot=dock-edge]")].at(-1) ?? (await found({ sel: "[data-slot=dock-edge]" }, mine));
+				edge?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", shiftKey: true, bubbles: true, cancelable: true }));
+				await raw(30);
+			}
+			return;
+		}
 		if (a.do === "rest") return quick || !pointer ? undefined : glide(outside(pointer), mine, true);
 		const el = await found(a, mine, quick ? 3000 : 6000);
 		if (!el) return;
@@ -449,14 +466,14 @@
 		const show = !quick && !a.quiet;
 		if (a.do === "click") {
 			if (show) {
-				await glide(spot(el), mine);
+				await glide(spot(el, a.at), mine);
 				await wait(140, mine);
 				say(true);
 				await wait(90, mine);
 			}
 			// It may have been drawn again while the hand was on its way.
 			const now = (el.isConnected ? el : find(a)) ?? el;
-			press(now, spot(now));
+			press(now, spot(now, a.at), Boolean(a.at));
 			if (show) (await wait(110, mine), say(false));
 			return;
 		}

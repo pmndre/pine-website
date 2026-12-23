@@ -64,6 +64,7 @@
 	Object.defineProperty(HTMLImageElement.prototype, "src", { ...srcDesc, set(v) { srcDesc.set.call(this, pictureOf(v)); } });
 	const origSetAttr = Element.prototype.setAttribute;
 	HTMLImageElement.prototype.setAttribute = function (name, value) {
+		if (/^srcset$/i.test(name) && String(value).includes("pine-media:")) return;
 		return origSetAttr.call(this, name, name === "src" ? pictureOf(value) : value);
 	};
 
@@ -125,7 +126,7 @@
 	const ROOM = "padding-left: 78px !important";
 	addEventListener("DOMContentLoaded", () => {
 		document.head.append(Object.assign(document.createElement("style"), {
-			textContent: `[data-live-quiet] [data-slot=trace-collapsible-content] { transition: none !important; animation: none !important; } .overscroll-contain, [data-slot=scroll-area-viewport], [data-slot=message-scroller-viewport] { overscroll-behavior-y: auto !important; } .pl-window-buttons { ${ROOM}; } @media (width < 40rem) { .max-sm\\:pl-window-buttons { ${ROOM}; } }`,
+			textContent: `[data-live-quiet] [data-slot=trace-collapsible-content] { transition: none !important; animation: none !important; } .overscroll-contain, [data-slot=scroll-area-viewport], [data-slot=message-scroller-viewport] { overscroll-behavior-y: auto !important; } :root { --spacing-window-buttons: 78px !important; } .left-window-buttons { left: 78px !important; } .pl-window-buttons { ${ROOM}; } @media (width < 40rem) { .max-sm\\:pl-window-buttons { ${ROOM}; } }`,
 		}));
 	});
 
@@ -1098,7 +1099,7 @@ new file mode 100644
 	// ---- tabs & active agent ----------------------------------------------------------------------------
 
 	const FIRST = WORLD[q.get("agent")] ? q.get("agent") : "main";
-	let tabs = { tabs: ORDER.map((agent) => ({ agent, session: "main" })), active: Math.max(0, ORDER.indexOf(FIRST)), code: true };
+	let tabs = { tabs: ORDER.map((agent) => ({ agent, session: "main" })), active: Math.max(0, ORDER.indexOf(FIRST)), code: innerWidth >= 640 };
 	const said = () => {
 		const t = tabs.tabs[tabs.active];
 		if (!t) return;
@@ -1118,7 +1119,7 @@ new file mode 100644
 	const nothing = () => asked(() => undefined);
 	const state = () => {
 		const s = structuredClone(base.state ?? {});
-		if (s.state) s.state.version = "0.76.0";
+		if (s.state) s.state.version = "0.101.0";
 		return { ...s, focused: true, connected: true, updates: false, views: true };
 	};
 
@@ -1255,6 +1256,8 @@ new file mode 100644
 
 	const hasView = () => [...document.querySelectorAll("[role=tab]")].some((t) => /^View\b/.test((t.textContent ?? "").trim()));
 	function boardView(wantView, retries = 0) {
+		// (On a phone the panel lies over the conversation: it is the visitor's to open.)
+		if (innerWidth < 640) return;
 		if (!listeners["pine:menu"]?.size) {
 			if (retries < 25) setTimeout(() => boardView(wantView, retries + 1), 80);
 			return;
@@ -1409,6 +1412,8 @@ new file mode 100644
 
 	let sideTimer = 0;
 	function scheduleSidePanel(agent) {
+		// (On a phone the panel lies over the conversation: it is the visitor's to open.)
+		if (innerWidth < 640) return;
 		clearTimeout(sideTimer);
 		let tries = 0;
 		const step = () => {
