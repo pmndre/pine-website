@@ -1183,13 +1183,30 @@ async function room() {
 		await checkpoint("share", ENTER);
 	});
 	say("share-join");
-	await quiet(); await shot("joined"); hold(1500);
-	await ana("POST", "/shares/remote/send", { id: joined.id, text: "Lovely! What do customers ask about it? I'll ask my agent." });
+	await quiet(); await shot("joined"); hold(1200);
+	const ANA_COMPOSER = { sel: "[data-slot=live-share-tab] textarea" };
+	const anaTell = async (text) => {
+		const ms = Math.min(3400, 1400 + Math.min(text.length, 32) * 42);
+		await as(async () => {
+			await page.waitForFunction(FIND, ANA_COMPOSER, { timeout: 30_000 });
+			note("act", { do: "type", ...ANA_COMPOSER, value: text });
+			await page.fill(ANA_COMPOSER.sel, text);
+		});
+		// Hold Robin's timeline while Ana's cursor moves to her composer and types.
+		hold(ms);
+		await sleep(250);
+		await as(async () => {
+			note("act", { do: "key", key: "Enter" });
+			await page.keyboard.press("Enter");
+			rest();
+		});
+	};
+	await anaTell("Lovely! What do customers ask about it? I'll ask my agent.");
 	await quiet(900); hold(1900);
 	await checkpoint("agents", [{ do: "menu", command: "code-design" }, { do: "widen", steps: 1 }, { do: "click", ...INSPECTOR }]);
 	await as(() => checkpoint("agents", ENTER));
 	say("room-ask"); hold(400);
-	await ana("POST", "/shares/remote/run-local", { id: joined.id, agent: "support", text: "@support what do customers ask?", wait: true });
+	await anaTell("@support what do customers ask?");
 	await said(/in the dishwasher/);
 	await quiet(900); await shot("support"); hold(2200);
 	say("room-tell");
@@ -1198,7 +1215,7 @@ async function room() {
 	await said(/right above the button/);
 	await quiet(900); await shot("wash"); hold(2400);
 	say("room-more");
-	await ana("POST", "/shares/remote/send", { id: joined.id, text: "Love it. Can the photo be bigger?" });
+	await anaTell("Love it. Can the photo be bigger?");
 	await quiet(700); hold(1500);
 	await tell("@main make the photo bigger");
 	rest();

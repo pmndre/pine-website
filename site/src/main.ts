@@ -103,7 +103,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	const place = () => {
 		if (!point) return;
 		const s = num(shot, "--s", 1);
-		hand.style.transform = `translate(${(point.x - num(shot, "--xv")) * s}px, ${(point.y - num(shot, "--yv")) * s}px)`;
+		hand.style.transform = `translate(${(point.x - num(shot, "--xv")) * s}px, ${(point.y - num(shot, "--yv")) * s}px) scale(var(--ps, 1))`;
 	};
 	const pan = (now: number) => {
 		camFrame = 0;
@@ -230,6 +230,8 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	 * a recording of its own that was made at the same time, and keeps to the clock of this one.
 	 */
 	const seat = shot.dataset.guest ? shot.closest("section")!.querySelector<HTMLElement>("[data-seat]")! : undefined;
+	const seatHand = seat && seat.appendChild(Object.assign(document.createElement("i"), { className: "pointer", innerHTML: POINTER }));
+	seatHand?.setAttribute("aria-hidden", "true");
 	let guest: HTMLIFrameElement | undefined;
 	let stale = false;
 	let spoke = 0;
@@ -280,6 +282,16 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		// (Who comes later is there from the first thing that happens in their window.)
 		if (said.type === "ready" && (said.name !== shot.dataset.late || still.matches)) enter();
 		else if (said.type === "clock") { enter(); look(true); }
+		else if (said.type === "pointer" && seatHand) {
+			if (said.off) seatHand.classList.remove("on");
+			else {
+				const s = num(seat, "--s", 1);
+				seatHand.style.transform = `translate(${(said.x ?? 0) * s}px, ${(said.y ?? 0) * s}px) scale(var(--ps, 1))`;
+				seatHand.classList.add("on");
+				seatHand.querySelector("span")!.textContent = said.carried ?? "";
+				if (said.down) { seatHand.classList.remove("click"); void seatHand.offsetWidth; seatHand.classList.add("click"); }
+			}
+		}
 	});
 
 	/** The phone as it lies there: something comes in, and a tap on it opens the app. */
@@ -315,6 +327,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		ready = opened = false;
 		shot.classList.remove("live");
 		hand.classList.remove("on");
+		seatHand?.classList.remove("on");
 		point = undefined;
 		aim();
 		const next = document.createElement("iframe");
