@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-DvS-7d7t.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-CSkB-jtn.css">
+  <script type="module" crossorigin src="/assets/index-i9GoVHAc.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-PcZDvdz-.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -167,27 +167,20 @@
 		<p>Pair two Pine installs with a link to switch hosts or run work remotely, or share a live room link so teammates and their local agents can work in the same thread.</p>
 	</div>
 	<div class="steps" role="group" aria-label="Recording chapters">
-		<button type="button" data-show="pair" data-deck="pair">Pair</button>
-		<button type="button" data-show="switch" data-deck="pair">Switch host</button>
-		<button type="button" data-show="there" data-deck="pair">Run remotely</button>
-		<button type="button" data-show="share" data-deck="room">Share link</button>
-		<button type="button" data-show="agents" data-deck="room">Co-edit</button>
+		<button type="button" data-show="pair">Pair</button>
+		<button type="button" data-show="switch">Switch host</button>
+		<button type="button" data-show="there">Run remotely</button>
+		<button type="button" data-show="room:share">Share link</button>
+		<button type="button" data-show="room:agents">Co-edit</button>
 	</div>
 	<p class="say" data-say></p>
-	<div class="decks">
-		<div class="deck on" data-deck="pair">
-			<div class="photo-of" data-photo="pair">
-				<div class="lay"><img src="/media/pair.webp" srcset="/media/pair-s.webp 1200w, /media/pair.webp 2600w" sizes="(max-width: 859px) 230vw, 1340px" width="2600" height="1440" alt="Two laptops side by side, each running Pine" loading="lazy">
-					<div class="screen mac" style="--pw: 780; --ph: 505; --bar: 20" data-screen="laptop"><div class="shot" style="--w: 780; --h: 485" data-reel="machines" data-guest="studio"></div></div>
-					<div class="screen mac" style="--pw: 780; --ph: 505; --bar: 20" data-screen="other" data-seat></div></div>
-				<div class="who"><p><b>Laptop</b></p><p><b>Studio Mac</b></p></div>
-			</div>
-		</div>
-		<div class="deck" data-deck="room">
-			<div class="desks">
-				<div class="desk"><div class="shot" style="--w: 1080; --h: 720; --hp: 760; --ws: 540" data-reel="room" data-guest="ana" data-late="share"></div><p class="there"><b>Robin</b> · <em>main</em></p></div>
-				<div class="desk"><div class="shot seat" data-seat><div class="letter" aria-hidden="true"><i>R</i><p><b>Robin</b>Want to edit the mug launch page together?</p><span>Open room</span></div></div><p class="there"><b>Ana</b> · <em>support</em></p></div>
-			</div>
+	<div class="photo-of" data-photo="pair">
+		<div class="lay"><img src="/media/pair.webp" srcset="/media/pair-s.webp 1200w, /media/pair.webp 2600w" sizes="(max-width: 859px) 230vw, 1340px" width="2600" height="1440" alt="Two laptops side by side, each running Pine" loading="lazy">
+			<div class="screen mac" style="--pw: 1040; --ph: 672; --bar: 26" data-screen="laptop"><div class="shot" style="--w: 1040; --h: 646" data-reel="machines" data-guest="studio" data-then="room" data-then-guest="ana" data-late="room:share"></div></div>
+			<div class="screen mac" style="--pw: 860; --ph: 556; --bar: 22" data-screen="other" data-seat><div class="letter" aria-hidden="true"><i>R</i><p><b>Robin</b>Want to edit the mug launch page together?</p><span>Open room</span></div></div></div>
+		<div class="who">
+			<p><b data-for-story="machines">Laptop</b><span data-for-story="room" hidden><b>Robin</b> · <em>main</em></span></p>
+			<p><b data-for-story="machines">Studio Mac</b><span data-for-story="room" hidden><b>Ana</b> · <em>support</em></span></p>
 		</div>
 	</div>
 </section>

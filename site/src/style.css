@@ -334,27 +334,16 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 .cell { border-radius: 54px; }
 .cell .shot { margin-top: 50px; }
 .cell::after { content: ""; position: absolute; left: 50%; top: 12px; width: 112px; height: 32px; margin-left: -56px; border-radius: 16px; background: #000; }
-.who { display: grid; margin-top: -8px; grid-template-columns: 1fr 1fr; gap: 0 var(--gap); text-align: center; }
-.who b, .there b { font-weight: 620; color: var(--ink); }
+.who { display: grid; margin-top: -8px; grid-template-columns: 1fr 1fr; gap: 0 var(--gap); text-align: center; color: var(--muted); }
+.who b { font-weight: 620; color: var(--ink); }
+.who em { font-style: normal; color: var(--ink); }
 
 /* The window of somebody else, beside the first one. */
 [data-seat] > iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity 0.5s; color-scheme: light; pointer-events: none; }
 [data-seat] > iframe.on { opacity: 1; }
 [data-seat]::after { content: ""; position: absolute; left: 0; top: 0; width: 52px; height: 12px; transform: scale(var(--s, 1)) translate(16px, 20px); transform-origin: 0 0; background: radial-gradient(circle at 6px 6px, #ff5f57 5.5px, transparent 6px), radial-gradient(circle at 26px 6px, #febc2e 5.5px, transparent 6px), radial-gradient(circle at 46px 6px, #28c840 5.5px, transparent 6px); opacity: 0; transition: opacity 0.4s; }
 [data-seat].live::after { opacity: 1; }
-
-/* Stacked stages in one section (e.g. Pairing + Shared rooms). */
-.decks { display: grid; align-items: start; }
-.deck { grid-area: 1 / 1; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s var(--ease), visibility 0s linear 0.4s; }
-.deck.on { opacity: 1; visibility: visible; pointer-events: auto; z-index: 1; transition: opacity 0.4s var(--ease), visibility 0s; }
-
-/* Two people at one conversation. */
-.desks { display: grid; grid-template-columns: 8fr 4fr; gap: 24px var(--gap); }
-.desk { display: grid; grid-template-rows: 1fr auto; gap: 14px; }
-.seat { --w: 480; aspect-ratio: auto; overflow: clip; background: radial-gradient(120% 70% at 78% 6%, #cfe3df, #e6ecec 46%, #eceef1 82%); box-shadow: none; transition: box-shadow 0.4s; }
-.seat.live { box-shadow: 0 0 0 1px var(--line), 0 28px 56px -32px rgb(19 21 28 / 0.32); }
-.there { font-size: 16px; color: var(--muted); }
-.there em { font-style: normal; color: var(--ink); }
+[data-seat].waiting { background: radial-gradient(120% 70% at 78% 6%, #cfe3df, #e6ecec 46%, #eceef1 82%); }
 
 /* What happened, on top of the window at the head of the page: it comes, is read, and goes. */
 .stage { position: relative; }
@@ -379,9 +368,9 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 }
 
 /* The message with the link, on the friend's computer. */
-.letter { position: absolute; left: 20px; right: 20px; top: 50%; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px 14px; padding: 18px; border-radius: 16px; background: #fff; color: var(--muted); font-size: 16px; line-height: 1.4; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -20px rgb(19 21 28 / 0.3); opacity: 0; transform: translateY(calc(-50% + 22px)); transition: opacity 0.35s, transform 0.55s var(--ease); }
-.letter.in { opacity: 1; transform: translateY(-50%); }
-.seat.live .letter { opacity: 0; transform: translateY(-50%) scale(1.04); }
+.letter { position: absolute; left: 50%; top: 50%; width: min(440px, calc(100% - 64px)); display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px 14px; padding: 18px; border-radius: 16px; background: #fff; color: var(--muted); font-size: 16px; line-height: 1.4; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -20px rgb(19 21 28 / 0.3); opacity: 0; transform: translate(-50%, calc(-50% + 22px)); transition: opacity 0.35s, transform 0.55s var(--ease); }
+.letter.in { opacity: 1; transform: translate(-50%, -50%); }
+.live .letter { opacity: 0; transform: translate(-50%, -50%) scale(1.04); }
 .letter i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; font-style: normal; font-weight: 620; }
 .letter b { display: block; color: var(--ink); font-weight: 620; }
 .letter span { grid-column: 2; justify-self: start; padding: 8px 16px; border-radius: 9px; background: var(--soft); color: var(--ink); font-weight: 560; transition: background 0.2s, scale 0.2s; }
