@@ -452,7 +452,7 @@
 		return d.sort((a, b) => a[0] - b[0])[0][1];
 	};
 	/** The hand goes from where it is to a place, in a bow that leans away from the middle of the window. */
-	async function glide(to, mine, leaving = false, over) {
+	async function glide(to, mine, leaving = false, over, carrying = false) {
 		const from = pointer ?? outside(to);
 		const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy);
 		if (dist < 3) return void ((pointer = leaving ? undefined : to), say());
@@ -460,9 +460,11 @@
 		// To the side of the way that is farther from the middle: near an edge the bow leaves the window for a moment.
 		let nx = -dy / dist, ny = dx / dist;
 		if ((mid.x - W() / 2) * nx + (mid.y - H() / 2) * ny < 0) (nx = -nx), (ny = -ny);
-		const bow = Math.min(over ? 32 : 140, dist * (over ? 0.12 : 0.24));
+		const bow = Math.min(over || carrying ? 24 : 140, dist * (over || carrying ? 0.1 : 0.24));
 		const c = { x: mid.x + nx * bow, y: mid.y + ny * bow };
-		const ms = Math.max(190, Math.min(500, 120 + dist * 0.45));
+		const ms = carrying
+			? Math.max(580, Math.min(860, 420 + dist * 0.95))
+			: Math.max(260, Math.min(540, 160 + dist * 0.5));
 		const start = pnow();
 		for (;;) {
 			await gate();
@@ -751,9 +753,9 @@
 		const from = spot(el);
 		if (!quick) {
 			await glide(from, mine);
-			await wait(45, mine);
+			await wait(160, mine);
 			say(true);
-			await wait(45, mine);
+			await wait(160, mine);
 		}
 		carried = quick ? undefined : (el.querySelector("[data-slot=tab-title], .truncate")?.textContent ?? el.textContent ?? "").trim().slice(0, 40);
 		const inSide = Boolean(el.closest("[data-slot=sidebar-list-inner]"));
@@ -761,8 +763,9 @@
 		// (Where it can go is drawn once the drag has begun.)
 		// (A checkpoint is set up before the page around says play: its waits do not stand still for a pause.)
 		startDrag();
-		if (!quick) say(true);
-		await (quick ? raw(60) : wait(inSide ? 110 : 80, mine));
+		// Update carried pill without firing a second click ripple.
+		if (!quick) say(false);
+		await (quick ? raw(60) : wait(inSide ? 260 : 180, mine));
 		let end, under, dropped = false;
 		const over = (at) => {
 			const on = document.elementFromPoint(at.x, at.y);
@@ -776,15 +779,15 @@
 		if (a.to.out) {
 			end = { x: W() * 0.8, y: H() + 44 };
 			// (On its way out it passes over places it is not meant for: they stay quiet.)
-			if (!quick) (await glide(end, mine, false), await wait(70, mine));
+			if (!quick) (await glide(end, mine, false, undefined, true), await wait(120, mine));
 			data.dropEffect = "none";
 		} else {
 			const target = await found(a.to, mine, 3000);
 			if (target) {
 				end = spot(target, a.to.at ?? [0.5, 0.5]);
-				if (!quick) await glide(end, mine, false, over);
+				if (!quick) await glide(end, mine, false, over, true);
 				over(end);
-				await (quick ? raw(60) : wait(inSide ? 170 : 140, mine));
+				await (quick ? raw(60) : wait(inSide ? 320 : 260, mine));
 				over(end);
 				await raw(30);
 				// (Found before the change: what is under the hand then may be something else.)
@@ -798,7 +801,7 @@
 		else if (el.isConnected || a.to.out) send(el, "dragend", end ?? from);
 		else send(document.body, "dragend", end ?? from);
 		carried = undefined;
-		if (!quick) (say(), await wait(a.to.out ? 30 : 50, mine));
+		if (!quick) (say(), await wait(a.to.out ? 40 : 140, mine));
 		// The window that was torn off flies about on the page around this one, whose hand brings it back.
 		if (a.to.out && host && !quick) {
 			pointer = undefined;
@@ -850,9 +853,9 @@
 		if (a.do === "click") {
 			if (show) {
 				await glide(spot(el, a.at), mine);
-				await wait(45, mine);
+				await wait(80, mine);
 				say(true);
-				await wait(40, mine);
+				await wait(60, mine);
 			}
 			// It may have been drawn again while the hand was on its way.
 			const now = (el.isConnected ? el : find(a)) ?? el;
@@ -869,7 +872,7 @@
 				press(again, at);
 				again.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, composed: true, view: window, clientX: at.x, clientY: at.y, detail: 2 }));
 			}
-			if (show) (await wait(40, mine), say(false));
+			if (show) (await wait(70, mine), say(false));
 			return;
 		}
 		if (a.do === "type") {
@@ -941,7 +944,7 @@
 			if (kind === "mark" && (a.checkpoint || a.end || a.fresh || a.feed)) break;
 			if (kind === "mark" && a.hold) ms += a.hold;
 			if (AWAY && kind === "send" && a === "pine:events" && S.tl[i][3][0]?.some((e) => e.payload?.phase === "start" && STEP.test(e.payload.tool))) ms += STEP_MS;
-			if (kind === "act") ms += a.quiet ? 0 : a.do === "type" ? 420 + Math.min(a.value.length, 24) * 20 : a.do === "click" ? 480 : a.do === "drag" ? 1200 : a.do === "rest" ? 260 : 0;
+			if (kind === "act") ms += a.quiet ? 0 : a.do === "type" ? 420 + Math.min(a.value.length, 24) * 20 : a.do === "click" ? 600 : a.do === "drag" ? 1900 : a.do === "rest" ? 260 : 0;
 		}
 		return ms;
 	}
