@@ -902,10 +902,11 @@ async function layout() {
 	const TO = (session, at, more = {}) => ({ ...TAB(session), to: { sel: "[data-slot=drop-zones]", at, ...more } });
 	const LENS = { sel: "[data-slot=lens-bar]" }, AGENTS = { sel: "[data-slot=agent-picker]" };
 	await seeded("sweekasks", "what did customers ask this week?", undefined, "support");
-	await seeded("sposterxx", "make the poster for the launch", photos, "designer");
-	await seeded("sfasterim", "make the images load faster", shop);
 	await seeded("slenamail", "answer Lena, her mug arrived broken", undefined, "support");
+	await seeded("sfasterim", "make the images load faster", shop);
 	await seeded("sphotosho", "plan the photo shoot", photos, "designer");
+	await seeded("sposterxx", "make the poster for the launch", photos, "designer");
+	await seeded("sapplepay", "add Apple Pay", shop);
 	await seeded("slaunchpo", "write the launch post", photos);
 	await seeded("scheckout", "build the checkout page", shop);
 	// Real worktrees + uncommitted diffs so the sidebar shows branch, worktree icon, and +N -M stats.
@@ -923,7 +924,7 @@ async function layout() {
 	// Pre-seeded colored zones (one warm amber open, one teal collapsed) just like a lived-in workspace.
 	const zShop = (await api("POST", "/zones", { action: "add", name: "SHOP", onlyHere: true, items: [{ agent: "main", session: "scheckout" }, { agent: "main", session: "sfasterim" }] }))?.data?.zone;
 	const zSupport = (await api("POST", "/zones", { action: "add", name: "SUPPORT", onlyHere: true, items: [{ agent: "support", session: "slenamail" }, { agent: "support", session: "sweekasks" }] }))?.data?.zone;
-	const NEW_ZONE = { sel: `[data-section^='zone:']${zShop ? `:not([data-section='zone:${zShop.id}'])` : ""}${zSupport ? `:not([data-section='zone:${zSupport.id}'])` : ""}` };
+	const NEW_ZONE = { sel: `[data-slot=zones-stack] > [data-section^='zone:']${zShop ? `:not([data-section='zone:${zShop.id}'])` : ""}${zSupport ? `:not([data-section='zone:${zSupport.id}'])` : ""}` };
 	const prevSide = (await api("GET", "/ui/sidebar")).data?.sidebar ?? {};
 	await api("POST", "/ui/sidebar", {
 		...prevSide,
@@ -932,7 +933,7 @@ async function layout() {
 			...(zShop ? { [`zone:${zShop.id}`]: "#e5a94c" } : {}),
 			...(zSupport ? { [`zone:${zSupport.id}`]: "#38c7a6" } : {}),
 		},
-		foldedZones: zSupport ? [`zone:${zSupport.id}`] : [],
+		foldedZones: zSupport ? [zSupport.id] : [],
 		favorites: [
 			{ id: "f-main", kind: "agent", agent: "main" },
 			{ id: "f-support", kind: "agent", agent: "support" },
@@ -947,57 +948,56 @@ async function layout() {
 	]);
 	await page.reload();
 	await sees("[role=tab][data-session=scheckout]", 60_000);
-	// Kick off two live working turns so pulsing gray dots appear on rows, tabs, and rail tiles.
+	// Kick off two live working turns so pulsing gray dots appear and sposterxx sits above sphotosho.
 	await api("POST", "/agents/designer/prompt", { prompt: "keep working: export print-ready CMYK poster", session: "sposterxx", wait: false, via: "app" });
 	await api("POST", "/agents/support/prompt", { prompt: "keep working: sync weekly support digest", session: "sweekasks", wait: false, via: "app" });
-	await quiet(900);
+	await quiet(600);
 
 	// The rail: an agent, another one, a folder, a view. Each click changes what the side bar lists.
 	await checkpoint("rail");
-	// Finish background turns right as the recording starts so green unread dots & rail count badges (1, 2) light up live.
+	// Finish short background turns right as the rail opens so green finished dots & count badges light up live without adding wait time.
 	await api("POST", "/agents/support/prompt", { prompt: "answer Lena, her mug arrived broken", session: "slenamail", wait: false, via: "app" });
-	await api("POST", "/agents/designer/prompt", { prompt: "plan the photo shoot", session: "sphotosho", wait: false, via: "app" });
 	await api("POST", "/agents/main/prompt", { prompt: "make the images load faster", session: "sfasterim", wait: false, via: "app" });
-	await quiet(700);
-	say("rail"); hold(300);
+	await api("POST", "/agents/main/prompt", { prompt: "add Apple Pay", session: "sapplepay", wait: false, via: "app" });
+	say("rail"); hold(200);
 	await click(SIDE);
-	await quiet(); await shot("rail-on"); hold(1800);
+	await quiet(); await shot("rail-on"); hold(650);
 	say("rail-agent");
 	await click(TILE("designer"));
-	await quiet(); await shot("rail-designer"); hold(1800);
+	await quiet(); await shot("rail-designer"); hold(650);
 	say("rail-other");
 	await click(TILE("support"));
-	await quiet(); hold(1500);
+	await quiet(); hold(550);
 	say("rail-view");
 	await click(TILE("Automations"));
-	await quiet(); await shot("rail-automations"); hold(2600);
+	await quiet(); await shot("rail-automations"); hold(900);
 
 	// The side bar's own two pickers: what it lists, and whose.
 	await checkpoint("sidebar", [{ do: "click", ...SIDE }, { do: "click", ...TILE("Automations") }]);
 	say("side-view");
 	await click(LENS);
-	await quiet(500); await shot("lens"); hold(1300);
+	await quiet(500); await shot("lens"); hold(500);
 	await click({ sel: "[role=menuitemradio]", text: "^Conversations" });
-	await quiet(); hold(300);
+	await quiet(); hold(120);
 	// (The menu stays open when something is picked in it.)
 	note("act", { do: "key", key: "Escape" });
 	await page.keyboard.press("Escape");
-	await quiet(500); hold(1100);
+	await quiet(500); hold(300);
 	say("side-agent");
 	await click(AGENTS);
-	await quiet(500); await shot("agents"); hold(1200);
+	await quiet(500); await shot("agents"); hold(500);
 	await click({ sel: "[data-slot=agent-option][data-agent=designer]" });
-	await quiet(); await shot("picked"); hold(1700);
+	await quiet(); await shot("picked"); hold(700);
 	await click(AGENTS);
 	await quiet(500);
 	await click({ sel: "[data-slot=agent-option]", text: "^All agents" });
-	await quiet(); hold(1500);
+	await quiet(); hold(500);
 
 	// A zone of the side bar, made by dropping a conversation, named, and given one of another agent's.
 	await checkpoint("zone", [{ do: "click", ...SIDE }]);
-	say("zone"); hold(900);
+	say("zone"); hold(250);
 	await drag(ROW("sphotosho"), { sel: "[data-section=new-zone]" });
-	await quiet(); hold(700);
+	await quiet(); hold(250);
 	say("zone-name");
 	await click({ sel: `${NEW_ZONE.sel} [data-slot=sidebar-group-label]` }, { twice: true });
 	const NAME = { sel: "[data-field=rename-zone]" };
@@ -1008,31 +1008,31 @@ async function layout() {
 	await page.fill(NAME.sel, "Launch week");
 	note("act", { do: "key", key: "Enter" });
 	await page.keyboard.press("Enter");
-	await quiet(); hold(900);
+	await quiet(); hold(300);
 	say("zone-more");
 	await sleep(2500);
 	await drag(ROW("slaunchpo"), NEW_ZONE);
-	await quiet(); await shot("zone-two"); hold(2000);
+	await quiet(); await shot("zone-two"); hold(900);
 
 	// Two more conversations beside the first, each let go at an edge.
 	await checkpoint("split", [{ do: "click", ...SIDE }]);
 	say("split");
 	await click(ROW("slaunchpo"));
-	await quiet(); hold(700);
+	await quiet(); hold(200);
 	await drag(TAB("slaunchpo"), TO("slaunchpo", [0.94, 0.5]).to);
-	await quiet(); await shot("split-right"); hold(1300);
+	await quiet(); await shot("split-right"); hold(550);
 	say("split-more");
 	await click(ROW("sphotosho"));
-	await quiet(); hold(500);
+	await quiet(); hold(200);
 	await drag(TAB("sphotosho"), TO("sphotosho", [0.5, 0.9], { last: true }).to);
-	await quiet(); await shot("split-down"); hold(2400);
+	await quiet(); await shot("split-down"); hold(900);
 
 	// A tab let go outside the window has a window of its own.
 	await checkpoint("window", [{ do: "click", ...SIDE }, { do: "click", ...ROW("slaunchpo") }, { do: "drag", ...TO("slaunchpo", [0.94, 0.5]) }]);
-	say("window"); hold(900);
+	say("window"); hold(250);
 	await drag(TAB("slaunchpo"), { out: true });
 	rest();
-	await quiet(); await shot("torn"); hold(1200);
+	await quiet(); await shot("torn"); hold(450);
 	end();
 }
 

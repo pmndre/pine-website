@@ -19,7 +19,7 @@ export const SAYS: Record<string, string> = {
 	"rail-view": "Open Automations to see active sources and schedules.",
 	"side-view": "Switch what the sidebar shows.",
 	"side-agent": "Filter to one agent, or show them all.",
-	"zone": "Drag a thread to the top of the sidebar to create a zone.",
+	"zone": "Drag a thread onto New zone to group it.",
 	"zone-name": "Name the zone.",
 	"zone-more": "Drop threads from other agents into the same zone.",
 	"split": "Drag a tab to an edge to split the view.",

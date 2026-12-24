@@ -198,21 +198,21 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		el.classList.add("live");
 		hand.classList.add("on");
 		if (still.matches) { put(rest.x, rest.y, 1); hand.classList.remove("on"); return; }
-		await fly(from, rest, 0.5, 1, 620);
+		await fly(from, rest, 0.5, 1, 440);
 		el.classList.add("down");
 		hand.classList.remove("on");
-		await tween(1900, () => {});
+		await tween(950, () => {});
 		tell("layout:back");
 		hand.classList.add("on");
-		await tween(200, () => {});
+		await tween(120, () => {});
 		el.classList.remove("down");
 		const slot = app.slot() ?? { x: 300, y: 20 };
 		const to = { x: (slot.x - num(shot, "--xv")) * s + 24, y: slot.y * s };
-		void tween(480, () => {}).then(() => app.dock(true));
-		await fly(rest, to, 1, 0.5, 700);
+		void tween(340, () => {}).then(() => app.dock(true));
+		await fly(rest, to, 1, 0.5, 500);
 		el.classList.add("gone");
 		await app.dock(false);
-		await tween(220, () => {});
+		await tween(140, () => {});
 		mend();
 	}
 
