@@ -285,7 +285,9 @@ s.model = [
 s.price = [{ text: "**The Fridge 3000 is down to €479.** That is under the €500 you set.\n\n![The price since September](chart-price.png)\n\nThe shop has four left. Shall I order one?" }];
 s.lease = [
 	{ tools: [{ name: "read", args: { path: path.join(downloads, "lease-renewal.txt") } }] },
-	{ text: "The **lease renewal**: from January the rent is **€1,060.90**, 3% more. The notice period stays three months. Sign and return it by **15 December**." },
+	{ tools: [{ name: "bash", args: { command: `mkdir -p ${path.join(BASE, "Documents", "Lease")} && mv ${path.join(downloads, "lease-renewal.txt")} ${path.join(BASE, "Documents", "Lease", "2027-lease-renewal.txt")}` } }] },
+	{ tools: [{ name: "write", args: { path: "TODO.md", content: "- [ ] Review & sign 2027 lease renewal (€1,060.90/mo, +3%) — due 15 Dec\n" } }] },
+	{ text: "**Filed and logged.** Moved to `~/Documents/Lease/2027-lease-renewal.txt` and added a reminder to `TODO.md`.\n\nRent increases 3% to **€1,060.90/mo** from January (3-month notice). Sign and return by **15 December**." },
 ];
 s.yours = [
 	{ tools: [{ name: "read", args: { path: path.join(BASE, "Documents", "protocol.pdf") } }] },
