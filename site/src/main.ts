@@ -48,8 +48,9 @@ for (const photo of document.querySelectorAll<HTMLElement>("[data-photo]")) {
 const POINTER = '<svg viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.3-4.1 2.8 6.6 3-1.3-2.8-6.5H18L5 2.5Z"/></svg><b></b><span></span>';
 
 for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
-	/** The story it plays. Where another one follows (data-then), a chapter of that one is named "story:chapter". */
+	/** The story it plays. Where others follow (data-chain or data-then), their chapters are named "story:chapter". */
 	const home = shot.dataset.reel!;
+	const chain = (shot.dataset.chain ?? [home, shot.dataset.then].filter(Boolean).join(" ")).split(" ").filter(Boolean);
 	let story = home;
 	const full = (chapter: string) => (story === home ? chapter : `${story}:${chapter}`);
 	/** A story in parts that follow one another, each with a line in a list (hero, code); or parts of their own, one shown at a time (events). */
@@ -57,6 +58,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	/** Drawn at 1:1 native Pine UI scale and scrollable inside the frame. */
 	const native = shot.hasAttribute("data-native");
 	const section = shot.closest("section");
+	const modes = [...(section?.querySelectorAll<HTMLElement>("[data-mode]") ?? [])];
 	const marks = [...(section?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];
 	/** A mark may stand for several chapters that follow each other ("steps goal"): a click starts the first. */
 	const partsOf = (m: HTMLElement) => m.dataset.show!.split(" ");
@@ -77,7 +79,12 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	};
 	/** What came of it is told as well, once it has. */
 	let done = false;
-	const deal = () => { for (const c of cards) c.classList.toggle("on", c.dataset.for === at || (done && c.dataset.for === `${at}:done`)); };
+	const deal = () => {
+		for (const c of cards) {
+			const keys = (c.dataset.for ?? "").split(" ");
+			c.classList.toggle("on", keys.includes(at) || (done && keys.includes(`${at}:done`)));
+		}
+	};
 
 	/** The window's height as the page says it; a window that fills the room it is given gets that room's height instead. */
 	const high = shot.style.getPropertyValue("--h");
@@ -176,7 +183,8 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		if (!shot.dataset.torn || second) return;
 		second = shot.appendChild(Object.assign(document.createElement("div"), { className: "shot torn" }));
 		const inside = second.appendChild(Object.assign(document.createElement("div"), { className: "win" }));
-		const app = Object.assign(document.createElement("iframe"), { className: "app on", title: "The Pine app, a second window", tabIndex: -1, inert: true, src: `/app/#story=${home}&at=${at}&only=${shot.dataset.torn}` });
+		const chapter = at.split(":").pop();
+		const app = Object.assign(document.createElement("iframe"), { className: "app on", title: "The Pine app, a second window", tabIndex: -1, inert: true, src: `/app/#story=${story}&at=${chapter}&only=${shot.dataset.torn}` });
 		app.setAttribute("aria-hidden", "true");
 		inside.append(app);
 		second.style.setProperty("--s", String(second.clientWidth / num(second, "--wv", 640)));
@@ -198,21 +206,21 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		el.classList.add("live");
 		hand.classList.add("on");
 		if (still.matches) { put(rest.x, rest.y, 1); hand.classList.remove("on"); return; }
-		await fly(from, rest, 0.5, 1, 440);
+		await fly(from, rest, 0.5, 1, 360);
 		el.classList.add("down");
 		hand.classList.remove("on");
-		await tween(950, () => {});
+		await tween(650, () => {});
 		tell("layout:back");
 		hand.classList.add("on");
-		await tween(120, () => {});
+		await tween(80, () => {});
 		el.classList.remove("down");
 		const slot = app.slot() ?? { x: 300, y: 20 };
 		const to = { x: (slot.x - num(shot, "--xv")) * s + 24, y: slot.y * s };
-		void tween(340, () => {}).then(() => app.dock(true));
-		await fly(rest, to, 1, 0.5, 500);
+		void tween(260, () => {}).then(() => app.dock(true));
+		await fly(rest, to, 1, 0.5, 400);
 		el.classList.add("gone");
 		await app.dock(false);
-		await tween(140, () => {});
+		await tween(80, () => {});
 		mend();
 	}
 
@@ -261,7 +269,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	const enterBy = async () => {
 		if (!letter || letter.classList.contains("in")) return;
 		letter.classList.add("in");
-		await tween(1700, () => {});
+		await tween(900, () => {});
 		letter.classList.add("pressed");
 	};
 	const invite = (chapter: string) => {
@@ -305,14 +313,14 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	async function unlock() {
 		if (still.matches) return void lock!.classList.add("open");
 		tell("phone:lock");
-		await tween(900, () => {});
+		await tween(350, () => {});
 		lock!.classList.add("rung");
-		await tween(2600, () => {});
+		await tween(1200, () => {});
 		lock!.classList.add("tapped");
-		await tween(380, () => {});
+		await tween(240, () => {});
 		lock!.classList.add("open");
 		lock!.classList.remove("tapped");
-		await tween(500, () => {});
+		await tween(280, () => {});
 		opened = true;
 		if (seen && may()) reel()?.play();
 	}
@@ -360,10 +368,17 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		const row = list.getBoundingClientRect(), box = m.getBoundingClientRect();
 		list.scrollTo({ left: list.scrollLeft + box.left - row.left - (row.width - box.width) / 2, behavior: still.matches ? "instant" : "smooth" });
 	};
+	const syncModes = (name: string) => {
+		if (!modes.length) return;
+		const activeStory = name.includes(":") ? name.split(":")[0] : home;
+		for (const b of modes) b.setAttribute("aria-selected", String((b.dataset.mode ?? "").split(" ").includes(activeStory)));
+		for (const m of marks) m.hidden = Boolean(m.dataset.in && !m.dataset.in.split(" ").includes(activeStory));
+	};
 	const mark = (name: string, ms?: number, each: Record<string, number> = {}) => {
 		const was = at;
 		at = name;
 		if (ms) done = false;
+		syncModes(name);
 		deal();
 		for (const m of marks) {
 			const on = partsOf(m).includes(name);
@@ -395,8 +410,12 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		load(name);
 	};
 
-	/** After a story its other one, where there is one, or the same from its start. */
-	const after = () => load(story === home && shot.dataset.then ? names.find((n) => n.startsWith(`${shot.dataset.then}:`)) : undefined);
+	/** After a story the next one in the chain, or back to the first. */
+	const after = () => {
+		const nextStory = chain.length > 1 ? chain[(chain.indexOf(story) + 1) % chain.length] : home;
+		if (nextStory === home) return load(undefined);
+		load(names.find((n) => n.startsWith(`${nextStory}:`)));
+	};
 
 	/** Of parts of their own, the one after the one that played. (It is not something the owner asked for.) */
 	const next = () => {
@@ -422,7 +441,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		} else if (said.type === "torn") void trip();
 		else if (said.type === "say") {
 			tell(said.name);
-			if (/-done$/.test(said.name!) || said.name === "done") { done = true; deal(); }
+			if (/-done$/.test(said.name!) || said.name === "done" || said.name === "goal-met") { done = true; deal(); }
 			// (Pine gives the screen back when it is done.)
 			if (said.name === "model-done") steer?.classList.remove("on");
 			if (said.name === "share") arrive();
@@ -455,7 +474,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 				if (!seen || stopped) return void (ended = true);
 				if (apart) next();
 				else after();
-			}, apart ? 1900 : 350); // (what an agent made of an event is there to be read)
+			}, apart ? 900 : 180); // (what an agent made of an event is there to be read)
 		} else if (said.type === "view" && !("fixed" in shot.dataset)) {
 			talk = said.x;
 			if (!hand.classList.contains("on")) aim();
@@ -477,6 +496,13 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		}
 	});
 
+	for (const b of modes) {
+		b.addEventListener("click", () => {
+			const group = (b.dataset.mode ?? "").split(" ");
+			const first = marks.find((m) => (m.dataset.in ?? "").split(" ").some((s) => group.includes(s)));
+			if (first) go(partsOf(first)[0]);
+		});
+	}
 	for (const m of marks) {
 		const name = partsOf(m)[0];
 		m.addEventListener("click", () => go(name));

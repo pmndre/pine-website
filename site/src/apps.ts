@@ -14,7 +14,7 @@ class Agent {
 	constructor(readonly win: HTMLElement, readonly tween: Tween) { win.append(this.el); }
 	put(x: number, y: number) { this.x = x; this.y = y; this.el.style.transform = `translate(${x}px, ${y}px)`; }
 	show(on: boolean) { this.el.classList.toggle("on", on); }
-	async to(target: HTMLElement | [number, number], ms = 520) {
+	async to(target: HTMLElement | [number, number], ms = 340) {
 		let x: number, y: number;
 		if (Array.isArray(target)) [x, y] = target;
 		else {
@@ -58,35 +58,35 @@ export class Browser {
 	async step(n: number) {
 		if (n === 0) {
 			this.el.classList.add("on");
-			await this.tween(320, () => {});
+			await this.tween(180, () => {});
 			this.el.classList.add("held");
-			await this.tween(420, () => {});
+			await this.tween(220, () => {});
 			const url = "shop.example";
-			await this.tween(420, (t) => { this.$("[data-url]").textContent = url.slice(0, Math.ceil(t * url.length)); });
+			await this.tween(280, (t) => { this.$("[data-url]").textContent = url.slice(0, Math.ceil(t * url.length)); });
 			this.el.classList.add("loaded");
-			await this.tween(420, () => {});
+			await this.tween(220, () => {});
 			this.agent.show(true);
 		} else if (n === 1) {
 			await this.agent.to(this.$("[data-add]"));
 			this.agent.press();
 			this.$("[data-count]").textContent = "1";
 			this.el.classList.add("cart");
-			await this.tween(520, () => {});
+			await this.tween(280, () => {});
 		} else if (n === 2) {
 			await this.agent.to(this.$("[data-code]"));
 			this.agent.press();
 			const code = "SPRING10";
-			await this.tween(560, (t) => { this.$("[data-code]").textContent = code.slice(0, Math.ceil(t * code.length)); });
+			await this.tween(340, (t) => { this.$("[data-code]").textContent = code.slice(0, Math.ceil(t * code.length)); });
 			this.el.classList.add("cheaper");
-			await this.tween(480, (t) => { this.$("[data-total]").textContent = `€${(24 - 2.4 * ease(t)).toFixed(2)}`; });
-			await this.tween(260, () => {});
+			await this.tween(320, (t) => { this.$("[data-total]").textContent = `€${(24 - 2.4 * ease(t)).toFixed(2)}`; });
+			await this.tween(140, () => {});
 		} else {
 			await this.agent.to(this.$("[data-pay]"));
 			this.agent.press();
-			await this.tween(240, () => {});
+			await this.tween(140, () => {});
 			this.el.classList.add("done");
 			this.agent.show(false);
-			await this.tween(520, () => {});
+			await this.tween(300, () => {});
 		}
 	}
 }
@@ -127,30 +127,30 @@ export class Modeller {
 	private get view() { return this.el.querySelector("video")!; }
 	/** The clip (scripts/renders/export.ts) from one second to another, as fast as the hand is. It begins with 0.2 s of the empty view. */
 	private async clip(from: number, to: number, along?: (t: number) => void) {
-		await this.tween((to - from) * 1000, (t) => { this.go(0.2 + from + (to - from) * t); along?.(t); });
+		await this.tween((to - from) * 700, (t) => { this.go(0.2 + from + (to - from) * t); along?.(t); });
 	}
 	private async menu(item: string) {
-		await this.agent.to(this.$("[data-menu]"), 420);
+		await this.agent.to(this.$("[data-menu]"), 260);
 		this.agent.press();
 		this.el.classList.add("menu");
-		await this.tween(140, () => {});
-		await this.agent.to(this.$(item), 320);
+		await this.tween(80, () => {});
+		await this.agent.to(this.$(item), 220);
 		this.agent.press();
-		await this.tween(140, () => {});
+		await this.tween(80, () => {});
 		this.el.classList.remove("menu");
 	}
 	async step(n: number) {
 		const { agent } = this;
 		if (n === 0) {
 			this.el.classList.add("on");
-			await this.tween(460, () => {});
+			await this.tween(240, () => {});
 			agent.show(true);
 		} else if (n === 1) {
 			await this.menu("[data-cyl]");
 			this.go(0.25);
-			await this.tween(280, () => {});
+			await this.tween(160, () => {});
 		} else if (n === 2) {
-			await agent.to([330, 380], 380);
+			await agent.to([330, 380], 240);
 			agent.press();
 			const x = agent.x, y = agent.y;
 			await this.clip(0.1, 1.2, (t) => { const e = ease(t); agent.put(x + Math.sin(e * 5) * 34, y - e * 120); });
@@ -158,7 +158,7 @@ export class Modeller {
 			await this.menu("[data-torus]");
 			await this.clip(1.3, 1.95);
 		} else {
-			await agent.to(this.$("[data-ball]"), 460);
+			await agent.to(this.$("[data-ball]"), 280);
 			agent.press();
 			this.el.classList.add("glazed");
 			agent.show(false);

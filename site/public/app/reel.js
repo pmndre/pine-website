@@ -462,7 +462,7 @@
 		if ((mid.x - W() / 2) * nx + (mid.y - H() / 2) * ny < 0) (nx = -nx), (ny = -ny);
 		const bow = Math.min(over ? 32 : 140, dist * (over ? 0.12 : 0.24));
 		const c = { x: mid.x + nx * bow, y: mid.y + ny * bow };
-		const ms = Math.max(240, Math.min(620, 150 + dist * 0.55));
+		const ms = Math.max(190, Math.min(500, 120 + dist * 0.45));
 		const start = pnow();
 		for (;;) {
 			await gate();
@@ -751,9 +751,9 @@
 		const from = spot(el);
 		if (!quick) {
 			await glide(from, mine);
-			await wait(70, mine);
+			await wait(45, mine);
 			say(true);
-			await wait(70, mine);
+			await wait(45, mine);
 		}
 		carried = quick ? undefined : (el.querySelector("[data-slot=tab-title], .truncate")?.textContent ?? el.textContent ?? "").trim().slice(0, 40);
 		const inSide = Boolean(el.closest("[data-slot=sidebar-list-inner]"));
@@ -762,7 +762,7 @@
 		// (A checkpoint is set up before the page around says play: its waits do not stand still for a pause.)
 		startDrag();
 		if (!quick) say(true);
-		await (quick ? raw(60) : wait(inSide ? 160 : 120, mine));
+		await (quick ? raw(60) : wait(inSide ? 110 : 80, mine));
 		let end, under, dropped = false;
 		const over = (at) => {
 			const on = document.elementFromPoint(at.x, at.y);
@@ -776,7 +776,7 @@
 		if (a.to.out) {
 			end = { x: W() * 0.8, y: H() + 44 };
 			// (On its way out it passes over places it is not meant for: they stay quiet.)
-			if (!quick) (await glide(end, mine, false), await wait(100, mine));
+			if (!quick) (await glide(end, mine, false), await wait(70, mine));
 			data.dropEffect = "none";
 		} else {
 			const target = await found(a.to, mine, 3000);
@@ -784,13 +784,13 @@
 				end = spot(target, a.to.at ?? [0.5, 0.5]);
 				if (!quick) await glide(end, mine, false, over);
 				over(end);
-				await (quick ? raw(60) : wait(inSide ? 240 : 200, mine));
+				await (quick ? raw(60) : wait(inSide ? 170 : 140, mine));
 				over(end);
 				await raw(30);
 				// (Found before the change: what is under the hand then may be something else.)
 				const on = document.elementFromPoint(end.x, end.y) ?? target;
 				const drop = () => (send(on, "drop", end), send(el.isConnected ? el : document.body, "dragend", end), (dropped = true));
-				await (quick || inSide ? drop() : turn(drop, { least: 40, dur: 260 }));
+				await (quick || inSide ? drop() : turn(drop, { least: 40, dur: 240 }));
 			}
 		}
 		if (dropped);
@@ -798,7 +798,7 @@
 		else if (el.isConnected || a.to.out) send(el, "dragend", end ?? from);
 		else send(document.body, "dragend", end ?? from);
 		carried = undefined;
-		if (!quick) (say(), await wait(a.to.out ? 40 : 90, mine));
+		if (!quick) (say(), await wait(a.to.out ? 30 : 50, mine));
 		// The window that was torn off flies about on the page around this one, whose hand brings it back.
 		if (a.to.out && host && !quick) {
 			pointer = undefined;
@@ -819,9 +819,9 @@
 			if (quick || a.quiet) return open();
 			// (The app's menu bar is not in its window: the page around says which keys the owner pressed.)
 			const KEYS = { "code-changes": "⇧⌘G" };
-			if (KEYS[a.command]) (post("keys", { name: KEYS[a.command] }), await wait(500, mine));
+			if (KEYS[a.command]) (post("keys", { name: KEYS[a.command] }), await wait(280, mine));
 			// (The canvas shows its pages once they are there, and not white before.)
-			return turn(open, { least: a.command === "code-design" ? 520 : 160 });
+			return turn(open, { least: a.command === "code-design" ? 320 : 120 });
 		}
 		if (a.do === "key") {
 			key(a.key);
@@ -850,9 +850,9 @@
 		if (a.do === "click") {
 			if (show) {
 				await glide(spot(el, a.at), mine);
-				await wait(70, mine);
+				await wait(45, mine);
 				say(true);
-				await wait(55, mine);
+				await wait(40, mine);
 			}
 			// It may have been drawn again while the hand was on its way.
 			const now = (el.isConnected ? el : find(a)) ?? el;
@@ -864,21 +864,21 @@
 			const does = () => press(now, at, target);
 			await (show && !opens && !a.twice && !a.at ? turn(does, { chats: true }) : does());
 			if (a.twice) {
-				await raw(60);
+				await raw(50);
 				const again = (now.isConnected ? now : find(a)) ?? now;
 				press(again, at);
 				again.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, composed: true, view: window, clientX: at.x, clientY: at.y, detail: 2 }));
 			}
-			if (show) (await wait(60, mine), say(false));
+			if (show) (await wait(40, mine), say(false));
 			return;
 		}
 		if (a.do === "type") {
 			if (show && document.activeElement !== el) {
 				await glide(spot(el), mine);
-				await wait(120, mine);
+				await wait(50, mine);
 				say(true);
 				press(el, spot(el));
-				await wait(100, mine);
+				await wait(40, mine);
 				say(false);
 			}
 			el.focus();
@@ -888,9 +888,9 @@
 				setValue(el, a.value.slice(0, i));
 				const ch = a.value[i - 1];
 				// (A long message is typed faster: nobody waits for the end of a line.)
-				await wait((ch === " " ? 34 + Math.random() * 40 : /[.,:]/.test(ch) ? 70 + Math.random() * 50 : 16 + Math.random() * 30) / Math.max(1, a.value.length / 26), mine);
+				await wait((ch === " " ? 22 + Math.random() * 20 : /[.,:]/.test(ch) ? 40 + Math.random() * 26 : 11 + Math.random() * 16) / Math.max(1, a.value.length / 24), mine);
 			}
-			return wait(260, mine);
+			return wait(110, mine);
 		}
 		if (a.do === "attach") {
 			const data = new DataTransfer();
@@ -905,9 +905,9 @@
 	const serviceAt = (t) => S.tl.findLast((e) => e[0] <= t && e[1] === "send" && e[2] === "pine:service" && e[3][0]?.status === "ready")?.[3][0] ?? S.state.state;
 	const SKIP = new Set(["pine:menu", "pine:focus", "pine:connection", ...(["machines", "studio"].includes(NAME) ? [] : ["pine:service"])]);
 	/** The longest that nothing happens: a wait of the recording that was longer is cut to this. */
-	const LULL = 500;
+	const LULL = 260;
 	/** The longest the hand waits before it moves: its way to the control is the moment an owner takes. */
-	const REACH = 90;
+	const REACH = 50;
 	const isHand = (e) => e?.[1] === "act" && ["click", "type", "drag"].includes(e[2].do) && !e[2].quiet;
 	/**
 	 * How long the player waits before an entry. The recording's own waits are not the story's: the capture
@@ -919,7 +919,7 @@
 		if (!before) return 0;
 		const gap = Math.max(0, e[0] - before[0]);
 		if (e[1] === "mark" && (e[2].checkpoint || e[2].end || e[2].hold)) return 0;
-		if (before[1] === "mark" && before[2].hold) return Math.min(gap, 60);
+		if (before[1] === "mark" && before[2].hold) return Math.min(gap, 30);
 		if (e[1] === "act") return isHand(e) ? Math.min(gap, REACH) : 0;
 		return Math.min(gap, LULL);
 	}
@@ -928,7 +928,7 @@
 	let leader = 0, told;
 	const AWAY = ["browser", "computer"].includes(NAME);
 	/** A call of the agent's to another window, and about how long the page around takes for its step. */
-	const STEP = /^(browser|app)_\w+$/, STEP_MS = 1500;
+	const STEP = /^(browser|app)_\w+$/, STEP_MS = 950;
 	let stepped;
 	const marks = () => S.tl.map((e, i) => ({ i, t: e[0], ...(e[1] === "mark" ? e[2] : {}) })).filter((m) => m.checkpoint);
 	let playing;
@@ -941,7 +941,7 @@
 			if (kind === "mark" && (a.checkpoint || a.end || a.fresh || a.feed)) break;
 			if (kind === "mark" && a.hold) ms += a.hold;
 			if (AWAY && kind === "send" && a === "pine:events" && S.tl[i][3][0]?.some((e) => e.payload?.phase === "start" && STEP.test(e.payload.tool))) ms += STEP_MS;
-			if (kind === "act") ms += a.quiet ? 0 : a.do === "type" ? 650 + Math.min(a.value.length, 26) * 32 : a.do === "click" ? 700 : a.do === "drag" ? 1700 : a.do === "rest" ? 350 : 0;
+			if (kind === "act") ms += a.quiet ? 0 : a.do === "type" ? 420 + Math.min(a.value.length, 24) * 20 : a.do === "click" ? 480 : a.do === "drag" ? 1200 : a.do === "rest" ? 260 : 0;
 		}
 		return ms;
 	}
@@ -954,7 +954,7 @@
 		for (let n = 0; ; n++) {
 			const e = S.feed[n % S.feed.length];
 			// Something happens in the world now and then; what the agents do about it follows quickly.
-			await wait(e.topic.startsWith("source/") ? 350 + Math.random() * 1500 : 60 + Math.random() * 260, mine);
+			await wait(e.topic.startsWith("source/") ? 220 + Math.random() * 800 : 40 + Math.random() * 140, mine);
 			emit("pine:events", [{ ...e, id: id++, ts: Date.now() }]);
 		}
 	}
@@ -1041,13 +1041,13 @@
 		for (const a of m.setup ?? []) (await act(a, mine, true), await settled(mine, 30));
 		const startFrom = (seed ? seed.i : m.i) + 1;
 		post("ready", { name: m.checkpoint });
-		post("chapter", { name: m.checkpoint, ms: lasts(startFrom - 1) + (seed ? 700 : 0), parts: parted() });
+		post("chapter", { name: m.checkpoint, ms: lasts(startFrom - 1) + (seed ? 400 : 0), parts: parted() });
 		for (const e of S.tl.slice(m.i, startFrom)) if (e[2].say) post("say", { name: e[2].say });
 		await gate();
 		alive(mine);
 		moving = true;
 		// (What happened is read first, then what the agent makes of it.)
-		if (seed) await wait(700, mine);
+		if (seed) await wait(400, mine);
 		seeded = null;
 		await run(startFrom, mine);
 	}

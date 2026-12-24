@@ -959,45 +959,45 @@ async function layout() {
 	await api("POST", "/agents/support/prompt", { prompt: "answer Lena, her mug arrived broken", session: "slenamail", wait: false, via: "app" });
 	await api("POST", "/agents/main/prompt", { prompt: "make the images load faster", session: "sfasterim", wait: false, via: "app" });
 	await api("POST", "/agents/main/prompt", { prompt: "add Apple Pay", session: "sapplepay", wait: false, via: "app" });
-	say("rail"); hold(200);
+	say("rail"); hold(100);
 	await click(SIDE);
-	await quiet(); await shot("rail-on"); hold(650);
+	await quiet(); await shot("rail-on"); hold(420);
 	say("rail-agent");
 	await click(TILE("designer"));
-	await quiet(); await shot("rail-designer"); hold(650);
+	await quiet(); await shot("rail-designer"); hold(420);
 	say("rail-other");
 	await click(TILE("support"));
-	await quiet(); hold(550);
+	await quiet(); hold(380);
 	say("rail-view");
 	await click(TILE("Automations"));
-	await quiet(); await shot("rail-automations"); hold(900);
+	await quiet(); await shot("rail-automations"); hold(650);
 
 	// The side bar's own two pickers: what it lists, and whose.
 	await checkpoint("sidebar", [{ do: "click", ...SIDE }, { do: "click", ...TILE("Automations") }]);
 	say("side-view");
 	await click(LENS);
-	await quiet(500); await shot("lens"); hold(500);
+	await quiet(500); await shot("lens"); hold(320);
 	await click({ sel: "[role=menuitemradio]", text: "^Conversations" });
-	await quiet(); hold(120);
+	await quiet(); hold(80);
 	// (The menu stays open when something is picked in it.)
 	note("act", { do: "key", key: "Escape" });
 	await page.keyboard.press("Escape");
-	await quiet(500); hold(300);
+	await quiet(500); hold(180);
 	say("side-agent");
 	await click(AGENTS);
-	await quiet(500); await shot("agents"); hold(500);
+	await quiet(500); await shot("agents"); hold(320);
 	await click({ sel: "[data-slot=agent-option][data-agent=designer]" });
-	await quiet(); await shot("picked"); hold(700);
+	await quiet(); await shot("picked"); hold(450);
 	await click(AGENTS);
 	await quiet(500);
 	await click({ sel: "[data-slot=agent-option]", text: "^All agents" });
-	await quiet(); hold(500);
+	await quiet(); hold(350);
 
 	// A zone of the side bar, made by dropping a conversation, named, and given one of another agent's.
 	await checkpoint("zone", [{ do: "click", ...SIDE }]);
-	say("zone"); hold(250);
+	say("zone"); hold(120);
 	await drag(ROW("sphotosho"), { sel: "[data-section=new-zone]" });
-	await quiet(); hold(250);
+	await quiet(); hold(160);
 	say("zone-name");
 	await click({ sel: `${NEW_ZONE.sel} [data-slot=sidebar-group-label]` }, { twice: true });
 	const NAME = { sel: "[data-field=rename-zone]" };
@@ -1008,31 +1008,31 @@ async function layout() {
 	await page.fill(NAME.sel, "Launch week");
 	note("act", { do: "key", key: "Enter" });
 	await page.keyboard.press("Enter");
-	await quiet(); hold(300);
+	await quiet(); hold(180);
 	say("zone-more");
 	await sleep(2500);
 	await drag(ROW("slaunchpo"), NEW_ZONE);
-	await quiet(); await shot("zone-two"); hold(900);
+	await quiet(); await shot("zone-two"); hold(650);
 
 	// Two more conversations beside the first, each let go at an edge.
 	await checkpoint("split", [{ do: "click", ...SIDE }]);
 	say("split");
 	await click(ROW("slaunchpo"));
-	await quiet(); hold(200);
+	await quiet(); hold(120);
 	await drag(TAB("slaunchpo"), TO("slaunchpo", [0.94, 0.5]).to);
-	await quiet(); await shot("split-right"); hold(550);
+	await quiet(); await shot("split-right"); hold(350);
 	say("split-more");
 	await click(ROW("sphotosho"));
-	await quiet(); hold(200);
+	await quiet(); hold(120);
 	await drag(TAB("sphotosho"), TO("sphotosho", [0.5, 0.9], { last: true }).to);
-	await quiet(); await shot("split-down"); hold(900);
+	await quiet(); await shot("split-down"); hold(650);
 
 	// A tab let go outside the window has a window of its own.
 	await checkpoint("window", [{ do: "click", ...SIDE }, { do: "click", ...ROW("slaunchpo") }, { do: "drag", ...TO("slaunchpo", [0.94, 0.5]) }]);
-	say("window"); hold(250);
+	say("window"); hold(120);
 	await drag(TAB("slaunchpo"), { out: true });
 	rest();
-	await quiet(); await shot("torn"); hold(450);
+	await quiet(); await shot("torn"); hold(300);
 	end();
 }
 
@@ -1117,11 +1117,11 @@ async function machines() {
 	await sleep(9000);
 
 	await checkpoint("pair");
-	say("pair"); hold(1200);
+	say("pair"); hold(200);
 	await click(WHERE);
-	await quiet(); await shot("menu"); hold(900);
+	await quiet(); await shot("menu"); hold(350);
 	await click({ sel: "[role=menuitem]", text: "^Pair" });
-	await quiet(); await shot("settings"); hold(900);
+	await quiet(); await shot("settings"); hold(350);
 	const ADD = { sel: "[data-action=pair]" };
 	await click(ADD);
 	await quiet(500); await shot("add");
@@ -1130,41 +1130,41 @@ async function machines() {
 	if (KIND) { await click({ sel: "[role=menuitem]", text: "^Computer" }, { maybe: true }); await quiet(500); }
 	const LINK = { sel: "[data-slot=dialog-content] input" };
 	await page.waitForFunction(FIND, LINK, { timeout: 30_000 });
-	hold(500);
+	hold(180);
 	note("act", { do: "type", ...LINK, value: link });
 	await page.fill(LINK.sel, link);
-	await shot("link"); hold(500);
+	await shot("link"); hold(220);
 	await click({ sel: "[data-slot=dialog-content] button", text: "^Connect$" });
 	rest();
 	await page.waitForFunction(() => !document.querySelector("[data-slot=dialog-content]"), undefined, { timeout: 60_000 });
 	await page.waitForFunction(() => /Online|online|Connected/.test(document.querySelector("main")?.textContent ?? document.body.textContent), undefined, { timeout: 30_000 }).catch(() => {});
 	await quiet(900); await shot("paired");
-	say("pair-done"); hold(2400);
+	say("pair-done"); hold(1000);
 
 	const BACK = { sel: "[role=tab][data-active] [data-action=close]" };
 	await click(BACK);
 	await quiet(); await shot("back");
 	await checkpoint("switch");
 	await on(() => checkpoint("switch", THERE));
-	say("switch"); hold(700);
+	say("switch"); hold(200);
 	await click(WHERE);
-	await quiet(); await shot("where"); hold(1300);
+	await quiet(); await shot("where"); hold(450);
 	await click(STUDIO);
 	await page.waitForFunction(FIND, ROW, { timeout: 60_000 });
 	await quiet(900);
-	say("switch-done"); await shot("switched"); hold(900);
+	say("switch-done"); await shot("switched"); hold(400);
 	await click(ROW);
 	rest();
-	await quiet(900); hold(2200);
+	await quiet(900); hold(850);
 
 	await checkpoint("there", [{ do: "click", ...ROW }]);
 	await on(() => checkpoint("there", THERE));
-	say("there"); hold(500);
+	say("there"); hold(150);
 	await tell("run all the tests");
 	rest();
 	await said(/214 tests/);
 	await quiet(900); await shot("tested");
-	say("there-done"); hold(3400);
+	say("there-done"); hold(1300);
 	end();
 	await on(async () => { await quiet(900); await shot("studio-tested"); });
 	await page.evaluate(() => window.pine.use());
@@ -1198,19 +1198,19 @@ async function room() {
 	await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
 
 	await checkpoint("share", [{ do: "menu", command: "code-design" }, { do: "widen", steps: 1 }, { do: "click", ...INSPECTOR }]);
-	hold(300);
-	say("share"); hold(700);
+	hold(100);
+	say("share"); hold(200);
 	await click({ sel: "[data-action=share-live]" });
-	await quiet(); await shot("share"); hold(900);
+	await quiet(); await shot("share"); hold(350);
 	await click({ sel: "[data-slot=popover-content] button", text: "Copy chat link" });
 	rest();
 	await quiet(); await shot("shared");
 	const { link } = R.findLast((e) => e.k === "invoke" && e.a?.[1] === "/shares/invite").r.data;
-	hold(500);
+	hold(200);
 	await page.keyboard.press("Escape");
 	note("act", { do: "key", key: "Escape" });
 	// (The page shows how the link comes to Ana.)
-	say("share-sent"); hold(3200);
+	say("share-sent"); hold(1400);
 	const joined = await ana("POST", "/shares/remote/redeem", { link, displayName: "Ana" });
 	await quiet();
 	await as(async () => {
@@ -1222,10 +1222,10 @@ async function room() {
 		await checkpoint("share", ENTER);
 	});
 	say("share-join");
-	await quiet(); await shot("joined"); hold(1200);
+	await quiet(); await shot("joined"); hold(450);
 	const ANA_COMPOSER = { sel: "[data-slot=live-share-tab] textarea" };
 	const anaTell = async (text) => {
-		const ms = Math.min(3400, 1400 + Math.min(text.length, 32) * 42);
+		const ms = Math.min(2000, 950 + Math.min(text.length, 28) * 26);
 		await as(async () => {
 			await page.waitForFunction(FIND, ANA_COMPOSER, { timeout: 30_000 });
 			note("act", { do: "type", ...ANA_COMPOSER, value: text });
@@ -1241,25 +1241,25 @@ async function room() {
 		});
 	};
 	await anaTell("Lovely! What do customers ask about it? I'll ask my agent.");
-	await quiet(900); hold(1900);
+	await quiet(900); hold(650);
 	await checkpoint("agents", [{ do: "menu", command: "code-design" }, { do: "widen", steps: 1 }, { do: "click", ...INSPECTOR }]);
 	await as(() => checkpoint("agents", ENTER));
-	say("room-ask"); hold(400);
+	say("room-ask"); hold(150);
 	await anaTell("@support what do customers ask?");
 	await said(/in the dishwasher/);
-	await quiet(900); await shot("support"); hold(2200);
+	await quiet(900); await shot("support"); hold(900);
 	say("room-tell");
 	await tell("@main put that above the button");
 	rest();
 	await said(/right above the button/);
-	await quiet(900); await shot("wash"); hold(2400);
+	await quiet(900); await shot("wash"); hold(950);
 	say("room-more");
 	await anaTell("Love it. Can the photo be bigger?");
-	await quiet(700); hold(1500);
+	await quiet(700); hold(500);
 	await tell("@main make the photo bigger");
 	rest();
 	await said(/photo is taller/);
-	await quiet(900); await shot("photo"); say("room-done"); hold(3400);
+	await quiet(900); await shot("photo"); say("room-done"); hold(1400);
 	end();
 }
 
@@ -1288,40 +1288,40 @@ async function hero() {
 
 	await open("shop-mail");
 	await checkpoint("now-mail");
-	say("mail"); hold(300);
+	say("mail"); hold(150);
 	await happens("shop-mail");
 	await sleep(1500);
 	say("mail-work");
 	await said(/Shall I send it/);
-	await quiet(700); await shot("mail"); hold(3400);
+	await quiet(700); await shot("mail"); hold(1200);
 	say("mail-yes");
 	await tell("yes, send it");
 	rest();
 	await said(/Lena knows/);
 	await quiet(700); await shot("mail-sent");
-	say("mail-done"); hold(3400);
+	say("mail-done"); hold(1400);
 
 	note("mark", { fresh: "now-builds" });
 	await open("builds");
 	await checkpoint("now-builds");
-	say("build"); hold(300);
+	say("build"); hold(150);
 	await happens("builds");
 	await sleep(1500);
 	say("build-work");
 	await said(/Shall I push it/);
-	await quiet(700); hold(1900);
+	await quiet(700); hold(800);
 	say("build-diff");
 	await menu("code-changes", { wide: 1 });
 	await sees(`${PANEL} [role=option]`);
-	await quiet(); hold(500);
+	await quiet(); hold(250);
 	await click({ sel: `${PANEL} [role=option]`, text: "cart\\.test" });
 	rest();
-	await quiet(900); await shot("builds"); hold(2600);
+	await quiet(900); await shot("builds"); hold(1000);
 	await tell("push it");
 	rest();
 	await said(/fix is in main/);
 	await quiet(700); await shot("pushed");
-	say("build-done"); hold(3600);
+	say("build-done"); hold(1400);
 	end();
 }
 
@@ -1340,33 +1340,33 @@ async function code() {
 
 	// A worktree of its own for the conversation, and Apple Pay in it, committed on its branch.
 	await checkpoint("worktree");
-	say("tree"); hold(900);
+	say("tree"); hold(200);
 	await click({ sel: "[data-control=checkout]" });
 	await quiet();
-	hold(1000);
+	hold(350);
 	await click({ sel: "[data-action=make-worktree]" });
 	await sees("[data-control=checkout][data-mode=worktree]");
 	await quiet();
-	hold(900);
+	hold(300);
 	await tell("add Apple Pay");
 	say("tree-work");
 	rest();
 	await said(/committed on its branch/);
 	await quiet(); await shot("applepay");
-	hold(1500);
+	hold(700);
 
 	// What the branch changed, file by file, beside the conversation.
 	await checkpoint("changes");
 	say("diff");
 	await menu("code-changes", { wide: 1 });
 	await sees(`${PANEL} [data-slot=toggle-group-item]`);
-	await quiet(); hold(400);
+	await quiet(); hold(200);
 	await click(BASE_OF);
-	await quiet(); hold(500);
+	await quiet(); hold(220);
 	await click({ sel: `${PANEL} [role=option]`, text: "checkout\\.tsx" });
 	rest();
 	await quiet(); await shot("diff");
-	hold(3000);
+	hold(1200);
 
 	// A goal: the agent keeps a list of steps and goes on, round after round, until the goal is reached.
 	await checkpoint("steps", [...OPEN, { do: "widen", steps: 1 }]);
@@ -1383,19 +1383,19 @@ async function code() {
 	say("goal-again");
 	await page.waitForFunction(() => /goal · met/.test(document.querySelector("[data-slot=message-scroller-content]")?.textContent ?? ""), undefined, { timeout: 90_000 });
 	await quiet(); await shot("met");
-	say("goal-met"); hold(2800);
+	say("goal-met"); hold(1200);
 
 	// The branch goes back into main, from the menu under the conversation.
 	await checkpoint("merge", [...OPEN, { do: "widen", steps: 1 }]);
-	say("merge"); hold(700);
+	say("merge"); hold(200);
 	await click({ sel: "[data-control=checkout]" });
 	await sees("[data-action=worktree-merge]");
 	await quiet(); await shot("menu");
-	hold(1200);
+	hold(450);
 	await click({ sel: "[data-action=worktree-merge]" });
 	rest();
 	await quiet(900); await shot("merged");
-	say("merge-done"); hold(3200);
+	say("merge-done"); hold(1200);
 	end();
 }
 
@@ -1416,14 +1416,14 @@ async function phone() {
 	await quiet(900); await shot("question");
 	// (The page around shows the locked phone first, and the message on it.)
 	await checkpoint("alarm");
-	say("ask"); hold(2600);
+	say("ask"); hold(750);
 	await click(ANSWER);
-	hold(500);
+	hold(220);
 	await click({ sel: "[data-slot=composer-dock] button, [data-slot=questionnaire] button, button", text: "^Send$" });
 	rest();
 	await said(/no order was lost/);
 	await quiet(900); await shot("answered");
-	say("ask-done"); hold(4200);
+	say("ask-done"); hold(1600);
 	end();
 }
 
@@ -1439,7 +1439,7 @@ async function design() {
 	await quiet();
 
 	await checkpoint("draw", VIEW);
-	say("draw"); hold(500);
+	say("draw"); hold(150);
 	await tell("design the launch of the mug: a page for phones, and a poster");
 	say("draw-work");
 	rest();
@@ -1452,10 +1452,10 @@ async function design() {
 	await widen(3, false);
 	await said(/pin a note and I will/);
 	await quiet(900);
-	hold(2600);
+	hold(1100);
 
 	await checkpoint("pin", [...VIEW, { do: "menu", command: "code-design" }, { do: "widen", steps: 3 }]);
-	say("pin"); hold(500);
+	say("pin"); hold(150);
 	await click({ sel: `${PANEL} [aria-label=Annotate]` });
 	await clickAt({ sel: "[data-frame-file='poster.html']" }, [0.2, 0.068]);
 	const NOTE = { sel: "textarea[aria-label='Pin note']" };
@@ -1467,7 +1467,7 @@ async function design() {
 	rest();
 	await said(/fills the width/);
 	await quiet(900); await shot("pinned");
-	say("pin-done"); hold(3800);
+	say("pin-done"); hold(1500);
 	end();
 }
 
@@ -1486,12 +1486,12 @@ async function events() {
 		await page.reload();
 		await sees(`[data-slot=tab][data-active] >> text=${e.agent}`, 60_000);
 		await checkpoint(`ev-${e.key}`);
-		hold(250);
+		hold(80);
 		if (e.yours) {
 			// The owner hands over a device's protocol, as a file.
 			note("act", { do: "attach", sel: "input[type=file]", name: "protocol.pdf", type: "application/pdf", content: PROTOCOL_PDF });
 			await page.locator("input[type=file]").first().setInputFiles(path.join(BASE, "Documents", "protocol.pdf"));
-			await sleep(800); hold(900);
+			await sleep(800); hold(350);
 			await tell("this is the protocol of our heat pump. can you make an event source for it?");
 			await said(/too cold/);
 		} else {
@@ -1506,7 +1506,7 @@ async function events() {
 			await said(new RegExp(last.replace(/\*\*|`/g, "").slice(0, 24).replace(/[?.*+()[\]|$^]/g, "\\$&")));
 		}
 		await quiet(); await shot(e.key);
-		say("done"); hold(4200);
+		say("done"); hold(1600);
 		end();
 		console.log(`  ${e.key}`);
 	}
@@ -1519,12 +1519,12 @@ async function away(name, session, prompt, answer) {
 	await sees("[data-slot=tab][data-active] >> text=main", 60_000);
 	await quiet();
 	await checkpoint(name);
-	say(name); hold(500);
+	say(name); hold(150);
 	await tell(prompt);
 	rest();
 	await said(answer);
 	await quiet(900); await shot("done");
-	say(`${name}-done`); hold(3400);
+	say(`${name}-done`); hold(1400);
 	end();
 }
 const browser = () => away("browse", "checkout", "test our checkout, with the coupon SPRING10", /so I cancelled it/);
@@ -1561,7 +1561,7 @@ async function swarm() {
 	await quiet();
 
 	await checkpoint("swarm", VIEW);
-	say("swarm"); hold(500);
+	say("swarm"); hold(150);
 	await tell(`/swarm ${SWARM_JOB}`);
 	rest();
 	// The lead looks, then hands the job out: the sub-agents start.
@@ -1582,7 +1582,7 @@ async function swarm() {
 	say("swarm-check");
 	await said(/answer was checked/, 90_000);
 	await quiet();
-	say("swarm-done"); hold(3400);
+	say("swarm-done"); hold(1400);
 	end();
 }
 

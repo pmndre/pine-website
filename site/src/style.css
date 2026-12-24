@@ -101,11 +101,21 @@ h3 { font-size: 17px; line-height: 1.5; font-weight: 640; letter-spacing: -0.01e
 
 /* (On a low screen the window moves up, so that what happens in it can be seen.) */
 .hero { padding-top: clamp(28px, min(5.5vw, 4.4vh), 80px); }
-.hero-row { display: flex; align-items: end; justify-content: space-between; gap: 28px var(--gap); margin: clamp(20px, min(2.6vw, 3vh), 36px) 0 clamp(28px, min(4.4vw, 3.6vh), 60px); }
+.hero-row { display: flex; align-items: end; justify-content: space-between; gap: 28px var(--gap); margin: clamp(20px, min(2.6vw, 3vh), 36px) 0 clamp(24px, min(3.4vw, 3vh), 44px); }
+.hero-bar { display: flex; align-items: center; gap: 16px 32px; margin-bottom: 20px; }
+.hero-bar .steps { flex: 1; min-width: 0; margin-bottom: 0; }
+.modes { display: inline-flex; flex: none; gap: 2px; padding: 4px; border-radius: 10px; background: var(--soft); }
+.modes button { padding: 7px 14px; border-radius: 7px; font-size: 15px; line-height: 20px; font-weight: 540; color: var(--muted); white-space: nowrap; transition: color 0.15s, background 0.15s, box-shadow 0.15s; }
+.modes button:hover { color: var(--ink); }
+.modes [aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(19 21 28 / 0.08); }
 .actions { display: flex; flex: none; gap: 12px; }
 section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 .head { display: grid; grid-template-columns: 7fr 5fr; align-items: end; gap: 20px var(--gap); margin-bottom: clamp(32px, 3.6vw, 48px); }
 .head > p { color: var(--muted); max-width: 30em; text-wrap: pretty; }
+@media (max-width: 959px) {
+	.hero-bar { flex-direction: column; align-items: stretch; gap: 12px; }
+	.modes { align-self: start; }
+}
 @media (max-width: 859px) {
 	.hero-row { flex-direction: column; align-items: start; }
 	.actions { max-width: 100%; flex-wrap: wrap; }
@@ -123,7 +133,7 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 .paused .steps .on::after, .paused.steps .on::after { animation-play-state: paused; }
 /* What happens in the window at the moment. */
 .say { display: grid; min-height: 30px; margin-bottom: 20px; font-size: 20px; line-height: 30px; letter-spacing: -0.01em; color: var(--ink); }
-.steps + .say { margin-top: -4px; }
+.steps + .say, .hero-bar + .say { margin-top: -4px; }
 .say span { grid-area: 1 / 1; text-wrap: balance; animation: say 0.45s var(--ease) both; }
 .say .off { animation: say 0.22s ease-in reverse both; }
 @keyframes say { from { opacity: 0; transform: translateY(8px); } }
@@ -352,6 +362,7 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 .notice i { width: 48px; height: 48px; background: var(--soft); }
 /* (When it is done the card says so: it takes the place of the one that said what happened.) */
 .notice:has([data-for$=":done"].on) > :not([data-for$=":done"]) { visibility: hidden; opacity: 0; }
+.notice em { font: 0.92em var(--mono); }
 
 @media (max-width: 859px) {
 	/* (On a narrow screen a machine is larger than the page, and shows where something happens.) */

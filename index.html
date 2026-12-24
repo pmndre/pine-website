@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-BII4cxwT.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-PcZDvdz-.css">
+  <script type="module" crossorigin src="/assets/index-4aud_2R0.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-DT8izmH3.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,8 +18,6 @@
 	<a class="logo" href="/" aria-label="Pine"><svg viewBox="0 0 800 800" aria-hidden="true"><use href="#logo"/></svg></a>
 	<nav aria-label="Page">
 		<a class="wide" href="#events">Events</a>
-		<a class="wide" href="#layout">Layout</a>
-		<a class="wide" href="#code">Code</a>
 		<a class="wide" href="#computer">Computer use</a>
 		<a class="wide" href="#design">Design</a>
 		<a class="wide" href="#machines">Pairing</a>
@@ -37,6 +35,27 @@
 		<p class="lead">Local agents running in a background daemon. Chat, code, and design when the app is open, or close it and let events wake them.</p>
 		<p class="actions"><a class="btn" href="#install" data-dl-hero>Download Pine</a><a class="btn quiet" href="https://github.com/pmndre/pine">Source code</a></p>
 	</div>
+	<div class="hero-bar rise">
+		<div class="modes" role="tablist" aria-label="Feature demos">
+			<button type="button" role="tab" data-mode="hero" aria-selected="true">Background</button>
+			<button type="button" role="tab" data-mode="layout" aria-selected="false">Workspace</button>
+			<button type="button" role="tab" data-mode="code swarm" aria-selected="false">Code &amp; swarms</button>
+		</div>
+		<div class="steps" role="group" aria-label="Recording chapters">
+			<button type="button" data-show="now-mail" data-in="hero">Email reply</button>
+			<button type="button" data-show="now-builds" data-in="hero">CI auto-fix</button>
+			<button type="button" data-show="layout:rail" data-in="layout" hidden>Rail</button>
+			<button type="button" data-show="layout:sidebar" data-in="layout" hidden>Sidebar</button>
+			<button type="button" data-show="layout:zone" data-in="layout" hidden>Zones</button>
+			<button type="button" data-show="layout:split" data-in="layout" hidden>Splits</button>
+			<button type="button" data-show="layout:window" data-in="layout" hidden>Pop-out window</button>
+			<button type="button" data-show="code:worktree" data-in="code swarm" hidden>Worktree</button>
+			<button type="button" data-show="code:changes" data-in="code swarm" hidden>Diff</button>
+			<button type="button" data-show="code:steps code:goal" data-in="code swarm" hidden>Goal</button>
+			<button type="button" data-show="code:merge" data-in="code swarm" hidden>Merge</button>
+			<button type="button" data-show="swarm:swarm swarm:overview swarm:board swarm:check" data-in="code swarm" hidden>Swarm</button>
+		</div>
+	</div>
 	<p class="say rise" data-say></p>
 	<div class="stage rise">
 		<div class="cards notice" aria-hidden="true">
@@ -44,8 +63,21 @@
 			<div data-for="now-mail:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Reply sent</b>Replacement scheduled for Saturday</p></div>
 			<div data-for="now-builds"><i class="bad"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><p><b>Build #812 failed</b>main · <em>test</em> step</p></div>
 			<div data-for="now-builds:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Build #813 passed</b>main · 5/5 tests green</p></div>
+			<div data-for="layout:rail"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></i><p><b>Favorites rail</b>Pin agents, folders, and views</p></div>
+			<div data-for="layout:sidebar"><i><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></i><p><b>Sidebar filters</b>Switch views or narrow to one agent</p></div>
+			<div data-for="layout:zone"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg></i><p><b>Sidebar zones</b>Group threads across agents</p></div>
+			<div data-for="layout:split"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M12 12h9"/></svg></i><p><b>Split panes</b>Drag a tab to an edge</p></div>
+			<div data-for="layout:window"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="11" rx="2"/><path d="M10 19h9a2 2 0 0 0 2-2V9"/></svg></i><p><b>Pop-out windows</b>Tear a tab out, dock it back</p></div>
+			<div data-for="code:worktree"><i><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="9.5" r="2.3"/><path d="M6 8v8M18 11.8V14a4 4 0 0 1-4 4H8.3"/></svg></i><p><b>Git worktree</b>Isolated branch, clean checkout</p></div>
+			<div data-for="code:changes"><i><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13h6M12 10v6"/></svg></i><p><b>Inline diffs</b>Review branch changes file by file</p></div>
+			<div data-for="code:steps code:goal"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></i><p><b><em>/goal</em> loop</b>Iterates until the tests pass</p></div>
+			<div data-for="code:goal:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Goal met</b>Coupon fixed · all tests pass</p></div>
+			<div data-for="code:merge"><i><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/><path d="M6 8v8M18 16v-5a4 4 0 0 0-4-4h-3"/></svg></i><p><b>One-click merge</b>Merge the worktree branch into main</p></div>
+			<div data-for="code:merge:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Merged into main</b>Worktree branch merged</p></div>
+			<div data-for="swarm:swarm swarm:overview swarm:board swarm:check"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i><p><b><em>/swarm</em> · 12 sub-agents</b>Translating into 13 languages</p></div>
+			<div data-for="swarm:check:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>13 languages verified</b>Checked by an independent reviewer</p></div>
 		</div>
-		<div class="shot" style="--w: 1280; --h: 760; --wp: 540; --hp: 760" data-reel="hero" data-at="now-mail now-builds"></div>
+		<div class="shot" style="--w: 1280; --h: 720; --wp: 540; --hp: 760; --ws: 540" data-reel="hero" data-chain="hero layout code swarm" data-torn="slaunchpo"></div>
 	</div>
 </section>
 
@@ -98,38 +130,6 @@
 			<li>Stream</li><li>Command</li><li>Presence</li><li>System</li>
 		</ul>
 	</div>
-</section>
-
-<section class="wrap" id="layout" aria-labelledby="layout-h">
-	<div class="head">
-		<h2 id="layout-h">Composable workspace</h2>
-		<p>Pin agents, folders, and views to the rail, group active threads into sidebar zones, split panes, or tear tabs out into floating windows.</p>
-	</div>
-	<div class="steps" role="group" aria-label="Recording chapters">
-		<button type="button" data-show="rail">Rail</button>
-		<button type="button" data-show="sidebar">Sidebar</button>
-		<button type="button" data-show="zone">Zones</button>
-		<button type="button" data-show="split">Splits</button>
-		<button type="button" data-show="window">Pop-out window</button>
-	</div>
-	<p class="say" data-say></p>
-	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="layout" data-torn="slaunchpo"></div>
-</section>
-
-<section class="wrap" id="code" aria-labelledby="code-h">
-	<div class="head">
-		<h2 id="code-h">Worktrees, goals,<br>and swarms</h2>
-		<p>Git worktrees, inline diffs, and toolbar merges built in. Run <code>/goal</code> to loop until tests pass, or <code>/swarm</code> to split big tasks across parallel sub-agents.</p>
-	</div>
-	<div class="steps" role="group" aria-label="Recording chapters">
-		<button type="button" data-show="worktree">Worktree</button>
-		<button type="button" data-show="changes">Diff</button>
-		<button type="button" data-show="steps goal">Goal</button>
-		<button type="button" data-show="merge">Merge</button>
-		<button type="button" data-show="swarm:swarm swarm:overview swarm:board swarm:check">Swarm</button>
-	</div>
-	<p class="say" data-say></p>
-	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="code" data-then="swarm"></div>
 </section>
 
 <section class="wrap" id="computer" aria-labelledby="computer-h">
