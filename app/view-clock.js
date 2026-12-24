@@ -6,14 +6,25 @@
 // from then on. Nothing else is said, and the frame answers nothing: the view itself is the app's own.
 (() => {
 	const RealDate = Date;
-	let offset = 0;
+	let base = RealDate.now(), at = RealDate.now(), synced = false;
+	const now = () => Math.round(base + (RealDate.now() - at));
 	class ReelDate extends RealDate {
-		constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + offset); }
-		static now() { return Math.round(RealDate.now() + offset); }
+		constructor(...a) { if (a.length) super(...a); else super(now()); }
+		static now() { return now(); }
 	}
 	window.Date = ReelDate;
 	addEventListener("message", (e) => {
-		if (e.source === window.parent && typeof e.data?.reelNow === "number") offset = e.data.reelNow - RealDate.now();
+		if (e.source !== window.parent || typeof e.data?.reelNow !== "number") return;
+		const cur = now(), target = Math.round(e.data.reelNow);
+		// Sync on first message, whenever the recording jumps ahead, or on a large seek (>5 s).
+		// Never pull Date.now() slightly backward between ticks: overview.ts computes
+		// dt = Math.min(100, now - before) without clamping >= 0, so a negative dt makes
+		// 1 - exp(-dt / tau) go negative and shakes the camera and cards uncontrollably.
+		if (!synced || target > cur || cur - target > 5000) {
+			synced = true;
+			base = target;
+			at = RealDate.now();
+		}
 	});
 
 	// A page that is not laid out yet has no size, and a view that draws then into a canvas of its size draws from one
