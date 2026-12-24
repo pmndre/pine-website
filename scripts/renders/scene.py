@@ -224,11 +224,11 @@ if name == "laptop":
 elif name == "pair":
     drop(phone)
     twin = copy(mac)
-    screens["laptop"] = place(mac, -0.205, 0, math.radians(6), -20)
-    screens["other"] = place(twin, 0.205, 0, math.radians(-6), -20)
+    screens["laptop"] = place(mac, -0.200, -0.065, math.radians(10), -20)
+    screens["other"] = place(twin, 0.205, 0.055, math.radians(-8), -20)
     black(mac)
     silver(twin)
-    camera((0, -1.65, 2.05), (0, 0.015, 0.044), 81, 11, 2600, 1340, (0, 0.06, 0.08))
+    camera((0.01, -1.65, 2.05), (0.005, 0.005, 0.042), 77, 9, 2600, 1440, (0, 0.04, 0.08))
 else:
     drop(mac)
     # (On its back it rests on the edge of its cameras: the top is a little higher.)
