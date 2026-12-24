@@ -25,7 +25,7 @@ type Corners = [number, number][];
 const GLASS: Record<string, Record<string, Corners>> = {
 	laptop: {"laptop": [[0.24563, 0.06986], [0.89726, 0.08201], [0.88395, 0.71438], [0.22737, 0.68507]]},
 	pair: {"laptop": [[0.06945, 0.05717], [0.46148, 0.04929], [0.4662, 0.66584], [0.07187, 0.68051]], "other": [[0.53853, 0.04929], [0.93056, 0.05717], [0.92813, 0.68051], [0.5338, 0.66584]]},
-	phone: {"phone": [[0.2639, 0.07741], [0.69205, 0.0764], [0.69084, 0.84822], [0.26536, 0.83868]]},
+	phone: {"phone": [[0.47499, 0.04059], [0.84485, 0.14981], [0.55275, 0.85498], [0.1641, 0.73191]]},
 };
 /** The matrix that lays a page of w x h on four corners, given in pixels. */
 function lay(w: number, h: number, [a, b, c, d]: Corners): string {
@@ -206,6 +206,8 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	const beside = "beside" in shot.dataset ? { browser: new Browser(tween), computer: new Modeller(tween) } as Record<string, Browser | Modeller> : undefined;
 	let steps = 0;
 	for (const app of Object.values(beside ?? {})) screen!.append(app.el);
+	/** What Pine draws around the whole screen while it works another app (in the browser its tab has the border). */
+	const steer = beside && screen!.appendChild(Object.assign(document.createElement("div"), { className: "steer", innerHTML: "<p>Pine is using your computer</p>" }));
 
 	/**
 	 * Whose window stands beside this one: the owner's other computer, or a friend who joins the conversation. It plays
@@ -262,6 +264,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		mend();
 		steps = 0;
 		for (const app of Object.values(beside ?? {})) { app.reset(); if (app instanceof Modeller) void app.load(); }
+		steer?.classList.remove("on");
 		if (still.matches && !asked) (beside?.[story] as Modeller | undefined)?.finished?.();
 		stale = true;
 		look(false);
@@ -347,6 +350,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		} else if (said.type === "torn") void trip();
 		else if (said.type === "step") {
 			const app = beside?.[story];
+			steer?.classList.toggle("on", app instanceof Modeller);
 			if (app) void app.step(steps++).then(() => reel()?.stepped());
 			else reel()?.stepped();
 		} else if (said.type === "clock") {

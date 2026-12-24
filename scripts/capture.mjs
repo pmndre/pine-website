@@ -355,6 +355,9 @@ for (const script of Object.values(s)) for (const step of script) {
 s.post = [{ text: "Here is the launch post:\n\n> **The stoneware mug is here.**\n> Thrown by hand, glazed inside, bare clay at the foot. It holds 300 ml, and no two are alike.\n> In the shop from 4 January, €24.\n\nShort enough for every channel. Say the word and I schedule it for 9:00." }];
 s.faster = [{ text: "They load in **0.4 s** now, down from 2.1. Every photo is an AVIF in three sizes, and the phone takes the small one." }];
 s.shoot = [{ text: "The shoot takes half a day:\n\n| | |\n|---|---|\n| 9:00 | Window light, mug on stone |\n| 10:30 | Hands, steam, first coffee |\n| 12:00 | The whole shelf |\n\nBring the grey backdrop. It is overcast on **Friday**, which suits it." }];
+s.poster = [{ text: "The poster is ready: the mug on stone, one word over it, and the date at the foot." }];
+s.lena = [{ text: "Lena has her answer. A new mug goes out with **tomorrow's parcels**, and she keeps the old one." }];
+s.week = [{ text: "31 questions this week. Most asked if the mug goes **in the dishwasher**. It does, and the shop should say so." }];
 s.quiet = [{ text: "NO_REPLY" }];
 s.disk = [{ text: "**1.2 TB** of 4 TB. The renders of last month take 310 GB of it." }];
 s.train = [{ text: "Trained on 2,400 photos in 41 minutes. It tells the glazes apart in **97%** of them now." }];
@@ -391,7 +394,7 @@ const MEANS = [
 	[/make the photo bigger$/, "pagePhoto"], [/put that above the button$/, "pageWash"],
 	[/^\[Shared room[^\n]*you \(support\) were directly/, "roomAna"], [/^\[Shared room/, "quiet"],
 	[/^how much disk is left/, "disk"], [/^train the model/, "train"], [/^back up the photo/, "backup"], [/^build the mug page/, "mugpage"], [/^make a page for the mug/, "pageBuild"], [/^run all the tests/, "tests"],
-	[/^write the launch post/, "post"], [/^plan the photo shoot/, "shoot"], [/^make the images load faster/, "faster"],
+	[/^write the launch post/, "post"], [/^plan the photo shoot/, "shoot"], [/^make the poster/, "poster"], [/^answer Lena/, "lena"], [/^what did customers ask/, "week"], [/^make the images load faster/, "faster"],
 	[/"uptime" \(/, "alarm"],
 	[/^Check the answer below before the one who asked for it relies on it/, "swarmCheck"],
 	[/^translate the shop into 12 languages/, "lead"],
@@ -462,6 +465,8 @@ const routeOf = (e) => {
 	if (e.talks) return { ...base, prompt: "{{payload.text}}", label: `${e.key}: {{payload.name}}`, preface: `[Your owner wrote this to you through "${e.key}" (${what}). Your answer is sent back there, so write it for that reader.]` };
 	return { ...base, whole: true, preface: `[You are subscribed to the event source "${e.key}" (${what}), and it has just reported the event below. Act on it as your instructions say. If nothing needs doing, say so in one line.]`, taint: `an event from the source "${e.key}"` };
 };
+/** The arrangement story has more than one agent: pinning and picking them is what it shows. */
+const CREW = [["designer", "Photos, posters, pages", "#c99be0"], ["support", "Answers the shop's mail", "#5bb7d5"]];
 let apiPort = 0;
 async function pineHome() {
 	apiPort = await freePort();
@@ -478,7 +483,7 @@ async function pineHome() {
 		},
 		routes: [...EVENTS.filter((e) => e.payload !== undefined), UPTIME].map(routeOf),
 	}, null, 2));
-	for (const [id, description, color] of [["main", "Your main agent"]]) {
+	for (const [id, description, color] of [["main", "Your main agent"], ...(story === "layout" ? CREW : [])]) {
 		write(path.join(home, "agents", id, "agent.json"), JSON.stringify({ description, ...(color ? { color } : {}) }));
 		write(path.join(home, "agents", id, "workspace", "AGENTS.md"), `${description}.\n`);
 	}
@@ -855,9 +860,9 @@ async function failed(e) {
 // ---- the stories -------------------------------------------------------------------------------------
 
 /** Something said to the agent behind the window, in a conversation of its own (`session`), and answered. */
-async function seeded(session, prompt, folder) {
-	if (folder) await api("POST", "/agents/main/folder", { session, folder });
-	const r = await api("POST", "/agents/main/prompt", { prompt, session, wait: true, via: "app" });
+async function seeded(session, prompt, folder, agent = "main") {
+	if (folder) await api("POST", `/agents/${agent}/folder`, { session, folder });
+	const r = await api("POST", `/agents/${agent}/prompt`, { prompt, session, wait: true, via: "app" });
 	if (r.status && r.status >= 400) throw new Error(`prompt: ${JSON.stringify(r)}`);
 }
 
@@ -869,15 +874,19 @@ async function layout() {
 	const TILE = (name) => ({ sel: `[data-slot=favorites-rail] button[aria-label^="${name}"], aside button[aria-label^="${name}"]` });
 	const ZONE = { sel: "[data-section^='zone:']" };
 	const TO = (session, at, more = {}) => ({ ...TAB(session), to: { sel: "[data-slot=drop-zones]", at, ...more } });
-	await seeded("scheckout", "build the checkout page", shop);
-	await seeded("sphotosho", "plan the photo shoot", photos);
-	await seeded("slaunchpo", "write the launch post", photos);
+	const LENS = { sel: "[data-slot=lens-bar]" }, AGENTS = { sel: "[data-slot=agent-picker]" };
+	await seeded("sweekasks", "what did customers ask this week?", undefined, "support");
+	await seeded("sposterxx", "make the poster for the launch", photos, "designer");
 	await seeded("sfasterim", "make the images load faster", shop);
+	await seeded("slenamail", "answer Lena, her mug arrived broken", undefined, "support");
+	await seeded("sphotosho", "plan the photo shoot", photos, "designer");
+	await seeded("slaunchpo", "write the launch post", photos);
+	await seeded("scheckout", "build the checkout page", shop);
 	await api("POST", "/ui/sidebar", { ...((await api("GET", "/ui/sidebar")).data?.sidebar ?? {}), favorites: [
 		{ id: "f-main", kind: "agent", agent: "main" },
+		{ id: "f-designer", kind: "agent", agent: "designer" },
+		{ id: "f-support", kind: "agent", agent: "support" },
 		{ id: "f-shop", kind: "folder", folder: shop, code: "SH", color: "#5bb7d5" },
-		{ id: "f-photos", kind: "folder", folder: photos, code: "LA", color: "#c99be0" },
-		{ id: "f-project", kind: "view", label: "By project", icon: "layers", lens: "all", group: ["folder"] },
 		{ id: "f-auto", kind: "view", label: "Automations", icon: "zap", lens: "automations" },
 	] });
 	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [{ agent: "main", session: "scheckout" }]);
@@ -885,15 +894,38 @@ async function layout() {
 	await sees("[role=tab][data-session=scheckout]", 60_000);
 	await quiet();
 
-	// The rail of favourites, and what a saved view does to the side bar.
+	// The rail: an agent, another one, a folder, a view. Each click changes what the side bar lists.
 	await checkpoint("rail");
-	hold(500);
+	hold(300);
 	await click(SIDE);
-	await quiet(); await shot("rail-on"); hold(500);
-	await click(TILE("By project"));
-	await quiet(); await shot("rail-view"); hold(1500);
+	await quiet(); await shot("rail-on"); hold(700);
+	await click(TILE("designer"));
+	await quiet(); await shot("rail-designer"); hold(1000);
+	await click(TILE("support"));
+	await quiet(); hold(1000);
+	await click(TILE("Automations"));
+	await quiet(); await shot("rail-automations"); hold(1500);
 
-	// A zone of the side bar, made by dropping a conversation, named, and given another one.
+	// The side bar's own two pickers: what it lists, and whose.
+	await checkpoint("sidebar", [{ do: "click", ...SIDE }, { do: "click", ...TILE("Automations") }]);
+	await click(LENS);
+	await quiet(500); await shot("lens"); hold(1000);
+	await click({ sel: "[role=menuitemradio]", text: "^Conversations" });
+	await quiet(); hold(300);
+	// (The menu stays open when something is picked in it.)
+	note("act", { do: "key", key: "Escape" });
+	await page.keyboard.press("Escape");
+	await quiet(500); hold(400);
+	await click(AGENTS);
+	await quiet(500); await shot("agents"); hold(1000);
+	await click({ sel: "[data-slot=agent-option][data-agent=designer]" });
+	await quiet(); await shot("picked"); hold(1200);
+	await click(AGENTS);
+	await quiet(500);
+	await click({ sel: "[data-slot=agent-option]", text: "^All agents" });
+	await quiet(); hold(900);
+
+	// A zone of the side bar, made by dropping a conversation, named, and given one of another agent's.
 	await checkpoint("zone", [{ do: "click", ...SIDE }]);
 	await drag(ROW("sphotosho"), { sel: "[data-section=new-zone]" });
 	await quiet(); hold(200);

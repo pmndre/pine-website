@@ -344,6 +344,7 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 @media (max-width: 859px) {
 	/* (On a narrow screen a machine is larger than the page, and shows where something happens.) */
 	[data-photo="laptop"] .lay { width: 172%; margin-left: -42%; }
+	[data-photo="phone"] .lay { width: 134%; margin-left: -17%; }
 	[data-photo="pair"] .lay { width: 215%; margin-left: -10%; transition: transform 0.9s var(--ease); }
 	[data-photo="pair"].there .lay { transform: translateX(-46.4%); }
 	.who p:last-child, .there .who p:first-child { display: none; }
@@ -366,6 +367,15 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 .agent b { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #25b892; opacity: 0; }
 .agent.click b { animation: ripple 0.5s ease-out; }
 .agent.click svg { animation: press 0.3s; }
+
+/* Pine's own sign that it has the screen: the border around all of it, and at the start what it means. */
+.steer { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; opacity: 0; transition: opacity 0.35s; pointer-events: none; box-shadow: inset 0 0 0 3px rgb(93 228 199 / 0.92), inset 0 0 0 7px rgb(93 228 199 / 0.36), inset 0 0 44px 4px rgb(93 228 199 / 0.42); }
+.steer.on { opacity: 1; }
+.steer p { position: relative; padding: 13px 26px 13px 48px; border-radius: 99px; background: rgb(244 251 249 / 0.96); color: #156b5a; font-size: 20px; line-height: 26px; font-weight: 640; box-shadow: 0 0 0 1px rgb(61 204 171 / 0.32), 0 8px 22px rgb(0 0 0 / 0.28); opacity: 0; }
+.steer p::before { content: ""; position: absolute; left: 26px; top: 21px; width: 10px; height: 10px; border-radius: 50%; background: #38c7a6; }
+.steer.on p { animation: steer 2.8s var(--ease) both; }
+.paused ~ * .steer p { animation-play-state: paused; }
+@keyframes steer { 0%, 100% { opacity: 0; transform: scale(0.96); } 9%, 88% { opacity: 1; transform: none; } }
 
 .web { background: #e9eaee; color: #1b1d26; }
 .web-tabs { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; }

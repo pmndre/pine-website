@@ -120,6 +120,55 @@
 		};
 	}
 
+	// The conversation keeps its newest line in view by going there at once, a whole row at a time. In the app a row
+	// comes every few seconds; here the waits are cut, rows come several a second, and the window would shake. So the
+	// view glides after the place the app sends it to. The app is told it is there already: it reckons with that.
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		const top = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
+		const glides = new Map();
+		/** How stiff the pull is (per second), and the longest way that is glided: what is farther is a place gone to. */
+		const PULL = 7, FAR = 420;
+		let frame = 0, was = 0;
+		const tick = (now) => {
+			const dt = Math.min(0.04, Math.max(0.001, (now - was) / 1000));
+			was = now;
+			for (const [el, g] of glides) {
+				if (!el.isConnected) { glides.delete(el); continue; }
+				// (The browser moves the view by itself when something above it grows, so that what is in it stays: from there on, then.)
+				const by = top.get.call(el) - g.put;
+				if (Math.abs(by) > 1.5) g.at += by;
+				// (A spring that does not swing. It keeps its speed when the place changes, so row after row is one movement.)
+				const x = g.at - g.to, v = (g.v + PULL * x) * dt, e = Math.exp(-PULL * dt);
+				g.at = g.to + (x + v) * e;
+				g.v = (g.v - PULL * v) * e;
+				const done = Math.abs(g.at - g.to) < 0.4 && Math.abs(g.v) < 4;
+				top.set.call(el, done ? g.to : g.at);
+				g.put = top.get.call(el);
+				if (done) glides.delete(el);
+				// (The content has become shorter: it is at its end.)
+				else if (g.put < g.at - 1.5) { g.at = g.put; g.v = Math.min(0, g.v); }
+			}
+			frame = glides.size ? requestAnimationFrame(tick) : 0;
+		};
+		Object.defineProperty(Element.prototype, "scrollTop", {
+			configurable: true, enumerable: true,
+			get() { return glides.get(this)?.to ?? top.get.call(this); },
+			set(to) {
+				if (this.dataset?.slot !== "message-scroller-viewport") return top.set.call(this, to);
+				const g = glides.get(this), at = g?.at ?? top.get.call(this);
+				if (this.hasAttribute("data-pending-scroll") || at < 1 && !g && to > FAR / 2 || Math.abs(to - at) > FAR) {
+					glides.delete(this);
+					return top.set.call(this, to);
+				}
+				if (g) g.to = to;
+				else glides.set(this, { at, to, v: 0, put: at });
+				if (!frame) (was = performance.now(), frame = requestAnimationFrame(tick));
+			},
+		});
+		// The visitor's own scrolling comes first.
+		for (const type of ["wheel", "touchstart", "pointerdown"]) addEventListener(type, (e) => { if (e.isTrusted) glides.clear(); }, { capture: true, passive: true });
+	}
+
 	// On a Mac the system draws the window's three buttons into the page's top left corner and tells the page how
 	// much room they take (env(titlebar-area-x), which the app's `pl-window-buttons` reads). The site draws them
 	// (site/src/style.css), and a browser has no such room to tell of, so it is said here.
@@ -621,9 +670,9 @@
 	// (Which pine the window uses is told where a story is about that.)
 	const SKIP = new Set(["pine:menu", "pine:focus", "pine:connection", ...(["machines", "studio"].includes(NAME) ? [] : ["pine:service"])]);
 	/** Stories that tell something in a few steps are given their time. */
-	const CALM = ["hero", "machines", "room"].includes(NAME);
+	const CALM = ["hero", "machines", "room", "layout"].includes(NAME);
 	/** The longest that nothing happens: a wait of the recording that was longer is cut to this. */
-	const LULL = CALM ? 900 : 420;
+	const LULL = CALM ? 900 : NAME === "code" ? 620 : 420;
 	/** The longest the hand waits before it moves: its way to the control is the moment an owner takes. */
 	const REACH = 200;
 	/** What stays on the screen to be read stays a little shorter than it was recorded with. */

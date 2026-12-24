@@ -59,11 +59,11 @@ under /Users/Shared while it runs. Run it again when the app changes, then build
 |---|---|
 | `hero` | The top of the page: a build fails and the agent fixes it, then the owner asks for a design |
 | `events` | Eight parts, one for each source on the page: an event arrives in a conversation, and the agent answers |
-| `layout` | The favourites rail, a zone in the side bar, two splits, and a tab let go outside the window |
+| `layout` | Three agents on the favourites rail, the side bar's view and agent pickers, a zone, two splits, and a tab let go outside the window |
 | `code` | One conversation: a worktree, its diff, a goal with its steps, the merge |
 | `swarm` | `/swarm` on the shop: 12 sub-agents translate it into 12 languages, and one that did none of it checks the answer. It plays after `code` in the same window |
 | `browser` | The agent buys a mug in the shop. The capture records only Pine's side: the shop is `site/src/apps.ts`, which does each step when the story reaches it |
-| `computer` | The agent models the mug in a 3D app, with the same division of work |
+| `computer` | The agent models the mug in a 3D app, with the same division of work. The green border and the pill are copies of the ones Pine draws around the screen (`.steer` in `site/src/style.css`) |
 | `design` | A page for phones and a poster on the canvas; the owner pins a note to the headline and the agent makes it bigger. The files are in `scripts/design/` |
 | `machines` | An agent on a paired machine runs the tests, and then the window switches over to that machine |
 | `studio` | The other machine's own window at that time. Recorded together with `machines`, and it keeps to that story's clock |

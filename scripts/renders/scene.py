@@ -66,8 +66,8 @@ OFF = glass()
 FAINT = 0.09
 
 
-def place(root, x, y, turn, lid=0.0):
-    """Stands a machine on the ground, its middle at x and y (metres). Gives back its screen."""
+def place(root, x, y, turn, lid=0.0, lying=None):
+    """Stands a machine on the ground, its middle at x and y (metres), or lays it on its back. Gives back its screen."""
     root.rotation_mode = "XYZ"
     root.location = (0, 0, 0)
     root.rotation_euler = (0 if root.name.startswith("Mac") else -math.pi / 2, 0, 0)
@@ -84,6 +84,9 @@ def place(root, x, y, turn, lid=0.0):
         best = max(((size_of(root, r, size), r) for r in ((0, 0, 0), (math.pi / 2, 0, 0), (-math.pi / 2, 0, 0))), key=lambda t: t[0])
         root.rotation_euler = best[1]
         bpy.context.view_layer.update()
+        if lying is not None:
+            root.matrix_world = Matrix.Rotation(math.radians(lying - 90), 4, "X") @ root.matrix_world
+            bpy.context.view_layer.update()
     pts = [o.matrix_world @ Vector(c) for o in parts if o.type == "MESH" and not o.hide_render for c in o.bound_box]
     mid = Vector(((min(p.x for p in pts) + max(p.x for p in pts)) / 2, (min(p.y for p in pts) + max(p.y for p in pts)) / 2, min(p.z for p in pts)))
     root.matrix_world = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Translation(-mid) @ root.matrix_world
@@ -196,9 +199,10 @@ elif name == "pair":
     camera((0, -2.6, 0.50), (0, 0, 0.100), 112, 11, 2600, 1060, (0, 0.05, 0.1))
 else:
     drop(mac)
-    screens["phone"] = place(phone, 0, 0, math.radians(-14))
+    # (On its back it rests on the edge of its cameras: the top is a little higher.)
+    screens["phone"] = place(phone, 0, 0, math.radians(-20), lying=1.6)
     black(phone)
-    camera((0.02, -1.2, 0.13), (0.002, 0, 0.066), 236, 11, 1200, 1500)
+    camera((0, -0.66, 1.0), (-0.002, -0.006, 0), 268, 11, 1360, 1360)
 light((-0.5, -0.35, 1.5), 0.8, 22)
 light((0.9, -1.1, 0.9), 1.4, 8)
 light((0.0, 1.0, 1.2), 1.0, 6)
