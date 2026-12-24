@@ -102,7 +102,7 @@ h3 { font-size: 17px; line-height: 1.5; font-weight: 640; letter-spacing: -0.01e
 /* (On a low screen the window moves up, so that what happens in it can be seen.) */
 .hero { padding-top: clamp(28px, min(5.5vw, 4.4vh), 80px); }
 .hero-row { display: flex; align-items: end; justify-content: space-between; gap: 28px var(--gap); margin: clamp(20px, min(2.6vw, 3vh), 36px) 0 clamp(24px, min(3.4vw, 3vh), 44px); }
-.hero-bar { display: flex; align-items: center; gap: 16px 32px; margin-bottom: 20px; }
+.hero-bar { display: flex; align-items: center; gap: 16px 32px; margin-bottom: 44px; }
 .hero-bar .steps { flex: 1; min-width: 0; margin-bottom: 0; }
 .modes { display: inline-flex; flex: none; gap: 2px; padding: 4px; border-radius: 10px; background: var(--soft); }
 .modes button { padding: 7px 14px; border-radius: 7px; font-size: 15px; line-height: 20px; font-weight: 540; color: var(--muted); white-space: nowrap; transition: color 0.15s, background 0.15s, box-shadow 0.15s; }

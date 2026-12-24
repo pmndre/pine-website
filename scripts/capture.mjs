@@ -191,7 +191,7 @@ const EVENTS = [
 	{ key: "yours", agent: "main", yours: true },
 ];
 // What the page lists, in its order.
-const LISTED = ["shop-mail", "slack", "github", "builds", "fridge", "front-door", "solar", "yours"];
+const LISTED = ["shop-mail", "slack", "github", "downloads", "fridge", "front-door", "solar", "yours"];
 EVENTS.splice(0, EVENTS.length, ...LISTED.map((key) => EVENTS.find((e) => e.key === key)));
 // The shop's own check, which rings on the phone (phone()).
 const UPTIME = { key: "uptime", type: "webhook", about: "the shop's uptime check", agent: "main", event: "down", payload: { check: "checkout", status: "failing", since: "14:09", failed: 12 } };
@@ -486,6 +486,7 @@ async function pineHome() {
 		limits: { maxConcurrentRuns: 24, maxSubagents: 12 }, mcp: { browser: { pine: "browser" } },
 		sources: {
 			github: { type: "webhook", open: true, description: "pull requests of example/shop" },
+			downloads: { type: "folder", dir: downloads, description: "files dropped in Downloads" },
 			fridge: { type: "http", url: `http://127.0.0.1:${pagePort}/fridge-3000`, match: "Price: ([0-9.,]+)", every: "1s", description: "the price of the Fridge 3000" },
 		},
 		routes: [...EVENTS.filter((e) => e.payload !== undefined), UPTIME].map(routeOf),
@@ -1468,7 +1469,7 @@ async function design() {
 
 /** Every source wakes an agent, each in a conversation of its own, whose tab is open when it happens. */
 async function events() {
-	for (const [agent, source] of [["main", "fridge"]]) {
+	for (const [agent, source] of [["main", "fridge"], ["main", "downloads"]]) {
 		const r = await api("POST", `/agents/${agent}/subscribe`, { source, session: source, throttle: "1s" });
 		if (r.status && r.status >= 400) throw new Error(`subscribe ${source}: ${JSON.stringify(r)}`);
 	}

@@ -388,7 +388,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			const parts = partsOf(m), rest = parts.slice(parts.indexOf(name) + 1);
 			if (on && ms && m.classList.contains("on") && parts.indexOf(was) >= 0 && parts.indexOf(was) < parts.indexOf(name)) continue;
 			if (on && ms) m.style.setProperty("--show-ms", `${Math.round(rest.reduce((sum, part) => sum + (each[part.split(":").pop()!] ?? 0), ms))}ms`);
-			if (on) { m.classList.remove("on"); void m.offsetWidth; }
+			if (on && !(apart && m.classList.contains("on") && was === name)) { m.classList.remove("on"); void m.offsetWidth; }
 			m.classList.toggle("on", on);
 			m.setAttribute("aria-pressed", String(on));
 		}
@@ -507,7 +507,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		const name = partsOf(m)[0];
 		m.addEventListener("click", () => go(name));
 		// A list of the sources: the one under the pointer plays, and stays while the pointer is on the list.
-		if (m.closest("[data-hover]")) m.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && (name !== at || !held)) { held = true; go(name); } });
+		if (m.closest("[data-hover]")) m.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { held = true; if (name !== at) go(name); } });
 	}
 	/** It goes on: with what was playing, or with what comes after it when that was over. */
 	const on = () => {

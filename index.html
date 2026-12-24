@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-4aud_2R0.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-DT8izmH3.css">
+  <script type="module" crossorigin src="/assets/index-C8uKh-II.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-etT0o6jR.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,7 +53,6 @@
 			<button type="button" data-show="swarm:swarm swarm:overview swarm:board swarm:check" data-in="code swarm" hidden>Swarm</button>
 		</div>
 	</div>
-	<p class="say rise" data-say></p>
 	<div class="stage rise">
 		<div class="cards notice" aria-hidden="true">
 			<div data-for="rail"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></i><p><b>Favorites rail</b>Pin agents, folders, and views</p></div>
@@ -83,9 +82,9 @@
 		<div class="list" role="group" aria-label="Event sources" data-hover>
 			<button type="button" data-show="ev-front-door">Front door camera</button>
 			<button type="button" data-show="ev-shop-mail">Incoming email</button>
+			<button type="button" data-show="ev-downloads">Watched folder</button>
 			<button type="button" data-show="ev-slack">Slack message</button>
 			<button type="button" data-show="ev-github">New pull request</button>
-			<button type="button" data-show="ev-builds">Failed CI build</button>
 			<button type="button" data-show="ev-fridge">Price drop</button>
 			<button type="button" data-show="ev-solar">Solar battery full</button>
 			<button type="button" data-show="ev-yours">Custom source</button>
@@ -93,9 +92,9 @@
 		<div class="heard">
 			<div class="cards" aria-hidden="true">
 				<div data-for="ev-shop-mail"><i class="photo"><img src="/media/broken.webp" alt=""></i><p><b>My mug arrived broken</b>Lena Brandt: handle snapped in transit. Can you send a replacement?</p><span>Mail</span></div>
+				<div data-for="ev-downloads"><i><svg viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></i><p><b>lease-renewal.txt</b>Dropped into ~/Downloads</p><span>Folder</span></div>
 				<div data-for="ev-slack"><i>M</i><p><b>maya in #deploys</b>checkout throwing 500s since the last deploy??</p><span>Slack</span></div>
 				<div data-for="ev-github"><i><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/><path d="M6 8v8M18 16v-5a4 4 0 0 0-4-4h-3m2.6-2.8L10.800 7l2.800 2.800"/></svg></i><p><b>PR #42 · Add coupon codes</b>ana opened a pull request on example/shop</p><span>GitHub</span></div>
-				<div data-for="ev-builds"><i class="bad"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><p><b>Build #812 failed</b>main · <em>test</em> step exited with code 1</p><span>CI</span></div>
 				<div data-for="ev-fridge"><i><svg viewBox="0 0 24 24"><path d="M4 12.500V4h8.500l7.500 7.500-8.500 8.500z"/><circle cx="8.500" cy="8.500" r="1"/></svg></i><p><b><s>&euro;549</s> &euro;479</b>Fridge 3000 dropped below target price</p><span>Web monitor</span></div>
 				<div data-for="ev-front-door"><i class="photo"><img src="/media/door.webp" alt=""></i><p><b>Front door</b>Motion detected · courier with parcel</p><span>Camera</span></div>
 				<div data-for="ev-solar"><i><svg viewBox="0 0 24 24"><rect x="3" y="7.500" width="16" height="9" rx="2"/><path d="M21.500 10.500v3"/><path class="full" d="M6 12h10"/></svg></i><p><b>Battery at 100%</b>Surplus power exporting to grid</p><span>Solar inverter</span></div>
@@ -105,9 +104,9 @@
 			<div class="cards after" aria-hidden="true">
 				<div data-for="ev-front-door:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Parcel dropped off</b>Unlocked the parcel box for the courier and sent a snapshot</p></div>
 				<div data-for="ev-shop-mail:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Replacement drafted</b>Reply queued for approval with a Saturday shipment</p></div>
+				<div data-for="ev-downloads:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Rent increase flagged</b>&euro;1,060.90/mo (+3%) · 3-month notice · sign by 15 Dec</p></div>
 				<div data-for="ev-slack:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Deploy rolled back</b>Reverted checkout to the previous release and updated #deploys</p></div>
 				<div data-for="ev-github:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Review posted</b>Flagged a discount edge case with a suggested patch</p></div>
-				<div data-for="ev-builds:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Build #813 passed</b>Patched the failing test and pushed to main</p></div>
 				<div data-for="ev-fridge:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Below &euro;500 limit</b>Ready to place the order once you approve</p></div>
 				<div data-for="ev-solar:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Surplus routed</b>Started the dishwasher and switched the EV charger on</p></div>
 				<div data-for="ev-yours:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Heat pump connected</b>Parsed the PDF spec and registered a new event source</p></div>
@@ -134,7 +133,6 @@
 		<button type="button" data-show="browse">Browser checkout test</button>
 		<button type="button" data-show="computer:model">3D modeling in Blender</button>
 	</div>
-	<p class="say" data-say></p>
 	<div class="photo-of" data-photo="laptop">
 		<div class="lay"><img src="/media/laptop.webp" srcset="/media/laptop-s.webp 1200w, /media/laptop.webp 2400w" sizes="(max-width: 859px) 180vw, 1200px" width="2400" height="1820" alt="A laptop with Pine and a second app side by side" loading="lazy">
 			<div class="screen mac" style="--pw: 1120; --ph: 726; --bar: 26" data-screen="laptop"><div class="shot" style="--w: 440; --h: 700" data-reel="browser" data-then="computer" data-at="browse" data-beside></div></div></div>
@@ -150,7 +148,6 @@
 		<button type="button" data-show="draw">Generate layouts</button>
 		<button type="button" data-show="pin">Pin feedback</button>
 	</div>
-	<p class="say" data-say></p>
 	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540; --xs: 520" data-reel="design" data-fixed></div>
 </section>
 
@@ -166,7 +163,6 @@
 		<button type="button" data-show="room:share">Share link</button>
 		<button type="button" data-show="room:agents">Co-edit</button>
 	</div>
-	<p class="say" data-say></p>
 	<div class="photo-of" data-photo="pair">
 		<div class="lay"><img src="/media/pair.webp" srcset="/media/pair-s.webp 1200w, /media/pair.webp 2600w" sizes="(max-width: 859px) 230vw, 1340px" width="2600" height="1440" alt="Two laptops side by side, each running Pine" loading="lazy">
 			<div class="screen mac" style="--pw: 1040; --ph: 672; --bar: 26" data-screen="laptop"><div class="shot" style="--w: 1040; --h: 646" data-reel="machines" data-guest="studio" data-then="room" data-then-guest="ana" data-late="room:share"></div></div>
@@ -188,7 +184,6 @@
 				<li><b>Android</b><span><a href="https://github.com/pmndre/pine/releases/latest" data-dl-file="android">Latest APK</a></span></li>
 				<li><b>Web</b><span><a href="https://pine-main.drcmda.workers.dev">Browser client</a></span></li>
 			</ul>
-			<div class="now"><p class="say" data-say></p></div>
 		</div>
 		<div class="photo-of" data-photo="phone">
 			<div class="lay"><img src="/media/phone.webp" srcset="/media/phone-s.webp 600w, /media/phone.webp 1360w" sizes="(max-width: 859px) 134vw, 680px" width="1360" height="1360" alt="A phone lying on its back, showing Pine Remote" loading="lazy">
