@@ -87,7 +87,7 @@ def place(root, x, y, turn, lid=0.0, lying=None):
         if lying is not None:
             root.matrix_world = Matrix.Rotation(math.radians(lying - 90), 4, "X") @ root.matrix_world
             bpy.context.view_layer.update()
-    pts = [o.matrix_world @ Vector(c) for o in parts if o.type == "MESH" and not o.hide_render for c in o.bound_box]
+    pts = [o.matrix_world @ v.co for o in parts if o.type == "MESH" and not o.hide_render for v in o.data.vertices]
     mid = Vector(((min(p.x for p in pts) + max(p.x for p in pts)) / 2, (min(p.y for p in pts) + max(p.y for p in pts)) / 2, min(p.z for p in pts)))
     root.matrix_world = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Translation(-mid) @ root.matrix_world
     screen = None
@@ -220,7 +220,7 @@ if name == "laptop":
     drop(phone)
     screens["laptop"] = place(mac, 0, 0, math.radians(-14), -20)
     black(mac)
-    camera((0.02, -1.25, 1.55), (-0.012, 0.022, 0.082), 93, 11, 2400, 1820, (0, 0.06, 0.1))
+    camera((0.02, -1.25, 1.55), (-0.012, 0.022, 0.058), 93, 11, 2400, 1820, (0, 0.06, 0.08))
 elif name == "pair":
     drop(phone)
     twin = copy(mac)
@@ -228,7 +228,7 @@ elif name == "pair":
     screens["other"] = place(twin, 0.205, 0, math.radians(-6), -20)
     black(mac)
     silver(twin)
-    camera((0, -1.65, 2.05), (0, 0.015, 0.068), 81, 11, 2600, 1340, (0, 0.06, 0.1))
+    camera((0, -1.65, 2.05), (0, 0.015, 0.044), 81, 11, 2600, 1340, (0, 0.06, 0.08))
 else:
     drop(mac)
     # (On its back it rests on the edge of its cameras: the top is a little higher.)
