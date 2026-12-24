@@ -143,6 +143,37 @@ def black(root):
             s.material = made[m]
 
 
+def silver(root):
+    """Refined bead-blasted silver/white aluminum so light frames read cleanly on pure white."""
+    made = {}
+    for o in tree(root):
+        if o.type != "MESH":
+            continue
+        for s in o.material_slots:
+            m = s.material
+            b = bsdf(m)
+            if not b or b.inputs["Base Color"].is_linked:
+                continue
+            if m and m.name.startswith(("COLOUR_White_Frame", "COLOUR_White_Capture", "COLOUR_White_Antenna")):
+                if m not in made:
+                    made[m] = m.copy()
+                    n = bsdf(made[m])
+                    n.inputs["Base Color"].default_value = (0.86, 0.865, 0.875, 1)
+                    n.inputs["Metallic"].default_value = 0.48
+                    n.inputs["Roughness"].default_value = 0.32
+                s.link = "OBJECT"
+                s.material = made[m]
+            elif root.name.startswith("Mac") and 0.45 < b.inputs["Base Color"].default_value[0] < 0.96:
+                if m not in made:
+                    made[m] = m.copy()
+                    n = bsdf(made[m])
+                    n.inputs["Base Color"].default_value = (0.56, 0.57, 0.59, 1)
+                    n.inputs["Metallic"].default_value = 0.68
+                    n.inputs["Roughness"].default_value = 0.34
+                s.link = "OBJECT"
+                s.material = made[m]
+
+
 def drop(root):
     for o in tree(root):
         bpy.data.objects.remove(o, do_unlink=True)
@@ -187,21 +218,22 @@ scene.collection.objects.link(ground)
 screens = {}
 if name == "laptop":
     drop(phone)
-    screens["laptop"] = place(mac, 0, 0, math.radians(-8), 7)
+    screens["laptop"] = place(mac, 0, 0, math.radians(-14), -20)
     black(mac)
-    camera((0.05, -2.0, 0.40), (-0.012, 0, 0.108), 147, 11, 2400, 1640, (0, 0.05, 0.1))
+    camera((0.02, -1.25, 1.55), (-0.012, 0.022, 0.082), 93, 11, 2400, 1820, (0, 0.06, 0.1))
 elif name == "pair":
     drop(phone)
     twin = copy(mac)
-    screens["laptop"] = place(mac, -0.194, 0, math.radians(5), 7)
-    screens["other"] = place(twin, 0.194, 0, math.radians(-5), 7)
+    screens["laptop"] = place(mac, -0.205, 0, math.radians(6), -20)
+    screens["other"] = place(twin, 0.205, 0, math.radians(-6), -20)
     black(mac)
-    camera((0, -2.6, 0.50), (0, 0, 0.100), 112, 11, 2600, 1060, (0, 0.05, 0.1))
+    silver(twin)
+    camera((0, -1.65, 2.05), (0, 0.015, 0.068), 81, 11, 2600, 1340, (0, 0.06, 0.1))
 else:
     drop(mac)
     # (On its back it rests on the edge of its cameras: the top is a little higher.)
     screens["phone"] = place(phone, 0, 0, math.radians(-20), lying=1.6)
-    black(phone)
+    silver(phone)
     camera((0, -0.66, 1.0), (-0.002, -0.006, 0), 268, 11, 1360, 1360)
 light((-0.5, -0.35, 1.5), 0.8, 22)
 light((0.9, -1.1, 0.9), 1.4, 8)

@@ -331,9 +331,9 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 .photo-of { position: relative; }
 .lay { position: relative; }
 .lay > img { display: block; width: 100%; height: auto; }
-[data-photo="laptop"] .lay { width: 114%; margin: -2% 0 -4% -9%; }
+[data-photo="laptop"] .lay { width: 108%; margin: -2% 0 -4% -4%; }
 /* (The two machines, without the shadow beside them, are as wide as the page's column.) */
-[data-photo="pair"] .lay { width: 110.6%; margin-left: -5.6%; }
+[data-photo="pair"] .lay { width: 120%; margin-left: -10%; }
 .screen { position: absolute; left: 0; top: 0; width: calc(var(--pw) * 1px); height: calc(var(--ph) * 1px); transform-origin: 0 0; overflow: clip; background: #14161f; }
 .screen .shot { width: calc(var(--w) * 1px); border-radius: 0; box-shadow: none; }
 .screen .pointer { --ps: 1.3; }

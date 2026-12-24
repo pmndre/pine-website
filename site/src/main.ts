@@ -24,8 +24,8 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 // matrix that takes its corners to where they are in the picture: top left, top right, bottom right, bottom left.
 type Corners = [number, number][];
 const GLASS: Record<string, Record<string, Corners>> = {
-	laptop: {"laptop": [[0.24563, 0.06986], [0.89726, 0.08201], [0.88395, 0.71438], [0.22737, 0.68507]]},
-	pair: {"laptop": [[0.06945, 0.05717], [0.46148, 0.04929], [0.4662, 0.66584], [0.07187, 0.68051]], "other": [[0.53853, 0.04929], [0.93056, 0.05717], [0.92813, 0.68051], [0.5338, 0.66584]]},
+	laptop: {"laptop": [[0.36698, 0.06922], [0.80966, 0.17873], [0.75324, 0.56122], [0.32072, 0.44242]]},
+	pair: {"laptop": [[0.15366, 0.12539], [0.45307, 0.08245], [0.46653, 0.45068], [0.17172, 0.49623]], "other": [[0.54693, 0.08245], [0.84634, 0.12539], [0.82828, 0.49623], [0.53347, 0.45068]]},
 	phone: {"phone": [[0.47499, 0.04059], [0.84485, 0.14981], [0.55275, 0.85498], [0.1641, 0.73191]]},
 };
 /** The matrix that lays a page of w x h on four corners, given in pixels. */
