@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pine: agents that don&rsquo;t wait for a prompt</title>
-<meta name="description" content="Pine runs AI agents on your own computer. They start when an email arrives, a build fails or a camera sees someone, and they write code and design with you too. Free and open source.">
+<title>Pine</title>
+<meta name="description" content="Local daemon and desktop app for persistent AI agents. Code, design, and react to mail, Slack, GitHub, cameras, and sensors. Open source (MIT).">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-Cov-ehBw.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-DzFjpGHX.css">
+  <script type="module" crossorigin src="/assets/index-DZwlnwey.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-jZCnN7sN.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,60 +35,60 @@
 <section class="hero wrap" aria-labelledby="hero-h">
 	<h1 id="hero-h">Agents that don&rsquo;t<br>wait for a prompt.</h1>
 	<div class="hero-row">
-		<p class="lead">Pine runs AI agents on your computer. They start when an email arrives, a build fails or a camera sees someone, do the work and tell you.</p>
-		<p class="actions"><a class="btn" href="#install" data-dl-hero>Download Pine</a><a class="btn quiet" href="https://github.com/pmndre/pine">See the source</a></p>
+		<p class="lead">Local agents running in a background daemon. Chat, code, and design when the app is open, or close it and let events wake them.</p>
+		<p class="actions"><a class="btn" href="#install" data-dl-hero>Download Pine</a><a class="btn quiet" href="https://github.com/pmndre/pine">Source code</a></p>
 	</div>
 	<p class="say rise" data-say></p>
 	<div class="stage rise">
 		<div class="cards notice" aria-hidden="true">
-			<div data-for="now-mail"><i class="photo"><img src="/media/broken.webp" alt=""></i><p><b>My mug arrived broken</b>Lena Brandt, by email</p></div>
-			<div data-for="now-mail:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Answer sent</b>Lena gets a new mug on Saturday</p></div>
-			<div data-for="now-builds"><i class="bad"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><p><b>Build 812 failed</b>main, at the step <em>test</em></p></div>
-			<div data-for="now-builds:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Build 813 passed</b>main, all five tests</p></div>
+			<div data-for="now-mail"><i class="photo"><img src="/media/broken.webp" alt=""></i><p><b>My mug arrived broken</b>Lena Brandt · Email</p></div>
+			<div data-for="now-mail:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Reply sent</b>Replacement scheduled for Saturday</p></div>
+			<div data-for="now-builds"><i class="bad"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><p><b>Build #812 failed</b>main · <em>test</em> step</p></div>
+			<div data-for="now-builds:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Build #813 passed</b>main · 5/5 tests green</p></div>
 		</div>
 		<div class="shot" style="--w: 1280; --h: 760; --wp: 540; --hp: 760" data-reel="hero" data-at="now-mail now-builds"></div>
 	</div>
-	<div class="note"><button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button><p>This is the real app, playing a recording. <a href="/app/live.html#agent=main" target="_blank" rel="noopener">Try it yourself</a></p></div>
+	<div class="note"><button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button><p>Recorded in the Pine desktop app. <a href="/app/live.html#agent=main" target="_blank" rel="noopener">Try interactive demo</a></p></div>
 </section>
 
 <section class="wrap" id="events" aria-labelledby="events-h">
 	<div class="head">
-		<h2 id="events-h">Something happens.<br>An agent gets to work.</h2>
-		<p>Pine listens to 22 kinds of sources, from mail and Slack to cameras and sensors. If yours is missing, ask Pine to add it.</p>
+		<h2 id="events-h">Wake on events</h2>
+		<p>22 built-in sources: email, Slack, GitHub, cameras, feeds, sensors. Missing one? Hand Pine the docs and let it build the integration.</p>
 	</div>
 	<div class="events">
-		<div class="list" role="group" aria-label="What happens" data-hover>
-			<button type="button" data-show="ev-front-door">Someone is at the door</button>
-			<button type="button" data-show="ev-shop-mail">An email arrives</button>
-			<button type="button" data-show="ev-slack">Someone asks in Slack</button>
-			<button type="button" data-show="ev-github">A pull request opens</button>
-			<button type="button" data-show="ev-builds">A build fails</button>
-			<button type="button" data-show="ev-fridge">A price drops</button>
-			<button type="button" data-show="ev-solar">The solar battery is full</button>
-			<button type="button" data-show="ev-yours">Something of your own</button>
+		<div class="list" role="group" aria-label="Event sources" data-hover>
+			<button type="button" data-show="ev-front-door">Front door camera</button>
+			<button type="button" data-show="ev-shop-mail">Incoming email</button>
+			<button type="button" data-show="ev-slack">Slack message</button>
+			<button type="button" data-show="ev-github">New pull request</button>
+			<button type="button" data-show="ev-builds">Failed CI build</button>
+			<button type="button" data-show="ev-fridge">Price drop</button>
+			<button type="button" data-show="ev-solar">Solar battery full</button>
+			<button type="button" data-show="ev-yours">Custom source</button>
 			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 		</div>
 		<div class="heard">
 			<div class="cards" aria-hidden="true">
-				<div data-for="ev-shop-mail"><i class="photo"><img src="/media/broken.webp" alt=""></i><p><b>My mug arrived broken</b>Lena Brandt: its handle is broken. Can you send me a new one?</p><span>Mail</span></div>
-				<div data-for="ev-slack"><i>M</i><p><b>maya in #deploys</b>checkout throws 500s since the last deploy??</p><span>Slack</span></div>
-				<div data-for="ev-github"><i><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/><path d="M6 8v8M18 16v-5a4 4 0 0 0-4-4h-3m2.6-2.8L10.800 7l2.800 2.800"/></svg></i><p><b>Add coupon codes</b>ana wants to merge #42 into example/shop</p><span>GitHub</span></div>
-				<div data-for="ev-builds"><i class="bad"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><p><b>Build 812 failed</b>main, at the step <em>test</em></p><span>CI</span></div>
-				<div data-for="ev-fridge"><i><svg viewBox="0 0 24 24"><path d="M4 12.500V4h8.500l7.500 7.500-8.500 8.500z"/><circle cx="8.500" cy="8.500" r="1"/></svg></i><p><b><s>&euro;549</s> &euro;479</b>Fridge 3000, on a page Pine checks</p><span>Web page</span></div>
-				<div data-for="ev-front-door"><i class="photo"><img src="/media/door.webp" alt=""></i><p><b>Front door</b>The camera sees somebody</p><span>Camera</span></div>
-				<div data-for="ev-solar"><i><svg viewBox="0 0 24 24"><rect x="3" y="7.500" width="16" height="9" rx="2"/><path d="M21.500 10.500v3"/><path class="full" d="M6 12h10"/></svg></i><p><b>100%</b>The house&rsquo;s battery, up from 96%</p><span>Solar inverter</span></div>
-				<div data-for="ev-yours"><i><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></i><p><b>protocol.pdf</b>The manual of your heat pump</p><span>You</span></div>
+				<div data-for="ev-shop-mail"><i class="photo"><img src="/media/broken.webp" alt=""></i><p><b>My mug arrived broken</b>Lena Brandt: handle snapped in transit. Can you send a replacement?</p><span>Mail</span></div>
+				<div data-for="ev-slack"><i>M</i><p><b>maya in #deploys</b>checkout throwing 500s since the last deploy??</p><span>Slack</span></div>
+				<div data-for="ev-github"><i><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/><path d="M6 8v8M18 16v-5a4 4 0 0 0-4-4h-3m2.6-2.8L10.800 7l2.800 2.800"/></svg></i><p><b>PR #42 · Add coupon codes</b>ana opened a pull request on example/shop</p><span>GitHub</span></div>
+				<div data-for="ev-builds"><i class="bad"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><p><b>Build #812 failed</b>main · <em>test</em> step exited with code 1</p><span>CI</span></div>
+				<div data-for="ev-fridge"><i><svg viewBox="0 0 24 24"><path d="M4 12.500V4h8.500l7.500 7.500-8.500 8.500z"/><circle cx="8.500" cy="8.500" r="1"/></svg></i><p><b><s>&euro;549</s> &euro;479</b>Fridge 3000 dropped below target price</p><span>Web monitor</span></div>
+				<div data-for="ev-front-door"><i class="photo"><img src="/media/door.webp" alt=""></i><p><b>Front door</b>Motion detected · courier with parcel</p><span>Camera</span></div>
+				<div data-for="ev-solar"><i><svg viewBox="0 0 24 24"><rect x="3" y="7.500" width="16" height="9" rx="2"/><path d="M21.500 10.500v3"/><path class="full" d="M6 12h10"/></svg></i><p><b>Battery at 100%</b>Surplus power exporting to grid</p><span>Solar inverter</span></div>
+				<div data-for="ev-yours"><i><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></i><p><b>protocol.pdf</b>Modbus spec for the heat pump</p><span>Custom</span></div>
 			</div>
 			<div class="shot" style="--w: 720; --h: 560" data-reel="events" data-apart data-native></div>
 			<div class="cards after" aria-hidden="true">
-				<div data-for="ev-front-door:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>The parcel is in the box</b>Pine opened it for the courier and sent you the picture</p></div>
-				<div data-for="ev-shop-mail:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Lena gets a new mug</b>The answer is written and waits for your yes</p></div>
-				<div data-for="ev-slack:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>The checkout works again</b>Pine took the last deploy back and told Maya</p></div>
-				<div data-for="ev-github:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>The pull request is reviewed</b>One mistake found, with the fix beside it</p></div>
-				<div data-for="ev-builds:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Build 813 passed</b>Pine fixed the test and pushed it</p></div>
-				<div data-for="ev-fridge:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>It&rsquo;s under your &euro;500</b>Say yes, and Pine orders it</p></div>
-				<div data-for="ev-solar:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>The sun does the dishes</b>The dishwasher runs, and the car is charging</p></div>
-				<div data-for="ev-yours:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Your heat pump is a source now</b>Pine read the manual and set it up</p></div>
+				<div data-for="ev-front-door:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Parcel dropped off</b>Unlocked the parcel box for the courier and sent a snapshot</p></div>
+				<div data-for="ev-shop-mail:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Replacement drafted</b>Reply queued for approval with a Saturday shipment</p></div>
+				<div data-for="ev-slack:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Deploy rolled back</b>Reverted checkout to the previous release and updated #deploys</p></div>
+				<div data-for="ev-github:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Review posted</b>Flagged a discount edge case with a suggested patch</p></div>
+				<div data-for="ev-builds:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Build #813 passed</b>Patched the failing test and pushed to main</p></div>
+				<div data-for="ev-fridge:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Below &euro;500 limit</b>Ready to place the order once you approve</p></div>
+				<div data-for="ev-solar:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Surplus routed</b>Started the dishwasher and switched the EV charger on</p></div>
+				<div data-for="ev-yours:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Heat pump connected</b>Parsed the PDF spec and registered a new event source</p></div>
 			</div>
 		</div>
 	</div>
@@ -96,15 +96,15 @@
 
 <section class="wrap" id="layout" aria-labelledby="layout-h">
 	<div class="head">
-		<h2 id="layout-h">Arrange it your way.</h2>
-		<p>Pin agents and folders to the rail, and sort conversations into zones. Split the window, or drag a tab out of it and back.</p>
+		<h2 id="layout-h">Composable workspace</h2>
+		<p>Pin agents, folders, and views to the rail, group active threads into sidebar zones, split panes, or tear tabs out into floating windows.</p>
 	</div>
-	<div class="steps" role="group" aria-label="Parts of this recording">
+	<div class="steps" role="group" aria-label="Recording chapters">
 		<button type="button" data-show="rail">Rail</button>
 		<button type="button" data-show="sidebar">Sidebar</button>
 		<button type="button" data-show="zone">Zones</button>
-		<button type="button" data-show="split">Split</button>
-		<button type="button" data-show="window">New window</button>
+		<button type="button" data-show="split">Splits</button>
+		<button type="button" data-show="window">Pop-out window</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
 	<p class="say" data-say></p>
@@ -113,12 +113,12 @@
 
 <section class="wrap" id="code" aria-labelledby="code-h">
 	<div class="head">
-		<h2 id="code-h">Every change on<br>its own branch.</h2>
-		<p>Give a conversation its own Git worktree. Read the diff, set a goal and merge when it&rsquo;s done. A swarm takes the big jobs.</p>
+		<h2 id="code-h">Worktrees, goals,<br>and swarms</h2>
+		<p>Git worktrees, inline diffs, and toolbar merges built in. Run <code>/goal</code> to loop until tests pass, or <code>/swarm</code> to split big tasks across parallel sub-agents.</p>
 	</div>
-	<div class="steps" role="group" aria-label="Parts of this recording">
+	<div class="steps" role="group" aria-label="Recording chapters">
 		<button type="button" data-show="worktree">Worktree</button>
-		<button type="button" data-show="changes">Changes</button>
+		<button type="button" data-show="changes">Diff</button>
 		<button type="button" data-show="steps goal">Goal</button>
 		<button type="button" data-show="merge">Merge</button>
 		<button type="button" data-show="swarm:swarm swarm:overview swarm:board swarm:check">Swarm</button>
@@ -130,12 +130,12 @@
 
 <section class="wrap" id="computer" aria-labelledby="computer-h">
 	<div class="head">
-		<h2 id="computer-h">It uses your browser.<br>And your other apps.</h2>
-		<p>Pine works in its own tabs, in the browser you&rsquo;re signed in to. In other apps it clicks, types and drags, and you can stop it at any time.</p>
+		<h2 id="computer-h">Browser and<br>computer use</h2>
+		<p>Run inside a tab group in your signed-in browser, or drive native desktop apps directly. A green screen border marks active control, with a Stop button on screen.</p>
 	</div>
-	<div class="steps" role="group" aria-label="Parts of this recording">
-		<button type="button" data-show="browse">Test the checkout</button>
-		<button type="button" data-show="computer:model">Model a mug in 3D</button>
+	<div class="steps" role="group" aria-label="Recording chapters">
+		<button type="button" data-show="browse">Browser checkout test</button>
+		<button type="button" data-show="computer:model">3D modeling in Blender</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
 	<p class="say" data-say></p>
@@ -147,12 +147,12 @@
 
 <section class="wrap" id="design" aria-labelledby="design-h">
 	<div class="head">
-		<h2 id="design-h">Point at it.<br>Say what to change.</h2>
-		<p>Pages, posters and app screens share one canvas. Pin a note to anything or edit it yourself, then export to PDF, PNG or HTML.</p>
+		<h2 id="design-h">Live design canvas</h2>
+		<p>An infinite canvas right beside chat for web pages, posters, and UI screens. Drop pins where something needs work, tweak CSS directly, and export to PDF, PNG, or HTML.</p>
 	</div>
-	<div class="steps" role="group" aria-label="Parts of this recording">
-		<button type="button" data-show="draw">Ask for a design</button>
-		<button type="button" data-show="pin">Pin a note</button>
+	<div class="steps" role="group" aria-label="Recording chapters">
+		<button type="button" data-show="draw">Generate layouts</button>
+		<button type="button" data-show="pin">Pin feedback</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
 	<p class="say" data-say></p>
@@ -161,13 +161,13 @@
 
 <section class="wrap" id="machines" aria-labelledby="machines-h">
 	<div class="head">
-		<h2 id="machines-h">All your computers,<br>one window.</h2>
-		<p>Pair your computers with a link, then switch the window from one to the other. You work from your laptop, and the bigger machine does the job.</p>
+		<h2 id="machines-h">Paired machines</h2>
+		<p>Pair two Pine installs with a link. Switch the desktop app straight to a remote Mac or Linux box, or send tasks to agents running there.</p>
 	</div>
-	<div class="steps" role="group" aria-label="Parts of this recording">
+	<div class="steps" role="group" aria-label="Recording chapters">
 		<button type="button" data-show="pair">Pair</button>
-		<button type="button" data-show="switch">Switch</button>
-		<button type="button" data-show="there">Work there</button>
+		<button type="button" data-show="switch">Switch host</button>
+		<button type="button" data-show="there">Run remotely</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
 	<p class="say" data-say></p>
@@ -175,54 +175,54 @@
 		<div class="lay"><img src="/media/pair.webp" srcset="/media/pair-s.webp 1200w, /media/pair.webp 2600w" sizes="(max-width: 859px) 230vw, 1340px" width="2600" height="1060" alt="Two laptops side by side, each running Pine" loading="lazy">
 			<div class="screen mac" style="--pw: 780; --ph: 505; --bar: 20" data-screen="laptop"><div class="shot" style="--w: 780; --h: 485" data-reel="machines" data-guest="studio"></div></div>
 			<div class="screen mac" style="--pw: 780; --ph: 505; --bar: 20" data-screen="other" data-seat></div></div>
-		<div class="who"><p><b>Your laptop</b></p><p><b>Your studio Mac</b></p></div>
+		<div class="who"><p><b>Laptop</b></p><p><b>Studio Mac</b></p></div>
 	</div>
 </section>
 
 <section class="wrap" id="room" aria-labelledby="room-h">
 	<div class="head">
-		<h2 id="room-h">People and agents,<br>in one room.</h2>
-		<p>Share a conversation with a link. Your friend joins with an agent of their own, and everybody works on the same thing.</p>
+		<h2 id="room-h">Shared rooms</h2>
+		<p>Send a room link and work in the same thread alongside teammates and their local agents.</p>
 	</div>
-	<div class="steps" role="group" aria-label="Parts of this recording">
-		<button type="button" data-show="share">Send a link</button>
-		<button type="button" data-show="agents">Work together</button>
+	<div class="steps" role="group" aria-label="Recording chapters">
+		<button type="button" data-show="share">Share link</button>
+		<button type="button" data-show="agents">Co-edit</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
 	<p class="say" data-say></p>
 	<div class="desks">
-		<div class="desk"><div class="shot" style="--w: 1080; --h: 720; --hp: 760; --ws: 540" data-reel="room" data-guest="ana" data-late="share"></div><p class="there"><b>Robin</b> and Robin&rsquo;s agent <em>main</em></p></div>
-		<div class="desk"><div class="shot seat" data-seat><div class="letter" aria-hidden="true"><i>R</i><p><b>Robin</b>Want to work on the mug page with me?</p><span>Open the chat</span></div></div><p class="there"><b>Ana</b> and Ana&rsquo;s agent <em>support</em></p></div>
+		<div class="desk"><div class="shot" style="--w: 1080; --h: 720; --hp: 760; --ws: 540" data-reel="room" data-guest="ana" data-late="share"></div><p class="there"><b>Robin</b> · <em>main</em></p></div>
+		<div class="desk"><div class="shot seat" data-seat><div class="letter" aria-hidden="true"><i>R</i><p><b>Robin</b>Want to edit the mug launch page together?</p><span>Open room</span></div></div><p class="there"><b>Ana</b> · <em>support</em></p></div>
 	</div>
 </section>
 
 <section class="wrap" id="mobile" aria-labelledby="mobile-h">
 	<div class="away">
 		<div>
-			<h2 id="mobile-h">Answer from<br>your phone.</h2>
-			<p class="lead">Close the window and your agents keep working. When one of them needs you, your phone shows the question, and a tap answers it.</p>
+			<h2 id="mobile-h">Pine Remote</h2>
+			<p class="lead">Close the desktop app and the daemon keeps running. Answer agent prompts or approve actions from iOS, Android, or the browser.</p>
 			<ul class="places">
-				<li><b>iPhone</b><span><a href="https://apps.apple.com/app/id6841558109">Pine Remote on the App Store</a></span></li>
-				<li><b>Android</b><span><a href="https://github.com/pmndre/pine/releases/latest" data-dl-file="android">Pine Remote as an APK</a></span></li>
-				<li><b>Browser</b><span><a href="https://pine-main.drcmda.workers.dev">The web client</a></span></li>
+				<li><b>iPhone</b><span><a href="https://apps.apple.com/app/id6841558109">App Store</a></span></li>
+				<li><b>Android</b><span><a href="https://github.com/pmndre/pine/releases/latest" data-dl-file="android">Latest APK</a></span></li>
+				<li><b>Web</b><span><a href="https://pine-main.drcmda.workers.dev">Browser client</a></span></li>
 			</ul>
 			<div class="now"><button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button><p class="say" data-say></p></div>
 		</div>
 		<div class="photo-of" data-photo="phone">
 			<div class="lay"><img src="/media/phone.webp" srcset="/media/phone-s.webp 600w, /media/phone.webp 1360w" sizes="(max-width: 859px) 134vw, 680px" width="1360" height="1360" alt="A phone lying on its back, showing Pine Remote" loading="lazy">
-				<div class="screen cell" style="--pw: 390; --ph: 845" data-screen="phone"><div class="shot" style="--w: 390; --h: 795" data-reel="phone" data-phone data-at="alarm"></div><div class="lock" aria-hidden="true"><b>14:09</b><div><i><svg viewBox="0 0 800 800"><use href="#logo"/></svg></i><p><strong>Pine</strong>main asks: the checkout fails since the 14:02 deploy. Roll it back?</p></div></div></div></div>
+				<div class="screen cell" style="--pw: 390; --ph: 845" data-screen="phone"><div class="shot" style="--w: 390; --h: 795" data-reel="phone" data-phone data-at="alarm"></div><div class="lock" aria-hidden="true"><b>14:09</b><div><i><svg viewBox="0 0 800 800"><use href="#logo"/></svg></i><p><strong>Pine</strong>main: checkout throwing 500s since the 14:02 deploy. Roll back?</p></div></div></div></div>
 		</div>
 	</div>
 	<div class="facts">
-		<div><h3>Any model</h3><p>Use your Claude, ChatGPT or Copilot subscription, an API key, or a model on your own computer.</p></div>
-		<div><h3>Your machine</h3><p>Pine is open source under the MIT license. It runs locally and sends no telemetry.</p></div>
-		<div><h3>Your say</h3><p>By default, Pine asks before it uses sudo, force-pushes or touches your SSH keys.</p></div>
+		<div><h3>Models</h3><p>Claude, ChatGPT, and Copilot subscriptions, 40+ API providers, ACP agents, or local models through Ollama and LM Studio.</p></div>
+		<div><h3>Local and MIT</h3><p>Runs on your hardware. No account, no telemetry.</p></div>
+		<div><h3>Sandboxed</h3><p>Agents stay inside their workspace by default and ask before sudo, force-push, or touching SSH keys.</p></div>
 	</div>
 </section>
 
 <section class="wrap" id="install" aria-labelledby="install-h" data-dl>
 	<div class="head">
-		<h2 id="install-h">Get Pine.</h2>
+		<h2 id="install-h">Install</h2>
 		<div class="os-tabs" role="tablist" aria-label="System">
 			<button type="button" role="tab" id="tab-mac" aria-controls="pane-mac" data-os="mac" aria-selected="true">macOS</button>
 			<button type="button" role="tab" id="tab-win" aria-controls="pane-win" data-os="win" aria-selected="false">Windows</button>
@@ -234,11 +234,11 @@
 	<div class="dl-os" data-os="mac" id="pane-mac" role="tabpanel" aria-labelledby="tab-mac">
 		<div>
 			<a class="btn big" data-dl-file="mac-arm64" href="https://github.com/pmndre/pine/releases/latest">Download for macOS</a>
-			<p class="dl-info" data-dl-info="mac">Apple silicon · <em data-dl-version>latest</em> · macOS 13.5 or newer</p>
+			<p class="dl-info" data-dl-info="mac">Apple silicon · <em data-dl-version>latest</em> · macOS 13.5+</p>
 			<p class="dl-alt">Intel Mac? <a data-dl-alt data-dl-file="mac-x64" href="https://github.com/pmndre/pine/releases/latest">Download for Intel</a></p>
 		</div>
 		<div>
-			<p class="dl-or">Or with Homebrew</p>
+			<p class="dl-or">Or via Homebrew</p>
 			<div class="cmd"><pre><code>brew tap pmndre/pine https://github.com/pmndre/pine
 brew install --cask pmndre/pine/pmndre-pine</code></pre><button type="button" class="copy" data-copy="brew tap pmndre/pine https://github.com/pmndre/pine &amp;&amp; brew install --cask pmndre/pine/pmndre-pine">Copy</button></div>
 		</div>
@@ -247,45 +247,45 @@ brew install --cask pmndre/pine/pmndre-pine</code></pre><button type="button" cl
 	<div class="dl-os" data-os="win" id="pane-win" role="tabpanel" aria-labelledby="tab-win" hidden>
 		<div>
 			<a class="btn big" data-dl-file="win-x64" href="https://github.com/pmndre/pine/releases/latest">Download for Windows</a>
-			<p class="dl-info" data-dl-info="win">x64 · <em data-dl-version>latest</em> · Windows 10 and 11</p>
+			<p class="dl-info" data-dl-info="win">x64 · <em data-dl-version>latest</em> · Windows 10 / 11</p>
 			<p class="dl-alt">ARM PC? <a data-dl-alt data-dl-file="win-arm64" href="https://github.com/pmndre/pine/releases/latest">Download for ARM</a></p>
 		</div>
 		<div>
-			<p class="dl-or">Good to know</p>
-			<p class="dl-text">The installer isn&rsquo;t signed yet. If SmartScreen warns you, click More info, then Run anyway. It needs no admin rights, and agent sandboxes run inside WSL.</p>
+			<p class="dl-or">Note</p>
+			<p class="dl-text">Unsigned installer: if SmartScreen prompts, click More info, then Run anyway. No admin rights needed; agent sandboxes run in WSL.</p>
 		</div>
 	</div>
 
 	<div class="dl-os" data-os="linux" id="pane-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
 		<div>
 			<a class="btn big" data-dl-file="linux-appimage-x64" href="https://github.com/pmndre/pine/releases/latest">Download AppImage</a>
-			<p class="dl-info" data-dl-info="linux">x86_64 · <em data-dl-version>latest</em> · any distribution</p>
+			<p class="dl-info" data-dl-info="linux">x86_64 · <em data-dl-version>latest</em> · Linux</p>
 			<p class="dl-alt">Debian or Ubuntu? <a data-dl-deb data-dl-file="linux-deb-x64" href="https://github.com/pmndre/pine/releases/latest">Download .deb</a> · ARM? <a data-dl-alt data-dl-file="linux-appimage-arm64" href="https://github.com/pmndre/pine/releases/latest">AppImage for arm64</a> or <a data-dl-alt-deb data-dl-file="linux-deb-arm64" href="https://github.com/pmndre/pine/releases/latest">.deb for arm64</a></p>
 		</div>
 		<div>
-			<p class="dl-or">Good to know</p>
-			<p class="dl-text">The AppImage runs anywhere after <code>chmod +x</code>.</p>
+			<p class="dl-or">Note</p>
+			<p class="dl-text">Make executable with <code>chmod +x</code> and run.</p>
 		</div>
 	</div>
 
 	<div class="dl-os" data-os="phone" id="pane-phone" role="tabpanel" aria-labelledby="tab-phone" data-phone="ios" hidden>
 		<div>
-			<a class="btn big" data-only="ios" href="https://apps.apple.com/app/id6841558109">Get it on the App Store</a>
+			<a class="btn big" data-only="ios" href="https://apps.apple.com/app/id6841558109">App Store</a>
 			<a class="btn big" data-only="android" data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">Download APK</a>
-			<p class="dl-info" data-only="ios">Pine Remote · iOS 17 or newer</p>
-			<p class="dl-info" data-only="android">Pine Remote · <em data-dl-version>latest</em> · Android 8 or newer</p>
-			<p class="dl-alt" data-only="ios">Android? <a data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">Download the APK</a></p>
-			<p class="dl-alt" data-only="android"><a href="https://github.com/pmndre/pine/blob/next/docs/references/mobile.md">How to install it</a> · iPhone? <a href="https://apps.apple.com/app/id6841558109">App Store</a></p>
+			<p class="dl-info" data-only="ios">Pine Remote · iOS 17+</p>
+			<p class="dl-info" data-only="android">Pine Remote · <em data-dl-version>latest</em> · Android 8+</p>
+			<p class="dl-alt" data-only="ios">Android? <a data-dl-file="android" href="https://github.com/pmndre/pine/releases/latest">Download APK</a></p>
+			<p class="dl-alt" data-only="android"><a href="https://github.com/pmndre/pine/blob/next/docs/references/mobile.md">Install guide</a> · iPhone? <a href="https://apps.apple.com/app/id6841558109">App Store</a></p>
 		</div>
 		<div>
-			<p class="dl-or">Pairs with your computer</p>
-			<p class="dl-text">Install Pine on your computer first, then scan the QR code in its desktop app.</p>
-			<p class="dl-share"><button type="button" class="btn quiet small" data-share>Send this page to my computer</button></p>
+			<p class="dl-or">Pairs with desktop</p>
+			<p class="dl-text">Install Pine on desktop first, then scan the pairing QR code in Settings.</p>
+			<p class="dl-share"><button type="button" class="btn quiet small" data-share>Send link to desktop</button></p>
 		</div>
 	</div>
 
 	<div class="dl-npm">
-		<p class="dl-or">For the terminal, with Node 24 or newer</p>
+		<p class="dl-or">CLI (Node 24+)</p>
 		<div class="cmd"><pre><code>npm install -g @pmndre/pine
 pine init</code></pre><button type="button" class="copy" data-copy="npm install -g @pmndre/pine &amp;&amp; pine init">Copy</button></div>
 	</div>

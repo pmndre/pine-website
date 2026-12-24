@@ -210,7 +210,7 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 .dl-alt, .dl-text { color: var(--muted); max-width: 34em; }
 .dl-or { font-weight: 560; margin-bottom: 12px; }
 .dl-share { margin-top: 20px; }
-.dl-text code { font: 0.9em var(--mono); }
+.dl-text code, .head > p code { font: 0.9em var(--mono); }
 .dl-os[data-phone="ios"] [data-only="android"], .dl-os[data-phone="android"] [data-only="ios"] { display: none; }
 .cmd { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 16px 20px; border-radius: 10px; background: var(--soft); }
 .cmd pre { overflow-x: auto; min-width: 0; scrollbar-width: thin; }
