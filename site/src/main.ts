@@ -330,7 +330,6 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	function load(from?: string) {
 		const [chapter, of] = (from ?? "").split(":").reverse();
 		story = of ?? home;
-		for (const el of section?.querySelectorAll<HTMLElement>("[data-for-story]") ?? []) el.hidden = el.dataset.forStory !== story;
 		arrive();
 		seat?.classList.remove("waiting");
 		mend();
@@ -637,7 +636,7 @@ if (card) {
 	const guessed: Os | null = ios || android ? "phone" : /Windows/.test(ua) ? "win" : /Mac OS X|Macintosh/.test(ua) ? "mac" : /Linux|X11/.test(ua) ? "linux" : null;
 	const os = forced ?? guessed ?? "mac";
 	const phone = card.querySelector<HTMLElement>('.dl-os[data-os="phone"]');
-	// (The App Store first: only an Android phone gets the APK in its place.)
+	// (The App Store first: only an Android phone gets Google Play in its place.)
 	if (phone) phone.dataset.phone = android && !ios ? "android" : "ios";
 	// Sending the page to a computer means something only on a phone.
 	if (guessed !== "phone") card.querySelector(".dl-share")?.setAttribute("hidden", "");
