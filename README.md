@@ -18,6 +18,7 @@ npm run build    # the site, into the top of the repository
 | `site/privacy/index.html` | The privacy text of pine's browser extension, at `/privacy/`: the Chrome Web Store listing names it. Keep it true to `extension/PRIVACY.md` in pine |
 | `site/src/style.css` | The type, the sections, the frames of the app's windows, the machines |
 | `site/src/main.ts` | Puts the app's windows in, lays them on the screens of the machines, draws the pointer, keeps the lists beside them in step, picks the download |
+| `site/src/says.ts` | The line over each window that says what happens in it |
 | `site/src/apps.ts` | The shop in the browser and the 3D app that Pine works in |
 | `scripts/renders/` | The pictures of the machines, and the clip of the mug being modelled |
 | `site/public/app/reel.js` | The player: what the app's page has instead of a daemon, in the recorded windows |
@@ -30,6 +31,7 @@ npm run build    # the site, into the top of the repository
 | `site/public/_headers` | CORS for the app's scripts: the view's frame is sandboxed, so it loads them cross-origin |
 | `app/` | The Pine app's page and the recordings it plays (made by the capture) |
 | `scripts/capture.mjs` | The capture |
+| `scripts/design/` | What the agents in the recordings show: photos, the pages they design, and charts (`charts.mjs` draws them) |
 
 ## The windows of the app
 
@@ -57,19 +59,19 @@ under /Users/Shared while it runs. Run it again when the app changes, then build
 
 | Story | What happens in it |
 |---|---|
-| `hero` | The top of the page: a build fails and the agent fixes it, then the owner asks for a design |
-| `events` | Eight parts, one for each source on the page: an event arrives in a conversation, and the agent answers |
+| `hero` | The top of the page: a customer's mug arrived broken, then a build fails. The agent does the work, and the owner says yes |
+| `events` | Eight parts, one for each source on the page: an event arrives in a conversation, and the agent deals with it and shows what came of it |
 | `layout` | Three agents on the favourites rail, the side bar's view and agent pickers, a zone, two splits, and a tab let go outside the window |
 | `code` | One conversation: a worktree, its diff, a goal with its steps, the merge |
 | `swarm` | `/swarm` on the shop: 12 sub-agents translate it into 12 languages, and one that did none of it checks the answer. It plays after `code` in the same window |
-| `browser` | The agent buys a mug in the shop. The capture records only Pine's side: the shop is `site/src/apps.ts`, which does each step when the story reaches it |
+| `browser` | The agent tests the shop's checkout: it buys a mug with a coupon. The capture records only Pine's side: the shop is `site/src/apps.ts`, which does each step when the story reaches it |
 | `computer` | The agent models the mug in a 3D app, with the same division of work. The green border and the pill are copies of the ones Pine draws around the screen (`.steer` in `site/src/style.css`) |
 | `design` | A page for phones and a poster on the canvas; the owner pins a note to the headline and the agent makes it bigger. The files are in `scripts/design/` |
-| `machines` | An agent on a paired machine runs the tests, and then the window switches over to that machine |
+| `machines` | The laptop is paired with another machine by a link, the window switches over to it, and its agent runs the tests |
 | `studio` | The other machine's own window at that time. Recorded together with `machines`, and it keeps to that story's clock |
 | `room` | A conversation shared with a guest who brings an agent. Both people and both agents work on one page |
 | `ana` | The guest's own window at that time, recorded together with `room` |
-| `phone` | The checkout fails, the agent asks, and a tap on the phone answers |
+| `phone` | The checkout fails, the agent asks, and a tap on the phone answers. The locked phone before it is the page's own (`.lock`) |
 
 There is one agent in these recordings, `main`. That is on purpose: a window with one agent is easy to read. `machines`
 and `room` each start a second pine on a throwaway home (`.pine-studio`, `.pine-ana`) and connect to it for real, so they need the
@@ -79,9 +81,17 @@ To record from another pine checkout (a branch in a worktree of its own), name i
 `npm run capture -- code ../pine-next`.
 
 The player keeps the story moving: the capture waits for the app to be quiet before each step, and the player
-does not play that wait. Between two things the app does it waits at most 0.6 s, before the hand moves at most
+does not play that wait. Between two things the app does it waits at most 0.9 s, before the hand moves at most
 0.2 s, and before a checkpoint not at all. What should stay on the screen to be read is a `hold` in the
-capture. In `hero`, `machines` and `room` a hold is waited for in full, in the other stories for about two thirds.
+capture, which is waited for in full.
+
+A `say("name")` in the capture changes the line over the window to that name's text in `says.ts`. A name that ends in
+`-done` also brings in the card with the outcome (`data-for="<checkpoint>:done"`). Everything that changes the window at once,
+such as a panel that opens or a tab that is dropped, goes through `turn()` in `reel.js`: a still copy of the window fades while its parts move to their new places. (Don't use the browser's view transitions there. Chromium's page crashes when one meets a closing menu.) The player answers
+each call with what was recorded nearest in time, so leave two seconds or so between two changes of the same thing in a story.
+
+A call of the agent's that starts with `: ` does nothing and is only shown: `: mail send` appears as `mail send`, and
+`: browser browser_click Pay now` as the tool `browser_click`.
 
 `SHOTS=<folder>` saves a picture of the real app at every checkpoint, and `ASKED=1` prints what the scripted model was asked.
 Look at the pictures first when a recording is off. What the player could not find in a recording it says in the console (`[reel] …`).

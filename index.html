@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-nF_z7JJ5.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-d_gCkQXc.css">
+  <script type="module" crossorigin src="/assets/index-Cov-ehBw.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-DzFjpGHX.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,11 +38,15 @@
 		<p class="lead">Pine runs AI agents on your computer. They start when an email arrives, a build fails or a camera sees someone, do the work and tell you.</p>
 		<p class="actions"><a class="btn" href="#install" data-dl-hero>Download Pine</a><a class="btn quiet" href="https://github.com/pmndre/pine">See the source</a></p>
 	</div>
+	<p class="say rise" data-say></p>
 	<div class="stage rise">
 		<div class="cards notice" aria-hidden="true">
+			<div data-for="now-mail"><i class="photo"><img src="/media/broken.webp" alt=""></i><p><b>My mug arrived broken</b>Lena Brandt, by email</p></div>
+			<div data-for="now-mail:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Answer sent</b>Lena gets a new mug on Saturday</p></div>
 			<div data-for="now-builds"><i class="bad"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><p><b>Build 812 failed</b>main, at the step <em>test</em></p></div>
+			<div data-for="now-builds:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Build 813 passed</b>main, all five tests</p></div>
 		</div>
-		<div class="shot" style="--w: 1280; --h: 760; --wp: 540; --hp: 760" data-reel="hero" data-at="now-builds now-design"></div>
+		<div class="shot" style="--w: 1280; --h: 760; --wp: 540; --hp: 760" data-reel="hero" data-at="now-mail now-builds"></div>
 	</div>
 	<div class="note"><button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button><p>This is the real app, playing a recording. <a href="/app/live.html#agent=main" target="_blank" rel="noopener">Try it yourself</a></p></div>
 </section>
@@ -54,19 +58,19 @@
 	</div>
 	<div class="events">
 		<div class="list" role="group" aria-label="What happens" data-hover>
+			<button type="button" data-show="ev-front-door">Someone is at the door</button>
 			<button type="button" data-show="ev-shop-mail">An email arrives</button>
 			<button type="button" data-show="ev-slack">Someone asks in Slack</button>
 			<button type="button" data-show="ev-github">A pull request opens</button>
 			<button type="button" data-show="ev-builds">A build fails</button>
 			<button type="button" data-show="ev-fridge">A price drops</button>
-			<button type="button" data-show="ev-front-door">Someone is at the door</button>
 			<button type="button" data-show="ev-solar">The solar battery is full</button>
 			<button type="button" data-show="ev-yours">Something of your own</button>
 			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 		</div>
 		<div class="heard">
 			<div class="cards" aria-hidden="true">
-				<div data-for="ev-shop-mail"><i>LB</i><p><b>My mug arrived broken</b>Lena Brandt: its handle is broken. Can you send me a new one?</p><span>Mail</span></div>
+				<div data-for="ev-shop-mail"><i class="photo"><img src="/media/broken.webp" alt=""></i><p><b>My mug arrived broken</b>Lena Brandt: its handle is broken. Can you send me a new one?</p><span>Mail</span></div>
 				<div data-for="ev-slack"><i>M</i><p><b>maya in #deploys</b>checkout throws 500s since the last deploy??</p><span>Slack</span></div>
 				<div data-for="ev-github"><i><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/><path d="M6 8v8M18 16v-5a4 4 0 0 0-4-4h-3m2.6-2.8L10.800 7l2.800 2.800"/></svg></i><p><b>Add coupon codes</b>ana wants to merge #42 into example/shop</p><span>GitHub</span></div>
 				<div data-for="ev-builds"><i class="bad"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><p><b>Build 812 failed</b>main, at the step <em>test</em></p><span>CI</span></div>
@@ -76,6 +80,16 @@
 				<div data-for="ev-yours"><i><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></i><p><b>protocol.pdf</b>The manual of your heat pump</p><span>You</span></div>
 			</div>
 			<div class="shot" style="--w: 720; --h: 560" data-reel="events" data-apart data-native></div>
+			<div class="cards after" aria-hidden="true">
+				<div data-for="ev-front-door:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>The parcel is in the box</b>Pine opened it for the courier and sent you the picture</p></div>
+				<div data-for="ev-shop-mail:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Lena gets a new mug</b>The answer is written and waits for your yes</p></div>
+				<div data-for="ev-slack:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>The checkout works again</b>Pine took the last deploy back and told Maya</p></div>
+				<div data-for="ev-github:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>The pull request is reviewed</b>One mistake found, with the fix beside it</p></div>
+				<div data-for="ev-builds:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Build 813 passed</b>Pine fixed the test and pushed it</p></div>
+				<div data-for="ev-fridge:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>It&rsquo;s under your &euro;500</b>Say yes, and Pine orders it</p></div>
+				<div data-for="ev-solar:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>The sun does the dishes</b>The dishwasher runs, and the car is charging</p></div>
+				<div data-for="ev-yours:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>Your heat pump is a source now</b>Pine read the manual and set it up</p></div>
+			</div>
 		</div>
 	</div>
 </section>
@@ -93,6 +107,7 @@
 		<button type="button" data-show="window">New window</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
+	<p class="say" data-say></p>
 	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="layout" data-torn="slaunchpo"></div>
 </section>
 
@@ -109,6 +124,7 @@
 		<button type="button" data-show="swarm:swarm swarm:overview swarm:board swarm:check">Swarm</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
+	<p class="say" data-say></p>
 	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="code" data-then="swarm"></div>
 </section>
 
@@ -118,10 +134,11 @@
 		<p>Pine works in its own tabs, in the browser you&rsquo;re signed in to. In other apps it clicks, types and drags, and you can stop it at any time.</p>
 	</div>
 	<div class="steps" role="group" aria-label="Parts of this recording">
-		<button type="button" data-show="browse">Try the checkout</button>
+		<button type="button" data-show="browse">Test the checkout</button>
 		<button type="button" data-show="computer:model">Model a mug in 3D</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
+	<p class="say" data-say></p>
 	<div class="photo-of" data-photo="laptop">
 		<div class="lay"><img src="/media/laptop.webp" srcset="/media/laptop-s.webp 1200w, /media/laptop.webp 2400w" sizes="(max-width: 859px) 180vw, 1200px" width="2400" height="1640" alt="A laptop with Pine and a second app side by side" loading="lazy">
 			<div class="screen mac" style="--pw: 1120; --ph: 726; --bar: 26" data-screen="laptop"><div class="shot" style="--w: 440; --h: 700" data-reel="browser" data-then="computer" data-at="browse" data-beside></div></div></div>
@@ -138,23 +155,26 @@
 		<button type="button" data-show="pin">Pin a note</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
+	<p class="say" data-say></p>
 	<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540; --xs: 520" data-reel="design" data-fixed></div>
 </section>
 
 <section class="wrap" id="machines" aria-labelledby="machines-h">
 	<div class="head">
 		<h2 id="machines-h">All your computers,<br>one window.</h2>
-		<p>Pair two computers with a link. Ask an agent on the other one from the window you&rsquo;re in, or switch the whole window over to it.</p>
+		<p>Pair your computers with a link, then switch the window from one to the other. You work from your laptop, and the bigger machine does the job.</p>
 	</div>
 	<div class="steps" role="group" aria-label="Parts of this recording">
-		<button type="button" data-show="agent">Ask its agent</button>
-		<button type="button" data-show="switch">Switch to it</button>
+		<button type="button" data-show="pair">Pair</button>
+		<button type="button" data-show="switch">Switch</button>
+		<button type="button" data-show="there">Work there</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
+	<p class="say" data-say></p>
 	<div class="photo-of" data-photo="pair">
 		<div class="lay"><img src="/media/pair.webp" srcset="/media/pair-s.webp 1200w, /media/pair.webp 2600w" sizes="(max-width: 859px) 230vw, 1340px" width="2600" height="1060" alt="Two laptops side by side, each running Pine" loading="lazy">
-			<div class="screen mac" style="--pw: 880; --ph: 570; --bar: 20" data-screen="laptop"><div class="shot" style="--w: 880; --h: 550" data-reel="machines" data-guest="studio"></div></div>
-			<div class="screen mac" style="--pw: 880; --ph: 570; --bar: 20" data-screen="other" data-seat></div></div>
+			<div class="screen mac" style="--pw: 780; --ph: 505; --bar: 20" data-screen="laptop"><div class="shot" style="--w: 780; --h: 485" data-reel="machines" data-guest="studio"></div></div>
+			<div class="screen mac" style="--pw: 780; --ph: 505; --bar: 20" data-screen="other" data-seat></div></div>
 		<div class="who"><p><b>Your laptop</b></p><p><b>Your studio Mac</b></p></div>
 	</div>
 </section>
@@ -169,9 +189,10 @@
 		<button type="button" data-show="agents">Work together</button>
 		<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
 	</div>
+	<p class="say" data-say></p>
 	<div class="desks">
 		<div class="desk"><div class="shot" style="--w: 1080; --h: 720; --hp: 760; --ws: 540" data-reel="room" data-guest="ana" data-late="share"></div><p class="there"><b>Robin</b> and Robin&rsquo;s agent <em>main</em></p></div>
-		<div class="desk"><div class="shot seat" data-seat></div><p class="there"><b>Ana</b> and Ana&rsquo;s agent <em>support</em></p></div>
+		<div class="desk"><div class="shot seat" data-seat><div class="letter" aria-hidden="true"><i>R</i><p><b>Robin</b>Want to work on the mug page with me?</p><span>Open the chat</span></div></div><p class="there"><b>Ana</b> and Ana&rsquo;s agent <em>support</em></p></div>
 	</div>
 </section>
 
@@ -185,11 +206,11 @@
 				<li><b>Android</b><span><a href="https://github.com/pmndre/pine/releases/latest" data-dl-file="android">Pine Remote as an APK</a></span></li>
 				<li><b>Browser</b><span><a href="https://pine-main.drcmda.workers.dev">The web client</a></span></li>
 			</ul>
-			<button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button>
+			<div class="now"><button type="button" class="hold" data-hold aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="b" d="M5 2.8v10.4L13 8z"/></svg></button><p class="say" data-say></p></div>
 		</div>
 		<div class="photo-of" data-photo="phone">
 			<div class="lay"><img src="/media/phone.webp" srcset="/media/phone-s.webp 600w, /media/phone.webp 1360w" sizes="(max-width: 859px) 134vw, 680px" width="1360" height="1360" alt="A phone lying on its back, showing Pine Remote" loading="lazy">
-				<div class="screen cell" style="--pw: 390; --ph: 845" data-screen="phone"><div class="shot" style="--w: 390; --h: 795" data-reel="phone" data-phone data-at="alarm"></div></div></div>
+				<div class="screen cell" style="--pw: 390; --ph: 845" data-screen="phone"><div class="shot" style="--w: 390; --h: 795" data-reel="phone" data-phone data-at="alarm"></div><div class="lock" aria-hidden="true"><b>14:09</b><div><i><svg viewBox="0 0 800 800"><use href="#logo"/></svg></i><p><strong>Pine</strong>main asks: the checkout fails since the 14:02 deploy. Roll it back?</p></div></div></div></div>
 		</div>
 	</div>
 	<div class="facts">

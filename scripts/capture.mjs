@@ -148,17 +148,18 @@ printf '\\033[32m✓\\033[0m Set Actions secret %s for %s\\n' "$3" "$5"
 // handed to the bus as that source would. Each wakes one agent in a conversation named after the source.
 
 const EVENTS = [
-	{ key: "shop-mail", type: "mail", about: "the shop's mail", agent: "postie", event: "mail", payload: { from: "lena.brandt@mail.example", fromName: "Lena Brandt", to: ["hello@shop.example"], subject: "My mug arrived broken", date: "2026-11-19T08:12:00Z", text: "Hello,\n\nthe mug from order 1042 arrived today, and its handle is broken. Can you send me a new one?\n\nKind regards\nLena Brandt" },
-		said: [{ tools: [{ name: "bash", args: { command: ": shop order 1042" } }] }, { tools: [{ name: "bash", args: { command: ": mail draft Re: My mug arrived broken" } }] }, { text: "**Lena's mug arrived with a broken handle.** It is order 1042, delivered this morning.\n\nI drafted an apology and put a new mug into tomorrow's parcels. Shall I send it?" }] },
-	{ key: "slack", type: "slack", about: "#deploys", agent: "ops", event: "message", payload: { text: "checkout throws 500s since the last deploy?? <@pine>", user: "U04A1MAYA", userName: "maya", channel: "C01DEPLOY", channelName: "deploys", kind: "channel", ts: "1763542921.000200", why: "mention", mention: "me" },
-		said: [{ tools: [{ name: "bash", args: { command: `git -C ${shop} log --oneline -3` } }] }, { tools: [{ name: "bash", args: { command: ": shop deploy rollback" } }] }, { text: "Maya is right. The last deploy has no Stripe key, so every payment fails.\n\n**I rolled it back**, and the checkout works again. I told her in #deploys." }] },
+	{ key: "shop-mail", type: "mail", about: "the shop's mail", agent: "postie", event: "mail", payload: { from: "lena.brandt@mail.example", fromName: "Lena Brandt", to: ["hello@shop.example"], subject: "My mug arrived broken", date: "2026-11-19T08:12:00Z", text: "Hello,\n\nthe mug from order 1042 arrived today, and its handle is broken. Can you send me a new one?\n\nKind regards\nLena Brandt", attachments: ["broken-mug.jpg"] },
+		said: [{ tools: [{ name: "bash", args: { command: ": shop order 1042" } }] }, { tools: [{ name: "bash", args: { command: ": mail draft --to lena.brandt@mail.example" } }] }, { text: "**Lena's mug arrived with a broken handle.**\n\n![The picture in her mail](broken-mug.jpg)\n\nIt's order 1042. A new mug is in tomorrow's parcels, and this is my answer:\n\n> Dear Lena, I'm sorry about your mug. A new one arrives on Saturday.\n\nShall I send it?" }] },
+	{ key: "slack", type: "slack", about: "#deploys", agent: "ops", event: "message", payload: { text: "checkout throws 500s since the last deploy?? @pine", user: "U04A1MAYA", userName: "maya", channel: "C01DEPLOY", channelName: "deploys", kind: "channel", ts: "1763542921.000200", why: "mention", mention: "me" },
+		said: [{ tools: [{ name: "bash", args: { command: `git -C ${shop} log --oneline -3` } }] }, { tools: [{ name: "bash", args: { command: ": shop deploy --rollback" } }] }, { text: "**The checkout works again.** The last deploy had no Stripe key, so every payment failed. I took it back.\n\n![Errors per minute](chart-errors.png)\n\nI answered in #deploys:\n\n> @maya I took the deploy back, and payments go through again." }] },
 	{ key: "telegram", type: "telegram", about: "your phone", agent: "main", event: "message", talks: true, payload: { text: "what did the fridge end up costing?", name: "Robin", username: "robin", chatId: 4242, messageId: 118 },
 		said: [{ text: "**€479.** The price dropped on Tuesday morning, and you bought it the same day." }] },
 	{ key: "discord", type: "discord", about: "the shop's server", agent: "reviewer", event: "message", payload: { text: "the checkout button does nothing in Firefox since 2.3 😕", user: "381920114", userName: "kiki", channel: "99210", channelName: "bugs", guild: "shop community" },
 		said: [{ tools: [{ name: "read", args: { path: path.join(shop, "src", "checkout.tsx") } }] }, { text: "kiki reports in **#bugs**: the checkout button does nothing in Firefox since 2.3. The button only calls `stripe.charge`; the browser's console will say more. I wrote it up as an issue for you to look at." }] },
 	{ key: "matrix", type: "matrix", about: "the family's rooms", agent: "postie", event: "message", payload: { text: "Who brings the cake on Sunday? 🎂", user: "@mum:matrix.example", room: "!fam:matrix.example", roomName: "Family", kind: "room", id: "$9f2b" },
 		said: [{ text: "Mum asks in **Family** who brings the cake on Sunday. Nobody has answered yet." }] },
-	{ key: "github", real: "webhook", agent: "reviewer" },
+	{ key: "github", type: "webhook", about: "pull requests of example/shop", agent: "reviewer", event: "pull_request", payload: { title: "#42 Add coupon codes", author: "ana", repository: "example/shop", files: 3 },
+		said: [{ tools: [{ name: "bash", args: { command: ": gh pr diff 42" } }] }, { tools: [{ name: "read", args: { path: path.join(shop, "src", "cart.ts") } }] }, { tools: [{ name: "bash", args: { command: ": gh pr review 42 --comment" } }] }, { text: "**One mistake in #42.** A €5 coupon comes off every item in the cart, and not once.\n\n```diff\n- items.reduce((s, i) => s + i.price * i.qty - coupon, 0)\n+ items.reduce((s, i) => s + i.price * i.qty, 0) - coupon\n```\n\nI left this fix on the pull request for Ana. The rest reads well." }] },
 	{ key: "downloads", real: "folder", agent: "postie" },
 	{ key: "feed", type: "feed", about: "releases of vite", agent: "scout", event: "entry", payload: { feed: "vite releases", title: "vite@8.4.0", link: "https://github.com/vitejs/vite/releases/tag/v8.4.0", id: "tag:github.com,2008:Repository/v8.4.0", published: "2026-11-19T07:40:00Z", author: "vitebot" },
 		said: [{ text: "**Vite 8.4.0** is out. Nothing in its notes touches what the shop uses, and it fixes the CSS order bug from October. Safe to update." }] },
@@ -167,20 +168,20 @@ const EVENTS = [
 	{ key: "fridge", real: "http", agent: "scout" },
 	{ key: "mqtt", type: "mqtt", about: "the house's sensors", agent: "watchdog", event: "message", payload: { topic: "home/washer/power", value: "0.4" },
 		said: [{ text: "The washing machine is done: it draws **0.4 W**, down from 2 kW an hour ago. Hang it up." }] },
-	{ key: "solar", type: "modbus", about: "the solar inverter", agent: "watchdog", event: "changed", payload: { name: "battery_soc", value: 100, previous: 96 },
-		said: [{ tools: [{ name: "bash", args: { command: ": home start dishwasher" } }] }, { tools: [{ name: "bash", args: { command: ": home charge car" } }] }, { text: "The house battery is **full**, and the sun is still up.\n\nI started the dishwasher, and the car is charging." }] },
+	{ key: "solar", type: "modbus", about: "the solar inverter", agent: "watchdog", event: "changed", payload: { name: "house battery", value: 100, previous: 96 },
+		said: [{ tools: [{ name: "bash", args: { command: ": home start dishwasher" } }] }, { tools: [{ name: "bash", args: { command: ": home charge car" } }] }, { text: "**The house battery is full**, and the sun is still up.\n\n![The battery today](chart-solar.png)\n\nI started the dishwasher, and the car is charging." }] },
 	{ key: "serial", type: "serial", about: "the soil sensor", agent: "watchdog", event: "line", payload: { port: "/dev/tty.usbmodem1101", line: "soil 212", value: "212", previous: "388" },
 		said: [{ text: "The basil's soil fell from 388 to **212**. Water it today." }] },
 	{ key: "syslog", type: "syslog", about: "the router's log", agent: "ops", event: "line", payload: { host: "router", app: "sshd", severity: "warning", facility: "auth", message: "Failed password for root from 203.0.113.7 port 52211 ssh2", from: "192.168.1.1" },
 		said: [{ text: "Somebody is trying **root passwords** on the router, from 203.0.113.7. The router still takes passwords; turn that off:\n\n```bash\nssh admin@192.168.1.1 'uci set dropbear.@dropbear[0].PasswordAuth=off; uci commit'\n```" }] },
-	{ key: "front-door", type: "onvif", about: "the door camera", agent: "watchdog", event: "event", payload: { topic: "tns1:RuleEngine/CellMotionDetector/Motion", source: { VideoSourceConfigurationToken: "front-door" }, data: { IsMotion: "true" }, time: "2026-11-19T13:02:11Z", active: true },
-		said: [{ tools: [{ name: "bash", args: { command: ": camera snapshot front-door" } }] }, { tools: [{ name: "bash", args: { command: ": home open parcel box" } }] }, { text: "A courier is at the **front door** with a parcel, and nobody is home.\n\nI opened the parcel box for him and sent the picture to your phone." }] },
+	{ key: "front-door", type: "mqtt", about: "the camera at the front door", agent: "watchdog", event: "message", payload: { topic: "cameras/front-door", value: "person" },
+		said: [{ tools: [{ name: "bash", args: { command: ": camera snapshot front-door" } }] }, { tools: [{ name: "bash", args: { command: ": home open parcel-box" } }] }, { text: "**A courier is at the front door**, and nobody is home.\n\n![The front door](front-door.jpg)\n\nI opened the parcel box. The parcel is inside, and the box is locked again." }] },
 	{ key: "smtp", type: "smtp", about: "mail from the devices", agent: "ops", event: "mail", payload: { from: "nas@home.lan", to: ["pine@home.lan"], subject: "[nas] SMART warning: disk 2", text: "Disk 2 (WD Red 4 TB): 24 reallocated sectors (was 0)." },
 		said: [{ text: "Disk 2 of the NAS is starting to fail: **24 reallocated sectors**, none yesterday. The pool survives one disk. Order a new one this week." }] },
 	{ key: "ftp", type: "ftp", about: "the office scanner", agent: "postie", event: "upload", payload: { file: "tax-office-2026-11-19.pdf", path: path.join(home, "data", "sources", "ftp", "tax-office-2026-11-19.pdf"), size: 182344, from: "192.168.1.23" },
 		said: [{ text: "The tax office confirms your return for 2025: **€1,184.20** come back, paid by early December. Nothing to do." }] },
-	{ key: "builds", type: "stream", about: "the CI's builds", agent: "ops", event: "message", payload: { value: '{"build":812,"branch":"main","status":"failed","step":"test"}', event: "build", id: "812" },
-		said: [{ tools: [{ name: "read", args: { path: path.join(shop, "test", "cart.test.ts") } }] }, { tools: [{ name: "bash", args: { command: "npm test", cwd: shop } }] }, { text: "Build **812** failed because a coupon from one test was still in the cart in the next.\n\nI reset the cart between tests and pushed it. **Build 813 is green.**" }] },
+	{ key: "builds", type: "stream", about: "the CI's builds", agent: "ops", event: "message", payload: { value: "build 812 failed: main, step test" },
+		said: [{ tools: [{ name: "read", args: { path: path.join(shop, "test", "cart.test.ts") } }] }, { tools: [{ name: "bash", args: { command: ": npm test" } }] }, { tools: [{ name: "bash", args: { command: ": git push" } }] }, { text: "**Build 813 passed.** Build 812 failed because a coupon from one test was still in the cart in the next. I pushed this fix:\n\n```diff\n+ afterEach(() => cart.clear());\n\n  test(\"the cart sums its items\", () => {\n```" }] },
 	{ key: "command", type: "command", about: "df -h /", agent: "ops", event: "changed", payload: { command: "df -h /", code: 0, added: ["/dev/disk3s1  460Gi  419Gi   41Gi  91%  /"], removed: ["/dev/disk3s1  460Gi  401Gi   59Gi  88%  /"] },
 		said: [{ text: "The disk is **91 %** full, 18 GB more than yesterday. Most of it is new simulator runtimes in ~/Library/Developer." }] },
 	{ key: "presence", type: "presence", about: "phones on the network", agent: "watchdog", event: "arrived", payload: { name: "Robin's iPhone", address: "192.168.1.31", service: "_apple-mobdev2._tcp", awayFor: 32400 },
@@ -271,7 +272,7 @@ s.browser = [
 	{ tools: [{ name: "bash", args: { command: ": browser browser_click Add to cart" } }] },
 	{ tools: [{ name: "bash", args: { command: ": browser browser_type SPRING10" } }] },
 	{ tools: [{ name: "bash", args: { command: ": browser browser_click Pay now" } }] },
-	{ text: "**The checkout works.** I bought a mug with the coupon: €24.00 became €21.60, and the order went through.\n\nIt was a test order, so I cancelled it." },
+	{ text: "**The checkout works.** SPRING10 took €24.00 down to €21.60, and the payment went through.\n\nIt was a test order, so I cancelled it." },
 ];
 s.model = [
 	{ tools: [{ name: "bash", args: { command: ": computer app_open Blender" } }] },
@@ -281,16 +282,19 @@ s.model = [
 	{ tools: [{ name: "bash", args: { command: ": computer app_click Glaze it" } }] },
 	{ text: "**The mug is modelled**: 8 cm wide, with a handle for three fingers and bare clay at the foot. It is saved as `mug.blend`." },
 ];
-s.pr = [
-	{ tools: [{ name: "read", args: { path: path.join(shop, "src", "cart.ts") } }] },
-	{ text: "**#42 Add coupon codes** by ana, in example/shop: 3 files, +86 −4.\n\nIt reads well, but the coupon comes off after tax, so a 10% coupon takes 10% of the tax too. **I left a comment on that line.**" },
-];
-s.price = [{ text: "The **Fridge 3000** dropped from €549 to **€479**. That is under the €500 you set.\n\nThe shop has four left. Shall I order one?" }];
+s.price = [{ text: "**The Fridge 3000 is down to €479.** That is under the €500 you set.\n\n![The price since September](chart-price.png)\n\nThe shop has four left. Shall I order one?" }];
 s.lease = [
 	{ tools: [{ name: "read", args: { path: path.join(downloads, "lease-renewal.txt") } }] },
 	{ text: "The **lease renewal**: from January the rent is **€1,060.90**, 3% more. The notice period stays three months. Sign and return it by **15 December**." },
 ];
-s.yours = [{ text: "No problem. I'll study `protocol.pdf` and add a source for it, unless one of the types we have covers it already: a heat pump often speaks Modbus, and that one is there." }];
+s.yours = [
+	{ tools: [{ name: "read", args: { path: path.join(BASE, "Documents", "protocol.pdf") } }] },
+	{ tools: [{ name: "bash", args: { command: ": pine add_source heat-pump" } }], delayMs: 1200 },
+	{ text: "**Your heat pump is a source now.** I read it once a minute.\n\n![The water's temperature](chart-heat.png)\n\nWhat should I wake up for: a fault, or water that gets too cold?" },
+];
+// The top of the page: the owner's yes, to the mail and to the mended test.
+s.mailSent = [{ tools: [{ name: "bash", args: { command: ": mail send --to lena.brandt@mail.example" } }] }, { text: "**Sent.** Lena knows, and her new mug is packed." }];
+s.pushed = [{ tools: [{ name: "bash", args: { command: ": git push" } }] }, { tools: [{ name: "bash", args: { command: ": ci wait 813" } }], delayMs: 1100 }, { text: "**Build 813 passed.** The fix is in main." }];
 for (const e of EVENTS) if (e.said) s[`ev_${e.key}`] = s[`ev_${e.key.replaceAll("-", "_")}`] = e.said;
 // The launch of a mug: two artboards on the canvas, and the owner's note pinned on one of them.
 const LAUNCH = path.join(home, "agents", "main", "designs", "launch");
@@ -347,12 +351,12 @@ s.swarmCheck = [
 ];
 // The pace of the model: a short moment before each tool call, and words that come as words do.
 for (const script of Object.values(s)) for (const step of script) {
-	if (step.tools) step.delayMs ??= 300;
-	if (step.text) (step.delayMs ??= 250), (step.chunkDelayMs ??= 60);
+	if (step.tools) step.delayMs ??= 700;
+	if (step.text) (step.delayMs ??= 500), (step.chunkDelayMs ??= 60);
 }
 
 /** Which script a request is for, by what its last message says. The message itself stays as it came. */
-s.post = [{ text: "Here is the launch post:\n\n> **The stoneware mug is here.**\n> Thrown by hand, glazed inside, bare clay at the foot. It holds 300 ml, and no two are alike.\n> In the shop from 4 January, €24.\n\nShort enough for every channel. Say the word and I schedule it for 9:00." }];
+s.post = [{ text: "Here is the launch post:\n\n![The photo for it](mug.jpg)\n\n> **The stoneware mug is here.**\n> Thrown by hand, glazed inside, bare clay at the foot. It holds 300 ml, and no two are alike.\n> In the shop from 4 January, €24.\n\nShort enough for every channel. Say the word and I schedule it for 9:00." }];
 s.faster = [{ text: "They load in **0.4 s** now, down from 2.1. Every photo is an AVIF in three sizes, and the phone takes the small one." }];
 s.shoot = [{ text: "The shoot takes half a day:\n\n| | |\n|---|---|\n| 9:00 | Window light, mug on stone |\n| 10:30 | Hands, steam, first coffee |\n| 12:00 | The whole shelf |\n\nBring the grey backdrop. It is overcast on **Friday**, which suits it." }];
 s.poster = [{ text: "The poster is ready: the mug on stone, one word over it, and the date at the foot." }];
@@ -363,12 +367,12 @@ s.disk = [{ text: "**1.2 TB** of 4 TB. The renders of last month take 310 GB of 
 s.train = [{ text: "Trained on 2,400 photos in 41 minutes. It tells the glazes apart in **97%** of them now." }];
 s.backup = [{ text: "The library is backed up: 18,200 photos, 212 GB, and every file was compared." }];
 s.mugpage = [{ text: "The mug has its page: one photo, two lines, one button. It is at `/mug`." }];
-s.tests = [{ tools: [{ name: "bash", args: { command: "./test-all.sh" } }], delayMs: 500 }, { text: "All **214 tests** pass. It took 38 seconds here." }];
+s.tests = [{ tools: [{ name: "bash", args: { command: "./test-all.sh" } }], delayMs: 500 }, { text: "All **214 tests** pass, in half the time your laptop needs." }];
 // The hero: the build's agent mends the test, and the diff grows beside it.
 s.heroBuild = [
-	{ tools: [{ name: "read", args: { path: path.join(shop, "test", "cart.test.ts") } }], delayMs: 300 },
-	{ tools: [{ name: "edit", args: { path: path.join(shop, "test", "cart.test.ts"), edits: [{ oldText: 'import { test } from "node:test";\nimport { cart } from "../src/cart.ts";\n', newText: 'import { afterEach, test } from "node:test";\nimport { cart } from "../src/cart.ts";\n\nafterEach(() => {\n  cart.items.length = 0;\n  cart.coupon = 0;\n});\n' }] } }], delayMs: 500 },
-	{ tools: [{ name: "bash", args: { command: "npm test", cwd: shop } }], delayMs: 400 },
+	{ tools: [{ name: "read", args: { path: path.join(shop, "test", "cart.test.ts") } }], delayMs: 900 },
+	{ tools: [{ name: "edit", args: { path: path.join(shop, "test", "cart.test.ts"), edits: [{ oldText: 'import { test } from "node:test";\nimport { cart } from "../src/cart.ts";\n', newText: 'import { afterEach, test } from "node:test";\nimport { cart } from "../src/cart.ts";\n\nafterEach(() => {\n  cart.items.length = 0;\n  cart.coupon = 0;\n});\n' }] } }], delayMs: 1000 },
+	{ tools: [{ name: "bash", args: { command: "npm test", cwd: shop } }], delayMs: 1000 },
 	{ text: "Build **812** failed because a coupon from one test was still in the cart in the next.\n\nThe cart is emptied after each test now, and all five pass. Shall I push it?" },
 ];
 // The shared room: two people and their agents on one page.
@@ -401,11 +405,11 @@ const MEANS = [
 	...LANGUAGES.map(([code, name]) => [new RegExp(`^Translate locales/en\\.json into ${name} \\(${code}\\)`), `tr_${code}`]),
 	[/^new agent: mrbanks/, "make"], [/^watch ~\/Documents\/scans/, "teach"], [/water-bill\.pdf/, "bill"],
 	[/^design the launch of the mug/, "launch"], [/much bigger, over two lines/, "launchNote"],
-	[/^build the checkout page/, "checkout"], [/^add Apple Pay/, "applepay"], [/^the deploy needs my Stripe key/, "secret"], [/ran a command from your answer/, "ran"], [/^buy a mug in my browser/, "browser"], [/^model our mug in Blender/, "model"],
+	[/^build the checkout page/, "checkout"], [/^add Apple Pay/, "applepay"], [/^the deploy needs my Stripe key/, "secret"], [/ran a command from your answer/, "ran"], [/^test our checkout/, "browser"], [/^model our mug in Blender/, "model"],
 	// The goal's first round is asked in other words than the rounds after it.
 	[/set this as the goal of this conversation/, "goal1"], [/set a goal for this conversation/, "goal2"],
-	[/Add coupon codes/, "pr"], [/fridge-3000/, "price"], [/lease-renewal/, "lease"], [/this is the protocol of our heat pump/, "yours"],
-	[/Roll back/, "rolled"],
+	[/fridge-3000/, "price"], [/lease-renewal/, "lease"], [/this is the protocol of our heat pump/, "yours"],
+	[/Roll back/, "rolled"], [/^yes, send it/, "mailSent"], [/^push it/, "pushed"],
 	...EVENTS.filter((e) => e.said).map((e) => [new RegExp(`"${e.key}" \\(|^${e.payload?.text?.slice(0, 20).replace(/[?.*+()[\]]/g, "\\$&")}`), `ev_${e.key}`]),
 ];
 
@@ -461,7 +465,8 @@ const modelUrl = `http://127.0.0.1:${proxy.address().port}${new URL(mock.baseUrl
 /** What a subscription of `agent` to source `key` amounts to (SourceHost.route in pine's src/sources.ts), for a source the script reports for. */
 const routeOf = (e) => {
 	const what = `${e.type}: ${e.about}`;
-	const base = { name: `sub:${e.agent}:${e.key}:${e.key}`, on: [`source/${e.key}/#`], key: "subscription", agent: e.agent, session: e.key, label: `${e.key}: {{topic}}`, trust: "owner" };
+	// (The arrangement story shows the list of them: there each goes by its short name.)
+	const base = { name: story === "layout" ? e.key : `sub:${e.agent}:${e.key}:${e.key}`, on: [`source/${e.key}/#`], key: "subscription", agent: e.agent, session: e.key, label: `${e.key}: {{topic}}`, trust: "owner" };
 	if (e.talks) return { ...base, prompt: "{{payload.text}}", label: `${e.key}: {{payload.name}}`, preface: `[Your owner wrote this to you through "${e.key}" (${what}). Your answer is sent back there, so write it for that reader.]` };
 	return { ...base, whole: true, preface: `[You are subscribed to the event source "${e.key}" (${what}), and it has just reported the event below. Act on it as your instructions say. If nothing needs doing, say so in one line.]`, taint: `an event from the source "${e.key}"` };
 };
@@ -487,6 +492,9 @@ async function pineHome() {
 		write(path.join(home, "agents", id, "agent.json"), JSON.stringify({ description, ...(color ? { color } : {}) }));
 		write(path.join(home, "agents", id, "workspace", "AGENTS.md"), `${description}.\n`);
 	}
+	// What the agent shows in its answers: pictures that came with an event, and charts (scripts/design/charts.mjs).
+	for (const [from, as] of [["broken.jpg", "broken-mug.jpg"], ["door.jpg", "front-door.jpg"], ["mug.jpg"], ...["price", "errors", "solar", "heat"].map((n) => [`chart-${n}.png`])]) fs.copyFileSync(path.join(ART, from), path.join(home, "agents", "main", "workspace", as ?? from));
+	fs.copyFileSync(path.join(ART, "mug.jpg"), path.join(photos, "mug.jpg"));
 	write(path.join(home, "desktop-data", "prefs.json"), JSON.stringify({ theme: "dark", notify: false, updates: false, bounds: { width: 1280, height: 800 } }));
 }
 
@@ -513,7 +521,13 @@ async function listen() {
 			ipcMain.handle(channel, async (e, ...a) => {
 				const at = Date.now();
 				// (A tab that is let go outside the window is torn off; the window it goes to is the site's to draw.)
-				const r = channel === "pine:tab-drag-end" ? a[0]?.outside === true : await fn(e, ...a);
+				let r = channel === "pine:tab-drag-end" ? a[0]?.outside === true : await fn(e, ...a);
+				// (Other pines that run on this computer, or near it, are none of the story's.)
+				if (channel === "pine:local-daemons") r = [];
+				if (channel === "pine:call" && String(a[1]).startsWith("/peers") && r?.data) {
+					if (Array.isArray(r.data.nearby)) r = { ...r, data: { ...r.data, nearby: [] } };
+					if (String(a[1]).startsWith("/peers/nearby")) r = { ...r, data: { ...r.data, peers: [] } };
+				}
 				rec.push({ k: "invoke", ch: channel, at, t: Date.now(), a, r });
 				return r;
 			});
@@ -534,7 +548,7 @@ async function quiet(ms = 450, most = 12_000) {
 	for (;;) {
 		await drain();
 		if (R.length !== n) (n = R.length), (last = Date.now());
-		if (Date.now() - last >= ms || Date.now() - from > most) return;
+		if (Date.now() - last >= ms || Date.now() - from > most) return void (await pictures());
 		await sleep(110);
 	}
 }
@@ -565,8 +579,8 @@ async function clickAt(spec, at) {
 	await sleep(350);
 }
 /** The edge between the conversation and the panel beside it moves: `steps` of 100 pixels to the left. */
-async function widen(steps) {
-	note("act", { do: "widen", steps });
+async function widen(steps, told = true) {
+	if (told) note("act", { do: "widen", steps });
 	const edge = page.locator("[data-slot=dock-edge]").last();
 	for (let i = 0; i < steps; i++) await edge.press("Shift+ArrowLeft");
 	await sleep(300);
@@ -581,10 +595,11 @@ async function tell(text) {
 	await page.keyboard.press("Enter");
 }
 /** Something a menu of the app does (its menu bar is not in the window). */
-async function menu(command) {
-	note("act", { do: "menu", command });
+async function menu(command, { wide = 0 } = {}) {
+	note("act", { do: "menu", command, ...(wide ? { wide } : {}) });
 	await app.evaluate(({ BrowserWindow }, c) => BrowserWindow.getAllWindows()[0].webContents.send("pine:menu", c), command);
 	await sleep(300);
+	if (wide) await widen(wide, false);
 }
 const api = (method, url, body) => page.evaluate(([m, u, b]) => window.pine.call(m, u, b), [method, url, body]);
 const said = (re, timeout = 60_000) => page.waitForFunction((src) => new RegExp(src).test(document.querySelector("[data-slot=message-scroller-content]")?.textContent ?? ""), re.source, { timeout });
@@ -631,6 +646,8 @@ async function drag(spec, to) {
 }
 /** The hand leaves the window. */
 const rest = () => note("act", { do: "rest" });
+/** What the page says over the window from here on: a caption by its name (site/src/says.ts). */
+const say = (id) => note("mark", { say: id });
 /** What is on the screen stays for a while. */
 const hold = (ms) => note("mark", { hold: ms });
 /** With SHOTS=<folder>, a picture of the window at each checkpoint and wherever a story asks for one. */
@@ -793,17 +810,19 @@ function finish({ feed = false } = {}) {
 	if (feed) {
 		data.feed = R.filter((e) => e.k === "send" && e.ch === "pine:events").flatMap((e) => e.a[0]).filter((ev) => !/\/(delta|thinking|message)$/.test(ev.topic) && !/^(pine|approval)\//.test(ev.topic));
 	}
-	// A call that stands for another tool's (": computer app_open Blender") is written down as that one.
-	const STANDS = /^: (\w+) (\w+) (.+)$/;
+	// A call that does nothing here (": ...") is written down as what it stands for: another tool's
+	// (": computer app_open Blender"), or a command without the colon.
+	const STANDS = /^: (browser|computer|pine) (\w+) (.+)$/, plain = (x) => (typeof x === "string" ? x.replace(/^: /, "") : x);
 	(function walk(o) {
 		if (!o || typeof o !== "object") return;
 		for (const key of ["tool", "name"]) {
 			if (o[key] !== "bash") continue;
-			const m = STANDS.exec(o.subject ?? o.args?.command ?? o.input?.command ?? "");
-			if (!m) continue;
-			o[key] = `mcp__${m[1]}__${m[2]}`;
-			for (const args of ["args", "input"]) if (o[args]) o[args] = { on: m[3] };
-			if (o.subject) o.subject = m[3];
+			const said = o.subject ?? o.args?.command ?? o.input?.command ?? "";
+			if (!said.startsWith(": ")) continue;
+			const m = STANDS.exec(said);
+			if (m) o[key] = m[2];
+			for (const args of ["args", "input"]) if (o[args]) o[args] = m ? { on: m[3] } : { ...o[args], command: plain(o[args].command) };
+			if (o.subject) o.subject = m ? m[3] : plain(o.subject);
 			CALLS.set(`${o.task}:${o.call}`, o[key]);
 		}
 		if (o.phase === "end" && CALLS.has(`${o.task}:${o.call}`)) Object.assign(o, { tool: CALLS.get(`${o.task}:${o.call}`), ...(o.preview !== undefined ? { preview: "done" } : {}) });
@@ -814,7 +833,12 @@ function finish({ feed = false } = {}) {
 	const me = os.userInfo();
 	for (const [what, as] of [[me.homedir, "/Users/you"], [os.hostname(), "mac"], [os.hostname().replace(/\.local$/, ""), "mac"]]) if (what && what.length > 2) text = text.replaceAll(what, as);
 	// The invites of the recording are used up; they are not in it all the same.
-	text = text.replace(/#share=[\w.-]+/g, "#share=made-up").replace(/pine:\/\/peer#[\w.:/%-]+/g, "pine://peer#made-up");
+	text = text.replace(/#share=[\w.-]+/g, "#share=made-up").replace(/pine:\/\/peer#[\w.:/%-]+/g, "pine://peer#studio.k7Qm2xW9vT4nR8");
+	// (What a message is told about its files is for the agent: the window that sent it shows the files themselves.)
+	text = text.replace(/("kind":"prompt"[^{}]*?)\\n\\n\[files attached by your owner, [^\]]*\]/g, "$1");
+	// (A computer that is paired by a link is named by chance until its owner names it.)
+	text = text.replace(/\bpeer-[a-z0-9]{6}\b/g, "studio");
+	text = text.replace(/http:\/\/127\.0\.0\.1:\d+\/fridge-3000/g, "https://kitchens.example/fridge-3000");
 	// (A room is named after its conversation, and after the computer it is on.)
 	text = named(story, text);
 	// A checkout's package.json keeps a version pine never bumps (releases take theirs from the commits):
@@ -896,63 +920,77 @@ async function layout() {
 
 	// The rail: an agent, another one, a folder, a view. Each click changes what the side bar lists.
 	await checkpoint("rail");
-	hold(300);
+	say("rail"); hold(300);
 	await click(SIDE);
-	await quiet(); await shot("rail-on"); hold(700);
+	await quiet(); await shot("rail-on"); hold(1800);
+	say("rail-agent");
 	await click(TILE("designer"));
-	await quiet(); await shot("rail-designer"); hold(1000);
+	await quiet(); await shot("rail-designer"); hold(1800);
+	say("rail-other");
 	await click(TILE("support"));
-	await quiet(); hold(1000);
+	await quiet(); hold(1500);
+	say("rail-view");
 	await click(TILE("Automations"));
-	await quiet(); await shot("rail-automations"); hold(1500);
+	await quiet(); await shot("rail-automations"); hold(2600);
 
 	// The side bar's own two pickers: what it lists, and whose.
 	await checkpoint("sidebar", [{ do: "click", ...SIDE }, { do: "click", ...TILE("Automations") }]);
+	say("side-view");
 	await click(LENS);
-	await quiet(500); await shot("lens"); hold(1000);
+	await quiet(500); await shot("lens"); hold(1300);
 	await click({ sel: "[role=menuitemradio]", text: "^Conversations" });
 	await quiet(); hold(300);
 	// (The menu stays open when something is picked in it.)
 	note("act", { do: "key", key: "Escape" });
 	await page.keyboard.press("Escape");
-	await quiet(500); hold(400);
+	await quiet(500); hold(1100);
+	say("side-agent");
 	await click(AGENTS);
-	await quiet(500); await shot("agents"); hold(1000);
+	await quiet(500); await shot("agents"); hold(1200);
 	await click({ sel: "[data-slot=agent-option][data-agent=designer]" });
-	await quiet(); await shot("picked"); hold(1200);
+	await quiet(); await shot("picked"); hold(1700);
 	await click(AGENTS);
 	await quiet(500);
 	await click({ sel: "[data-slot=agent-option]", text: "^All agents" });
-	await quiet(); hold(900);
+	await quiet(); hold(1500);
 
 	// A zone of the side bar, made by dropping a conversation, named, and given one of another agent's.
 	await checkpoint("zone", [{ do: "click", ...SIDE }]);
+	say("zone"); hold(900);
 	await drag(ROW("sphotosho"), { sel: "[data-section=new-zone]" });
-	await quiet(); hold(200);
+	await quiet(); hold(700);
+	say("zone-name");
 	await click({ sel: "[data-section^='zone:'] [data-slot=sidebar-group-label]" }, { twice: true });
 	const NAME = { sel: "[data-field=rename-zone]" };
 	await page.waitForFunction(FIND, NAME, { timeout: 30_000 });
+	// (The player answers with what was true nearest in time: what comes next is kept well apart from what was.)
+	await sleep(2000);
 	note("act", { do: "type", ...NAME, value: "Launch week", quiet: true });
 	await page.fill(NAME.sel, "Launch week");
 	note("act", { do: "key", key: "Enter" });
 	await page.keyboard.press("Enter");
-	await quiet(); hold(300);
+	await quiet(); hold(900);
+	say("zone-more");
+	await sleep(2500);
 	await drag(ROW("slaunchpo"), ZONE);
-	await quiet(); await shot("zone-two"); hold(1300);
+	await quiet(); await shot("zone-two"); hold(2000);
 
 	// Two more conversations beside the first, each let go at an edge.
 	await checkpoint("split", [{ do: "click", ...SIDE }]);
+	say("split");
 	await click(ROW("slaunchpo"));
-	await quiet();
+	await quiet(); hold(700);
 	await drag(TAB("slaunchpo"), TO("slaunchpo", [0.94, 0.5]).to);
-	await quiet(); await shot("split-right"); hold(600);
+	await quiet(); await shot("split-right"); hold(1300);
+	say("split-more");
 	await click(ROW("sphotosho"));
-	await quiet();
+	await quiet(); hold(500);
 	await drag(TAB("sphotosho"), TO("sphotosho", [0.5, 0.9], { last: true }).to);
-	await quiet(); await shot("split-down"); hold(1600);
+	await quiet(); await shot("split-down"); hold(2400);
 
 	// A tab let go outside the window has a window of its own.
 	await checkpoint("window", [{ do: "click", ...SIDE }, { do: "click", ...ROW("slaunchpo") }, { do: "drag", ...TO("slaunchpo", [0.94, 0.5]) }]);
+	say("window"); hold(900);
 	await drag(TAB("slaunchpo"), { out: true });
 	rest();
 	await quiet(); await shot("torn"); hold(1200);
@@ -1008,56 +1046,88 @@ async function beside(name, dir) {
 	return as;
 }
 
-/** The owner's other machine: its agent asked from here, and then the window switched over to it. Its own window shows both. */
+/** The owner's other machine: paired by a link, the window switched over to it, and its agent given something to do. Its own window shows it too. */
 async function machines() {
 	const there = path.join(BASE, ".pine-studio");
 	const studio = await another(".pine-studio", "builder", "Builds and tests.");
 	write(path.join(there, "agents", "builder", "workspace", "test-all.sh"), "#!/bin/bash\nsleep 1.4\necho \"214 passed\"\n");
 	fs.chmodSync(path.join(there, "agents", "builder", "workspace", "test-all.sh"), 0o755);
 	write(path.join(there, "desktop-data", "prefs.json"), JSON.stringify({ theme: "dark", notify: false, updates: false, bounds: { width: 1080, height: 720 } }));
-	const { invite } = await studio("POST", "/peers/invite", { name: "laptop", trust: "owner", agents: ["*"], approval: "auto", files: true });
-	// (It has just started: it takes a moment until it can be found.)
-	let last;
-	await until(() => must("POST", "/peers/join", { link: invite.link ?? invite.url ?? invite, name: "studio", trust: "owner", agents: ["*"], approval: "auto", files: true }).then(() => true, (e) => { last = e; return sleep(2000); }), "the other machine to be found", 60_000).catch((e) => { throw last ?? e; });
+	await studio("POST", "/agents/builder/prompt", { prompt: "how much disk is left?", session: "sdiskleft", wait: true, via: "app" });
+	await studio("POST", "/agents/builder/prompt", { prompt: "train the model on the new photos", session: "strainmod", wait: true, via: "app" });
 	await studio("POST", "/agents/builder/prompt", { prompt: "back up the photo library", session: "sbackupph", wait: true, via: "app" });
+	await seeded("sfasterim", "make the images load faster", shop);
 	await seeded("slaunchpo", "write the launch post", photos);
-	await must("POST", "/peers/chat", { peer: "studio", agent: "builder", session: "", text: "how much disk is left?", wait: true });
 	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [{ agent: "main", session: "slaunchpo" }]);
 	await page.reload();
 	await sees("[role=tab][data-session=slaunchpo]", 60_000);
 	await quiet();
-	const DISK = { sel: "[data-slot=sidebar] [data-session], [data-sidebar] [data-session]", text: "how much disk" };
-	// (Over there it goes by the machine that it came from.)
-	const THERE = { sel: DISK.sel, text: "laptop" };
+	const WHERE = { sel: "[data-slot=service-status]" };
+	const ROW = { sel: "[data-slot=sidebar] [data-session=sbackupph], [data-sidebar] [data-session=sbackupph]" };
+	const STUDIO = { sel: "[role=menuitem], [role=menuitemradio]", text: "^(studio|peer-)" };
 	const on = await beside("studio", ".pine-studio");
+	const THERE = [{ do: "click", ...ROW }];
 	await on(async () => {
-		await page.waitForFunction(FIND, THERE, { timeout: 30_000 });
-		await click(THERE);
+		await click(ROW);
 		await quiet(900);
-		await checkpoint("agent", [{ do: "click", ...THERE }]);
+		await checkpoint("pair", THERE);
 	});
+	const { invite } = await studio("POST", "/peers/invite", { name: "laptop", trust: "owner", agents: ["*"], approval: "auto", files: true });
+	const link = invite.link ?? invite.url ?? invite;
+	// (It has just started: it takes a moment until it can be found.)
+	await sleep(9000);
 
-	await checkpoint("agent");
+	await checkpoint("pair");
+	say("pair"); hold(1200);
+	await click(WHERE);
+	await quiet(); await shot("menu"); hold(900);
+	await click({ sel: "[role=menuitem]", text: "^Pair" });
+	await quiet(); await shot("settings"); hold(900);
+	const ADD = { sel: "[data-action=pair]" };
+	await click(ADD);
+	await quiet(500); await shot("add");
+	const KIND = await page.waitForFunction(FIND, { sel: "[role=menuitem]", text: "^Computer" }, { timeout: 1500 }).catch(() => null);
+	// (Where phones cannot be paired, as in the player, there is nothing to choose.)
+	if (KIND) { await click({ sel: "[role=menuitem]", text: "^Computer" }, { maybe: true }); await quiet(500); }
+	const LINK = { sel: "[data-slot=dialog-content] input" };
+	await page.waitForFunction(FIND, LINK, { timeout: 30_000 });
 	hold(500);
-	await click(DISK);
-	await quiet(); hold(500);
+	note("act", { do: "type", ...LINK, value: link });
+	await page.fill(LINK.sel, link);
+	await shot("link"); hold(500);
+	await click({ sel: "[data-slot=dialog-content] button", text: "^Connect$" });
+	rest();
+	await page.waitForFunction(() => !document.querySelector("[data-slot=dialog-content]"), undefined, { timeout: 60_000 });
+	await page.waitForFunction(() => /Online|online|Connected/.test(document.querySelector("main")?.textContent ?? document.body.textContent), undefined, { timeout: 30_000 }).catch(() => {});
+	await quiet(900); await shot("paired");
+	say("pair-done"); hold(2400);
+
+	const BACK = { sel: "[role=tab][data-active] [data-action=close]" };
+	await click(BACK);
+	await quiet(); await shot("back");
+	await checkpoint("switch");
+	await on(() => checkpoint("switch", THERE));
+	say("switch"); hold(700);
+	await click(WHERE);
+	await quiet(); await shot("where"); hold(1300);
+	await click(STUDIO);
+	await page.waitForFunction(FIND, ROW, { timeout: 60_000 });
+	await quiet(900);
+	say("switch-done"); await shot("switched"); hold(900);
+	await click(ROW);
+	rest();
+	await quiet(900); hold(2200);
+
+	await checkpoint("there", [{ do: "click", ...ROW }]);
+	await on(() => checkpoint("there", THERE));
+	say("there"); hold(500);
 	await tell("run all the tests");
 	rest();
 	await said(/214 tests/);
-	await quiet(); await shot("tested"); hold(2000);
-
-	await checkpoint("switch");
-	await on(() => checkpoint("switch", [{ do: "click", ...THERE }]));
-	hold(300);
-	await click({ sel: "[data-slot=service-status]" });
-	await quiet(); hold(700);
-	await click({ sel: "[role=menuitem], [role=menuitemradio]", text: "^studio" });
-	await page.waitForFunction(FIND, { sel: "[data-session=sbackupph]" }, { timeout: 60_000 });
-	await quiet(900);
-	await click(THERE);
-	rest();
-	await quiet(900); await shot("studio"); hold(3000);
+	await quiet(900); await shot("tested");
+	say("there-done"); hold(3400);
 	end();
+	await on(async () => { await quiet(900); await shot("studio-tested"); });
 	await page.evaluate(() => window.pine.use());
 	await sleep(500);
 }
@@ -1090,14 +1160,18 @@ async function room() {
 
 	await checkpoint("share", [{ do: "menu", command: "code-design" }, { do: "widen", steps: 1 }, { do: "click", ...INSPECTOR }]);
 	hold(300);
+	say("share"); hold(700);
 	await click({ sel: "[data-action=share-live]" });
-	await quiet(); await shot("share"); hold(500);
+	await quiet(); await shot("share"); hold(900);
 	await click({ sel: "[data-slot=popover-content] button", text: "Copy chat link" });
 	rest();
 	await quiet(); await shot("shared");
 	const { link } = R.findLast((e) => e.k === "invoke" && e.a?.[1] === "/shares/invite").r.data;
+	hold(500);
 	await page.keyboard.press("Escape");
 	note("act", { do: "key", key: "Escape" });
+	// (The page shows how the link comes to Ana.)
+	say("share-sent"); hold(3200);
 	const joined = await ana("POST", "/shares/remote/redeem", { link, displayName: "Ana" });
 	await quiet();
 	await as(async () => {
@@ -1108,30 +1182,32 @@ async function room() {
 		// (A room is not among the tabs a window keeps: one that starts here opens it.)
 		await checkpoint("share", ENTER);
 	});
-	await click({ sel: "[data-slot=toast-close]" });
-	rest();
-	await quiet(); await shot("joined"); hold(400);
+	say("share-join");
+	await quiet(); await shot("joined"); hold(1500);
 	await ana("POST", "/shares/remote/send", { id: joined.id, text: "Lovely! What do customers ask about it? I'll ask my agent." });
-	await quiet(900); hold(700);
+	await quiet(900); hold(1900);
 	await checkpoint("agents", [{ do: "menu", command: "code-design" }, { do: "widen", steps: 1 }, { do: "click", ...INSPECTOR }]);
 	await as(() => checkpoint("agents", ENTER));
+	say("room-ask"); hold(400);
 	await ana("POST", "/shares/remote/run-local", { id: joined.id, agent: "support", text: "@support what do customers ask?", wait: true });
 	await said(/in the dishwasher/);
-	await quiet(900); await shot("support"); hold(900);
+	await quiet(900); await shot("support"); hold(2200);
+	say("room-tell");
 	await tell("@main put that above the button");
 	rest();
 	await said(/right above the button/);
-	await quiet(900); await shot("wash"); hold(1500);
+	await quiet(900); await shot("wash"); hold(2400);
+	say("room-more");
 	await ana("POST", "/shares/remote/send", { id: joined.id, text: "Love it. Can the photo be bigger?" });
-	await quiet(700); hold(700);
+	await quiet(700); hold(1500);
 	await tell("@main make the photo bigger");
 	rest();
 	await said(/photo is taller/);
-	await quiet(900); await shot("photo"); hold(3000);
+	await quiet(900); await shot("photo"); say("room-done"); hold(3400);
 	end();
 }
 
-/** The top of the page, in two turns: a build fails and is mended before anybody asks, and then something is asked for. */
+/** The top of the page, in two turns: a customer writes, and a build fails. Each time an agent is at work before anybody asks, and the owner only says yes. */
 async function hero() {
 	const PANEL = "[data-slot=code-panel]";
 	await seeded("scheckout", "build the checkout page", shop);
@@ -1141,8 +1217,6 @@ async function hero() {
 	await seeded("sfasterim", "make the images load faster", shop);
 	git("add", ".");
 	try { git("commit", "-q", "-m", "images"); } catch {}
-	fs.mkdirSync(LAUNCH, { recursive: true });
-	fs.copyFileSync(path.join(ART, "mug.jpg"), path.join(LAUNCH, "mug.jpg"));
 	await api("POST", "/agents/main/folder", { session: "builds", folder: shop });
 	const open = async (session) => {
 		await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [{ agent: "main", session }]);
@@ -1150,41 +1224,48 @@ async function hero() {
 		await sees("[data-slot=tab][data-active] >> text=main", 60_000);
 		await quiet();
 	};
+	const happens = async (key) => {
+		const e = EVENTS.find((x) => x.key === key);
+		const r = await api("POST", "/events", { topic: `source/${key}/${e.event}`, payload: e.payload, trust: "untrusted" });
+		if (r.status && r.status >= 400) throw new Error(`event ${key}: ${JSON.stringify(r)}`);
+	};
 
+	await open("shop-mail");
+	await checkpoint("now-mail");
+	say("mail"); hold(300);
+	await happens("shop-mail");
+	await sleep(1500);
+	say("mail-work");
+	await said(/Shall I send it/);
+	await quiet(700); await shot("mail"); hold(3400);
+	say("mail-yes");
+	await tell("yes, send it");
+	rest();
+	await said(/Lena knows/);
+	await quiet(700); await shot("mail-sent");
+	say("mail-done"); hold(3400);
+
+	note("mark", { fresh: "now-builds" });
 	await open("builds");
 	await checkpoint("now-builds");
-	hold(500);
-	const e = EVENTS.find((x) => x.key === "builds");
-	const r = await api("POST", "/events", { topic: `source/builds/${e.event}`, payload: e.payload, trust: "untrusted" });
-	if (r.status && r.status >= 400) throw new Error(`event builds: ${JSON.stringify(r)}`);
+	say("build"); hold(300);
+	await happens("builds");
+	await sleep(1500);
+	say("build-work");
 	await said(/Shall I push it/);
-	await quiet(700); hold(1500);
-	await menu("code-changes");
+	await quiet(700); hold(1900);
+	say("build-diff");
+	await menu("code-changes", { wide: 1 });
 	await sees(`${PANEL} [role=option]`);
-	await widen(1);
-	await quiet();
+	await quiet(); hold(500);
 	await click({ sel: `${PANEL} [role=option]`, text: "cart\\.test" });
 	rest();
-	await quiet(900); await shot("builds");
-	hold(3400);
-
-	note("mark", { fresh: "now-design" });
-	await open("slaunchde");
-	await checkpoint("now-design");
-	hold(300);
-	await tell("design the launch of the mug: a page for phones, and a poster");
+	await quiet(900); await shot("builds"); hold(2600);
+	await tell("push it");
 	rest();
-	await sees("[data-slot=design-panel]", 60_000);
-	// (As in the design story: a player that asks now is to hear that the canvas is open, and is told to open it.)
-	const asks = [...new Set(R.filter((x) => x.k === "invoke" && x.ch === "pine:call" && /^\/agents\/main\/design\?session=s/.test(x.a[1] ?? "")).map((x) => x.a[1]))];
-	for (const u of asks) await api("GET", u);
-	note("act", { do: "menu", command: "code-design" });
-	await widen(2);
-	await click({ sel: "[data-slot=design-panel] button[aria-label*=nspector]" });
-	rest();
-	await said(/pin a note and I will/);
-	await quiet(900); await shot("design");
-	hold(4800);
+	await said(/fix is in main/);
+	await quiet(700); await shot("pushed");
+	say("build-done"); hold(3600);
 	end();
 }
 
@@ -1203,15 +1284,16 @@ async function code() {
 
 	// A worktree of its own for the conversation, and Apple Pay in it, committed on its branch.
 	await checkpoint("worktree");
-	hold(300);
+	say("tree"); hold(900);
 	await click({ sel: "[data-control=checkout]" });
 	await quiet();
-	hold(500);
+	hold(1000);
 	await click({ sel: "[data-action=make-worktree]" });
 	await sees("[data-control=checkout][data-mode=worktree]");
 	await quiet();
-	hold(500);
+	hold(900);
 	await tell("add Apple Pay");
+	say("tree-work");
 	rest();
 	await said(/committed on its branch/);
 	await quiet(); await shot("applepay");
@@ -1219,12 +1301,12 @@ async function code() {
 
 	// What the branch changed, file by file, beside the conversation.
 	await checkpoint("changes");
-	await menu("code-changes");
+	say("diff");
+	await menu("code-changes", { wide: 1 });
 	await sees(`${PANEL} [data-slot=toggle-group-item]`);
-	await quiet();
+	await quiet(); hold(400);
 	await click(BASE_OF);
-	await widen(1);
-	await quiet();
+	await quiet(); hold(500);
 	await click({ sel: `${PANEL} [role=option]`, text: "checkout\\.tsx" });
 	rest();
 	await quiet(); await shot("diff");
@@ -1232,27 +1314,32 @@ async function code() {
 
 	// A goal: the agent keeps a list of steps and goes on, round after round, until the goal is reached.
 	await checkpoint("steps", [...OPEN, { do: "widen", steps: 1 }]);
+	say("goal");
+	// (The list of files again: it grows as the agent works.)
+	await click({ sel: `${PANEL} [data-action=back]` });
+	await quiet();
 	await tell("/goal the coupon works, and all tests pass");
 	rest();
 	await said(/That comes next/, 90_000);
 	// The second round starts with a pause of the model (s.goal2): the chapter turns in it.
 	await page.waitForFunction(() => /round 2/.test(document.querySelector("[data-slot=message-scroller-content]")?.textContent ?? ""), undefined, { timeout: 60_000 }).catch(() => console.log("  no line for the second round"));
 	await checkpoint("goal", [...OPEN, { do: "widen", steps: 1 }]);
+	say("goal-again");
 	await page.waitForFunction(() => /goal · met/.test(document.querySelector("[data-slot=message-scroller-content]")?.textContent ?? ""), undefined, { timeout: 90_000 });
 	await quiet(); await shot("met");
-	hold(1800);
+	say("goal-met"); hold(2800);
 
 	// The branch goes back into main, from the menu under the conversation.
 	await checkpoint("merge", [...OPEN, { do: "widen", steps: 1 }]);
-	hold(300);
+	say("merge"); hold(700);
 	await click({ sel: "[data-control=checkout]" });
 	await sees("[data-action=worktree-merge]");
 	await quiet(); await shot("menu");
-	hold(900);
+	hold(1200);
 	await click({ sel: "[data-action=worktree-merge]" });
 	rest();
 	await quiet(900); await shot("merged");
-	hold(2800);
+	say("merge-done"); hold(3200);
 	end();
 }
 
@@ -1267,20 +1354,20 @@ async function phone() {
 	await sees("[data-slot=tab][data-active] >> text=main", 60_000);
 	await quiet();
 
-	await checkpoint("alarm");
-	hold(250);
 	await must("POST", "/events", { topic: `source/${UPTIME.key}/${UPTIME.event}`, payload: UPTIME.payload, trust: "untrusted" });
 	const ANSWER = { sel: "[data-slot=questionnaire-choice]", text: "Roll back" };
 	await page.waitForFunction(FIND, ANSWER, { timeout: 60_000 });
 	await quiet(900); await shot("question");
-	hold(1800);
+	// (The page around shows the locked phone first, and the message on it.)
+	await checkpoint("alarm");
+	say("ask"); hold(2600);
 	await click(ANSWER);
-	hold(200);
+	hold(500);
 	await click({ sel: "[data-slot=composer-dock] button, [data-slot=questionnaire] button, button", text: "^Send$" });
 	rest();
 	await said(/no order was lost/);
 	await quiet(900); await shot("answered");
-	hold(3600);
+	say("ask-done"); hold(4200);
 	end();
 }
 
@@ -1296,37 +1383,41 @@ async function design() {
 	await quiet();
 
 	await checkpoint("draw", VIEW);
+	say("draw"); hold(500);
 	await tell("design the launch of the mug: a page for phones, and a poster");
+	say("draw-work");
 	rest();
 	await sees("[data-slot=design-panel]", 60_000);
 	// (What opened the canvas was an event; a player that asks at that moment is to hear that it is open.)
 	const open = [...new Set(R.filter((e) => e.k === "invoke" && e.ch === "pine:call" && /^\/agents\/main\/design\?session=s/.test(e.a[1] ?? "")).map((e) => e.a[1]))];
 	for (const u of open) await api("GET", u);
 	// (The canvas opens by itself; a player, which has no window that is looked at, is told to open it.)
-	note("act", { do: "menu", command: "code-design" });
-	await widen(3);
+	note("act", { do: "menu", command: "code-design", wide: 3 });
+	await widen(3, false);
 	await said(/pin a note and I will/);
 	await quiet(900);
-	hold(1500);
+	hold(2600);
 
 	await checkpoint("pin", [...VIEW, { do: "menu", command: "code-design" }, { do: "widen", steps: 3 }]);
+	say("pin"); hold(500);
 	await click({ sel: `${PANEL} [aria-label=Annotate]` });
 	await clickAt({ sel: "[data-frame-file='poster.html']" }, [0.2, 0.068]);
-	const NOTE = { sel: "[aria-label='Pin note']" };
+	const NOTE = { sel: "textarea[aria-label='Pin note']" };
 	await page.waitForFunction(FIND, NOTE, { timeout: 30_000 });
 	note("act", { do: "type", ...NOTE, value: "much bigger, over two lines" });
 	await page.fill(NOTE.sel, "much bigger, over two lines");
 	await click({ sel: `${PANEL} button`, text: "Pin & send" });
+	say("pin-work");
 	rest();
 	await said(/fills the width/);
-	await quiet(900);
-	hold(3200);
+	await quiet(900); await shot("pinned");
+	say("pin-done"); hold(3800);
 	end();
 }
 
 /** Every source wakes an agent, each in a conversation of its own, whose tab is open when it happens. */
 async function events() {
-	for (const [agent, source] of [["main", "github"], ["main", "fridge"]]) {
+	for (const [agent, source] of [["main", "fridge"]]) {
 		const r = await api("POST", `/agents/${agent}/subscribe`, { source, session: source, throttle: "1s" });
 		if (r.status && r.status >= 400) throw new Error(`subscribe ${source}: ${JSON.stringify(r)}`);
 	}
@@ -1344,24 +1435,22 @@ async function events() {
 			// The owner hands over a device's protocol, as a file.
 			note("act", { do: "attach", sel: "input[type=file]", name: "protocol.pdf", type: "application/pdf", content: PROTOCOL_PDF });
 			await page.locator("input[type=file]").first().setInputFiles(path.join(BASE, "Documents", "protocol.pdf"));
-			await sleep(800);
+			await sleep(800); hold(900);
 			await tell("this is the protocol of our heat pump. can you make an event source for it?");
-			await said(/study/);
+			await said(/too cold/);
 		} else {
-			if (e.real === "webhook") {
-				await fetch(`http://127.0.0.1:${apiPort}/hook/github`, { method: "POST", headers: { "content-type": "application/json", "x-github-event": "pull_request", "user-agent": "GitHub-Hookshot/7f3a2c1" }, body: JSON.stringify({ action: "opened", number: 42, pull_request: { title: "Add coupon codes", user: { login: "ana" }, additions: 86, deletions: 4, changed_files: 3, base: { ref: "main" }, head: { ref: "coupons" } }, repository: { full_name: "example/shop" } }) }).then((r) => { if (!r.ok) throw new Error(`webhook: ${r.status}`); });
-			} else if (e.real === "http") fridge.price = "479.00";
+			if (e.real === "http") fridge.price = "479.00";
 			else if (e.real === "folder") write(path.join(downloads, "lease-renewal.txt"), LEASE);
 			else {
 				const r = await api("POST", "/events", { topic: `source/${e.key}/${e.event}`, payload: e.payload, trust: e.talks ? "owner" : "untrusted" });
 				if (r.status && r.status >= 400) throw new Error(`event ${e.key}: ${JSON.stringify(r)}`);
 			}
-			const last = (s[e.real ? { webhook: "pr", http: "price", folder: "lease" }[e.real] : `ev_${e.key}`] ?? []).at(-1)?.text ?? "";
+			const last = (s[e.real ? { http: "price", folder: "lease" }[e.real] : `ev_${e.key}`] ?? []).at(-1)?.text ?? "";
 			// The first words of the answer; what follows them is waited for below, until nothing comes any more.
 			await said(new RegExp(last.replace(/\*\*|`/g, "").slice(0, 24).replace(/[?.*+()[\]|$^]/g, "\\$&")));
 		}
-		await quiet();
-		hold(2400);
+		await quiet(); await shot(e.key);
+		say("done"); hold(4200);
 		end();
 		console.log(`  ${e.key}`);
 	}
@@ -1374,14 +1463,15 @@ async function away(name, session, prompt, answer) {
 	await sees("[data-slot=tab][data-active] >> text=main", 60_000);
 	await quiet();
 	await checkpoint(name);
+	say(name); hold(500);
 	await tell(prompt);
 	rest();
 	await said(answer);
 	await quiet(900); await shot("done");
-	hold(2400);
+	say(`${name}-done`); hold(3400);
 	end();
 }
-const browser = () => away("browse", "checkout", "buy a mug in my browser, with the coupon SPRING10", /so I cancelled it/);
+const browser = () => away("browse", "checkout", "test our checkout, with the coupon SPRING10", /so I cancelled it/);
 const computer = () => away("model", "mug", "model our mug in Blender", /saved as mug\.blend/);
 
 /** Until `test` is true, or say what was waited for. */
@@ -1415,6 +1505,7 @@ async function swarm() {
 	await quiet();
 
 	await checkpoint("swarm", VIEW);
+	say("swarm"); hold(500);
 	await tell(`/swarm ${SWARM_JOB}`);
 	rest();
 	// The lead looks, then hands the job out: the sub-agents start.
@@ -1422,6 +1513,7 @@ async function swarm() {
 	await sleep(600);
 
 	await checkpoint("overview", VIEW, { busy: true });
+	say("swarm-work");
 	await sleep(1800);
 
 	// The board fills: each task done in turn.
@@ -1431,9 +1523,10 @@ async function swarm() {
 	// The answer, and pine's check of it by a sub-agent that did none of the work.
 	await checkpoint("check", VIEW, { busy: true });
 	await said(/speaks 13 languages/, 90_000);
+	say("swarm-check");
 	await said(/answer was checked/, 90_000);
 	await quiet();
-	hold(2000);
+	say("swarm-done"); hold(3400);
 	end();
 }
 

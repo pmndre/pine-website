@@ -5,12 +5,13 @@
 // the hand that works them, and keeps the lists beside them in step. Everything else on the page is CSS.
 
 import { Browser, Modeller, type Tween } from "./apps";
+import { SAYS } from "./says";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const num = (el: Element, name: string, or = 0) => Number(getComputedStyle(el).getPropertyValue(name)) || or;
 
 type Reel = { play(): void; pause(): void; seek(name: string): Promise<void>; slot(): { x: number; y: number } | undefined; dock(over?: boolean): Promise<void>; stepped(): void; follow(t: number): void };
-type Said = { reel: string; type: "ready" | "chapter" | "end" | "pointer" | "view" | "scroll" | "torn" | "fresh" | "step" | "clock" | "sent"; t?: number; carried?: string; name?: string; ms?: number; x?: number; y?: number; dy?: number; down?: boolean; off?: boolean };
+type Said = { reel: string; type: "ready" | "chapter" | "end" | "pointer" | "view" | "scroll" | "torn" | "fresh" | "step" | "clock" | "sent" | "say" | "keys"; t?: number; carried?: string; name?: string; ms?: number; parts?: Record<string, number>; x?: number; y?: number; dy?: number; down?: boolean; off?: boolean };
 
 /** How quickly something that follows comes to where it is going: after this long, two thirds of the way is done. */
 const TAU = 110;
@@ -65,6 +66,18 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	const cards = [...(shot.parentElement?.querySelectorAll<HTMLElement>("[data-for]") ?? [])];
 	const holdButton = (list ?? shot.closest("section"))?.querySelector<HTMLButtonElement>("[data-hold]");
 
+	/** The line over the window that says what happens in it. */
+	const line = shot.closest("section")?.querySelector<HTMLElement>("[data-say]");
+	const tell = (name?: string) => {
+		const text = name && SAYS[name];
+		if (!line || !text || line.lastElementChild?.textContent === text) return;
+		for (const old of line.children) { old.classList.add("off"); setTimeout(() => old.remove(), 260); }
+		line.append(Object.assign(document.createElement("span"), { textContent: text }));
+	};
+	/** What came of it is told as well, once it has. */
+	let done = false;
+	const deal = () => { for (const c of cards) c.classList.toggle("on", c.dataset.for === at || (done && c.dataset.for === `${at}:done`)); };
+
 	/** The window's height as the page says it; a window that fills the room it is given gets that room's height instead. */
 	const high = shot.style.getPropertyValue("--h");
 	const fit = () => {
@@ -113,6 +126,8 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	}
 
 	const win = shot.appendChild(Object.assign(document.createElement("div"), { className: "win" }));
+	/** The keys the owner pressed, where a step is done by them. */
+	const chip = shot.appendChild(Object.assign(document.createElement("kbd"), { className: "keys" }));
 	const hand = shot.appendChild(Object.assign(document.createElement("i"), { className: "pointer", innerHTML: POINTER }));
 	hand.setAttribute("aria-hidden", "true");
 	fit();
@@ -185,7 +200,8 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		await fly(from, rest, 0.5, 1, 620);
 		el.classList.add("down");
 		hand.classList.remove("on");
-		await tween(1700, () => {});
+		await tween(1900, () => {});
+		tell("layout:back");
 		hand.classList.add("on");
 		await tween(200, () => {});
 		el.classList.remove("down");
@@ -234,6 +250,15 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		guest.classList.add("on");
 		seat.classList.add("live");
 	};
+	/** The link comes to the friend's computer as a message, and is opened there. */
+	const letter = shot.dataset.late ? seat?.querySelector<HTMLElement>(".letter") : undefined;
+	const arrive = () => letter?.classList.remove("in", "pressed");
+	const enterBy = async () => {
+		if (!letter || letter.classList.contains("in")) return;
+		letter.classList.add("in");
+		await tween(1700, () => {});
+		letter.classList.add("pressed");
+	};
 	const invite = (chapter: string) => {
 		if (!seat || (guest && !stale)) return;
 		stale = false;
@@ -257,18 +282,37 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		else if (said.type === "clock") { enter(); look(true); }
 	});
 
+	/** The phone as it lies there: something comes in, and a tap on it opens the app. */
+	const lock = screen?.querySelector<HTMLElement>(".lock");
+	async function unlock() {
+		if (still.matches) return void lock!.classList.add("open");
+		tell("phone:lock");
+		await tween(900, () => {});
+		lock!.classList.add("rung");
+		await tween(2600, () => {});
+		lock!.classList.add("tapped");
+		await tween(380, () => {});
+		lock!.classList.add("open");
+		lock!.classList.remove("tapped");
+		await tween(500, () => {});
+		opened = true;
+		if (seen && may()) reel()?.play();
+	}
+	let opened = false;
+
 	/** The app, loaded anew: from the story's start, or from one of its checkpoints. */
 	function load(from?: string) {
 		const [chapter, of] = (from ?? "").split(":").reverse();
 		story = of ?? home;
 		mend();
 		steps = 0;
-		for (const app of Object.values(beside ?? {})) { app.reset(); if (app instanceof Modeller) void app.load(); }
+		for (const [name, app] of Object.entries(beside ?? {})) { app.reset(); if (app instanceof Modeller) void app.load(); else if (name === story) app.open(); }
+		lock?.classList.remove("open", "rung");
 		steer?.classList.remove("on");
 		if (still.matches && !asked) (beside?.[story] as Modeller | undefined)?.finished?.();
 		stale = true;
 		look(false);
-		ready = false;
+		ready = opened = false;
 		shot.classList.remove("live");
 		hand.classList.remove("on");
 		point = undefined;
@@ -294,14 +338,19 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		const row = list.getBoundingClientRect(), box = m.getBoundingClientRect();
 		list.scrollTo({ left: list.scrollLeft + box.left - row.left - (row.width - box.width) / 2, behavior: still.matches ? "instant" : "smooth" });
 	};
-	const mark = (name: string, ms?: number) => {
+	const mark = (name: string, ms?: number, each: Record<string, number> = {}) => {
+		const was = at;
 		at = name;
-		for (const c of cards) c.classList.toggle("on", c.dataset.for === name);
+		if (ms) done = false;
+		deal();
 		for (const m of marks) {
 			const on = partsOf(m).includes(name);
 			if (on && !m.classList.contains("on")) bring(m);
 			// The line under a part runs for as long as the part takes (again, when it starts again).
-			if (on && ms) m.style.setProperty("--show-ms", `${Math.round(ms)}ms`);
+			// (A line of several parts runs once through all of them.)
+			const parts = partsOf(m), rest = parts.slice(parts.indexOf(name) + 1);
+			if (on && ms && m.classList.contains("on") && parts.indexOf(was) >= 0 && parts.indexOf(was) < parts.indexOf(name)) continue;
+			if (on && ms) m.style.setProperty("--show-ms", `${Math.round(rest.reduce((sum, part) => sum + (each[part.split(":").pop()!] ?? 0), ms))}ms`);
 			if (on) { m.classList.remove("on"); void m.offsetWidth; }
 			m.classList.toggle("on", on);
 			m.setAttribute("aria-pressed", String(on));
@@ -341,15 +390,29 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			ready = true;
 			shot.classList.add("live");
 			frame!.classList.add("on");
-			for (const f of win.querySelectorAll("iframe")) if (f !== frame) setTimeout(() => f.remove(), 450);
-			if (seen && may()) reel()?.play();
+			for (const f of win.querySelectorAll("iframe")) if (f !== frame) { f.classList.add("off"); setTimeout(() => f.remove(), 700); }
+			if (lock) void unlock();
+			else if (seen && may()) reel()?.play();
 		} else if (said.type === "chapter" && said.name) {
-			mark(full(said.name), said.ms);
+			mark(full(said.name), said.ms, said.parts);
 			if (said.name === "window") tear();
 			invite(said.name);
 		} else if (said.type === "torn") void trip();
-		else if (said.type === "step") {
+		else if (said.type === "say") {
+			tell(said.name);
+			if (/-done$/.test(said.name!) || said.name === "done") { done = true; deal(); }
+			// (Pine gives the screen back when it is done.)
+			if (said.name === "model-done") steer?.classList.remove("on");
+			if (said.name === "share") arrive();
+			if (said.name === "share-sent") void enterBy();
+		} else if (said.type === "keys") {
+			chip.textContent = said.name!;
+			chip.classList.remove("on");
+			void chip.offsetWidth;
+			chip.classList.add("on");
+		} else if (said.type === "step") {
 			const app = beside?.[story];
+			tell(`${story}:${steps}`);
 			steer?.classList.toggle("on", app instanceof Modeller);
 			if (app) void app.step(steps++).then(() => reel()?.stepped());
 			else reel()?.stepped();
@@ -400,7 +463,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	}
 	/** It goes on: with what was playing, or with what comes after it when that was over. */
 	const on = () => {
-		if (!ready || !seen || !may()) return;
+		if (!ready || !seen || !may() || (lock && !opened && !still.matches)) return;
 		if (!ended) return void reel()?.play();
 		ended = false;
 		if (apart) next();

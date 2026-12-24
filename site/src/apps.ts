@@ -32,9 +32,9 @@ const LIGHTS = '<u class="lights"></u>';
 
 export class Browser {
 	readonly el = html(`<div class="side-win web">
-		<div class="web-tabs">${LIGHTS}<span class="tab">Inbox</span><em>pine</em><span class="tab on">shop</span></div>
+		<div class="web-tabs">${LIGHTS}<span class="tab mine">Inbox</span><em>pine</em><span class="tab new">shop</span></div>
 		<div class="web-bar"><i></i><i></i><i></i><p><span data-url></span></p></div>
-		<div class="web-page"><div class="shop">
+		<div class="web-page"><ul class="inbox"><li><b>Lena Brandt</b><span>Thank you for the new mug!</span></li><li><b>Clay &amp; Co.</b><span>Your order has shipped</span></li><li><b>Maya</b><span>Photos from Saturday</span></li><li><b>Town market</b><span>Your stall in January</span></li><li><b>Ana</b><span>Lunch on Friday?</span></li><li><b>The bank</b><span>Your statement is ready</span></li></ul><div class="shop">
 			<header><b>shop</b><span>Cart (<i data-count>0</i>)</span></header>
 			<div class="item"><img src="/media/mug.webp" alt=""><div><h4>Stoneware mug</h4><p>Thrown by hand, glazed inside, bare clay at the foot. Holds 300 ml.</p><strong>€24.00</strong><button type="button" data-add tabindex="-1">Add to cart</button></div></div>
 			<aside><h5>Your cart</h5><div class="row"><img src="/media/mug.webp" alt=""><span>Stoneware mug</span><b>€24.00</b></div><label>Coupon<span data-code></span></label><div class="total"><span>Total</span><b data-total>€24.00</b></div><button type="button" data-pay tabindex="-1">Pay now</button>
@@ -48,16 +48,19 @@ export class Browser {
 		this.el.className = "side-win web";
 		this.agent.show(false);
 		this.agent.put(520, 560);
-		this.$("[data-url]").textContent = "";
+		this.$("[data-url]").textContent = "mail.example";
 		this.$("[data-count]").textContent = "0";
 		this.$("[data-code]").textContent = "";
 		this.$("[data-total]").textContent = "€24.00";
 	}
+	/** The owner's browser stands open, with what the owner has in it. */
+	open() { this.el.classList.add("on"); }
 	async step(n: number) {
 		if (n === 0) {
 			this.el.classList.add("on");
 			await this.tween(320, () => {});
 			this.el.classList.add("held");
+			await this.tween(420, () => {});
 			const url = "shop.example";
 			await this.tween(420, (t) => { this.$("[data-url]").textContent = url.slice(0, Math.ceil(t * url.length)); });
 			this.el.classList.add("loaded");
