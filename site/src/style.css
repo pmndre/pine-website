@@ -121,36 +121,26 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 .steps .on::after { background: var(--mint); transform-origin: 0 0; animation: run var(--show-ms, 5000ms) linear both; }
 @keyframes run { from { transform: scaleX(0); } }
 .paused .steps .on::after, .paused.steps .on::after { animation-play-state: paused; }
-.steps .hold, .list .hold { flex: none; }
-.list .hold { padding: 0; margin: 4px 0 -10px -14px; border: 0; }
-.away .hold { margin: 8px 0 0 -14px; color: var(--muted); }
-.hold { display: grid; place-items: center; width: 44px; height: 44px; }
-.steps .hold { padding: 0; align-self: center; margin-right: -14px; }
-.steps .hold.hold::before, .steps .hold.hold::after { content: none; }
-.hold svg { width: 16px; height: 16px; fill: currentColor; }
-.hold .b, .hold.held .a { display: none; }
-.hold.held .b { display: inline; }
 /* What happens in the window at the moment. */
 .say { display: grid; min-height: 30px; margin-bottom: 20px; font-size: 20px; line-height: 30px; letter-spacing: -0.01em; color: var(--ink); }
 .steps + .say { margin-top: -4px; }
 .say span { grid-area: 1 / 1; text-wrap: balance; animation: say 0.45s var(--ease) both; }
 .say .off { animation: say 0.22s ease-in reverse both; }
 @keyframes say { from { opacity: 0; transform: translateY(8px); } }
-.now { display: flex; align-items: start; gap: 2px; margin-top: 12px; }
-.now .say { margin: 15px 0 0; min-height: 60px; }
+.now { margin-top: 24px; }
+.now .say { margin: 0; min-height: 60px; }
 @media (max-width: 859px) { .say { min-height: 56px; font-size: 18px; line-height: 28px; align-items: end; } .now .say { min-height: 56px; align-items: start; } }
 
 @media (max-width: 859px) {
 	/* (On a narrow screen the row scrolls sideways, to the edges of the screen.) */
 	.steps, .list { margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--gut); }
 	.steps button { flex: none; }
-	.steps .hold, .list .hold { order: -1; position: sticky; left: calc(var(--gut) * -1 + 6px); z-index: 1; margin: 0 -10px 0 -14px; background: #fff; box-shadow: -8px 0 0 #fff; }
 }
 
 .events { display: grid; grid-template-columns: 4fr 8fr; gap: 24px var(--gap); }
 .list { display: flex; flex-direction: column; justify-content: space-between; }
 .list button { flex: 1; padding: 10px 0; font-size: 18px; line-height: 1.35; letter-spacing: -0.01em; border-top: 1px solid var(--line); }
-.list [data-show]:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+.list [data-show]:last-child { border-bottom: 1px solid var(--line); }
 .list .on::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--mint); transform-origin: 0 0; animation: grow 0.35s var(--ease); }
 @keyframes grow { from { transform: scaleX(0); } }
 .heard { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; height: 780px; }
@@ -179,7 +169,7 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 	.sources-list { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
 	.list { flex-direction: row; justify-content: start; gap: 0 24px; }
 	.list button { flex: none; padding: 12px 0; font-size: 16px; white-space: nowrap; border-top: 0; border-bottom: 2px solid var(--line); }
-	.list [data-show]:nth-last-child(2) { border-bottom: 2px solid var(--line); }
+	.list [data-show]:last-child { border-bottom: 2px solid var(--line); }
 	.list .on::before { top: auto; bottom: -2px; }
 	.heard { height: 720px; }
 	.cards > div { padding-right: 16px; }
