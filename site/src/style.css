@@ -343,6 +343,11 @@ section.wrap:not(.hero):not(.legal) { padding-top: var(--sec); }
 [data-seat]::after { content: ""; position: absolute; left: 0; top: 0; width: 52px; height: 12px; transform: scale(var(--s, 1)) translate(16px, 20px); transform-origin: 0 0; background: radial-gradient(circle at 6px 6px, #ff5f57 5.5px, transparent 6px), radial-gradient(circle at 26px 6px, #febc2e 5.5px, transparent 6px), radial-gradient(circle at 46px 6px, #28c840 5.5px, transparent 6px); opacity: 0; transition: opacity 0.4s; }
 [data-seat].live::after { opacity: 1; }
 
+/* Stacked stages in one section (e.g. Pairing + Shared rooms). */
+.decks { display: grid; align-items: start; }
+.deck { grid-area: 1 / 1; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s var(--ease), visibility 0s linear 0.4s; }
+.deck.on { opacity: 1; visibility: visible; pointer-events: auto; z-index: 1; transition: opacity 0.4s var(--ease), visibility 0s; }
+
 /* Two people at one conversation. */
 .desks { display: grid; grid-template-columns: 8fr 4fr; gap: 24px var(--gap); }
 .desk { display: grid; grid-template-rows: 1fr auto; gap: 14px; }

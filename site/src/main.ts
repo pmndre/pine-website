@@ -46,6 +46,7 @@ for (const photo of document.querySelectorAll<HTMLElement>("[data-photo]")) {
 }
 
 const POINTER = '<svg viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.3-4.1 2.8 6.6 3-1.3-2.8-6.5H18L5 2.5Z"/></svg><b></b><span></span>';
+const decks = new Map<HTMLElement, { play(from?: string): void; pause(): void }>();
 
 for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	/** The story it plays. Where another one follows (data-then), a chapter of that one is named "story:chapter". */
@@ -56,7 +57,12 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	const apart = shot.hasAttribute("data-apart");
 	/** Drawn at 1:1 native Pine UI scale and scrollable inside the frame. */
 	const native = shot.hasAttribute("data-native");
-	const marks = [...(shot.closest("section")?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];
+	const deck = shot.closest<HTMLElement>("[data-deck]");
+	const deckName = deck?.dataset.deck;
+	const section = shot.closest("section");
+	const allMarks = [...(section?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];
+	const marks = deckName ? allMarks.filter((m) => m.dataset.deck === deckName) : allMarks;
+	const isActive = () => !deck || deck.classList.contains("on");
 	/** A mark may stand for several chapters that follow each other ("steps goal"): a click starts the first. */
 	const partsOf = (m: HTMLElement) => m.dataset.show!.split(" ");
 	// (A window without a list beside it names its parts itself.)
@@ -64,11 +70,12 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	const list = marks[0]?.parentElement;
 	/** What happened, over the window that shows what Pine made of it (events). */
 	const cards = [...(shot.parentElement?.querySelectorAll<HTMLElement>("[data-for]") ?? [])];
-	const holdButton = (list ?? shot.closest("section"))?.querySelector<HTMLButtonElement>("[data-hold]");
+	const holdButton = (list ?? section)?.querySelector<HTMLButtonElement>("[data-hold]");
 
 	/** The line over the window that says what happens in it. */
-	const line = shot.closest("section")?.querySelector<HTMLElement>("[data-say]");
+	const line = section?.querySelector<HTMLElement>("[data-say]");
 	const tell = (name?: string) => {
+		if (!isActive()) return;
 		const text = name && SAYS[name];
 		if (!line || !text || line.lastElementChild?.textContent === text) return;
 		for (const old of line.children) { old.classList.add("off"); setTimeout(() => old.remove(), 260); }
@@ -147,7 +154,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	let asked = false;
 	/** The owner has stopped it with the button beside the list. */
 	let stopped = false;
-	const may = () => !stopped && (!still.matches || asked);
+	const may = () => isActive() && !stopped && (!still.matches || asked);
 	const reel = () => (frame?.contentWindow as (Window & { reel?: Reel }) | null | undefined)?.reel;
 
 	/** Something on the page around the window, over a time that stands still while the window does. What was begun for a window that is gone never ends. */
@@ -229,7 +236,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	 * Whose window stands beside this one: the owner's other computer, or a friend who joins the conversation. It plays
 	 * a recording of its own that was made at the same time, and keeps to the clock of this one.
 	 */
-	const seat = shot.dataset.guest ? shot.closest("section")!.querySelector<HTMLElement>("[data-seat]")! : undefined;
+	const seat = shot.dataset.guest ? (deck ?? section)!.querySelector<HTMLElement>("[data-seat]")! : undefined;
 	const seatHand = seat && seat.appendChild(Object.assign(document.createElement("i"), { className: "pointer", innerHTML: POINTER }));
 	seatHand?.setAttribute("aria-hidden", "true");
 	let guest: HTMLIFrameElement | undefined;
@@ -386,8 +393,28 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		load(name);
 	};
 
-	/** After a story its other one, where there is one, or the same from its start. */
-	const after = () => load(story === home && shot.dataset.then ? names.find((n) => n.startsWith(`${shot.dataset.then}:`)) : undefined);
+	const activateDeck = () => {
+		if (!deck) return;
+		for (const sib of deck.parentElement?.querySelectorAll<HTMLElement>(":scope > [data-deck]") ?? []) {
+			if (sib !== deck) { sib.classList.remove("on"); decks.get(sib)?.pause(); }
+		}
+		for (const m of allMarks) {
+			if (!marks.includes(m)) { m.classList.remove("on"); m.setAttribute("aria-pressed", "false"); }
+		}
+		deck.classList.add("on");
+	};
+	/** After a story its other one, where there is one, or the next deck in this section, or the same from its start. */
+	const after = () => {
+		if (deck) {
+			const sibs = [...(deck.parentElement?.querySelectorAll<HTMLElement>(":scope > [data-deck]") ?? [])];
+			if (sibs.length > 1) {
+				const nextDeck = sibs[(sibs.indexOf(deck) + 1) % sibs.length];
+				decks.get(nextDeck)?.play();
+				return;
+			}
+		}
+		load(story === home && shot.dataset.then ? names.find((n) => n.startsWith(`${shot.dataset.then}:`)) : undefined);
+	};
 
 	/** Of parts of their own, the one after the one that played. (It is not something the owner asked for.) */
 	const next = () => {
@@ -470,9 +497,15 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 
 	for (const m of marks) {
 		const name = partsOf(m)[0];
-		m.addEventListener("click", () => go(name));
+		m.addEventListener("click", () => { activateDeck(); go(name); });
 		// A list of the sources: the one under the pointer plays, and stays while the pointer is on the list.
-		if (m.closest("[data-hover]")) m.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && (name !== at || !held)) { held = true; go(name); } });
+		if (m.closest("[data-hover]")) m.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && (name !== at || !held)) { held = true; activateDeck(); go(name); } });
+	}
+	if (deck) {
+		decks.set(deck, {
+			play: (from) => { activateDeck(); go(from ?? names[0]); },
+			pause: () => { reel()?.pause(); guestReel()?.pause(); hand.classList.remove("on"); seatHand?.classList.remove("on"); },
+		});
 	}
 	/** It goes on: with what was playing, or with what comes after it when that was over. */
 	const on = () => {
@@ -497,7 +530,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 	}
 
 	// The app is loaded when its window comes near the screen, and plays while it is on it.
-	new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (frame) return; if (still.matches && names.length) mark(apart ? at : names[names.length - 1]); load(apart || still.matches ? at : undefined); } }, { rootMargin: "100% 0px" }).observe(shot);
+	new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (frame || !isActive()) return; if (still.matches && names.length) mark(apart ? at : names[names.length - 1]); load(apart || still.matches ? at : undefined); } }, { rootMargin: "100% 0px" }).observe(shot);
 	new IntersectionObserver(([e]) => {
 		seen = e.isIntersecting;
 		list?.classList.toggle("paused", stopped || !seen);

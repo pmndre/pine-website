@@ -362,6 +362,7 @@ s.shoot = [{ text: "The shoot takes half a day:\n\n| | |\n|---|---|\n| 9:00 | Wi
 s.poster = [{ text: "The poster is ready: the mug on stone, one word over it, and the date at the foot." }];
 s.lena = [{ text: "Lena has her answer. A new mug goes out with **tomorrow's parcels**, and she keeps the old one." }];
 s.week = [{ text: "31 questions this week. Most asked if the mug goes **in the dishwasher**. It does, and the shop should say so." }];
+s.working = [{ text: "Done.", delayMs: 120_000 }];
 s.quiet = [{ text: "NO_REPLY" }];
 s.disk = [{ text: "**1.2 TB** of 4 TB. The renders of last month take 310 GB of it." }];
 s.train = [{ text: "Trained on 2,400 photos in 41 minutes. It tells the glazes apart in **97%** of them now." }];
@@ -398,6 +399,7 @@ const MEANS = [
 	[/make the photo bigger$/, "pagePhoto"], [/put that above the button$/, "pageWash"],
 	[/^\[Shared room[^\n]*you \(support\) were directly/, "roomAna"], [/^\[Shared room/, "quiet"],
 	[/^how much disk is left/, "disk"], [/^train the model/, "train"], [/^back up the photo/, "backup"], [/^build the mug page/, "mugpage"], [/^make a page for the mug/, "pageBuild"], [/^run all the tests/, "tests"],
+	[/^keep working:/, "working"],
 	[/^write the launch post/, "post"], [/^plan the photo shoot/, "shoot"], [/^make the poster/, "poster"], [/^answer Lena/, "lena"], [/^what did customers ask/, "week"], [/^make the images load faster/, "faster"],
 	[/"uptime" \(/, "alarm"],
 	[/^Check the answer below before the one who asked for it relies on it/, "swarmCheck"],
@@ -471,7 +473,7 @@ const routeOf = (e) => {
 	return { ...base, whole: true, preface: `[You are subscribed to the event source "${e.key}" (${what}), and it has just reported the event below. Act on it as your instructions say. If nothing needs doing, say so in one line.]`, taint: `an event from the source "${e.key}"` };
 };
 /** The arrangement story has more than one agent: pinning and picking them is what it shows. */
-const CREW = [["designer", "Photos, posters, pages", "#c99be0"], ["support", "Answers the shop's mail", "#5bb7d5"]];
+const CREW = [["designer", "Photos, posters, pages", "#e5a373", "DS"], ["support", "Answers the shop's mail", "#e05a4f", "⚡"]];
 let apiPort = 0;
 async function pineHome() {
 	apiPort = await freePort();
@@ -488,8 +490,8 @@ async function pineHome() {
 		},
 		routes: [...EVENTS.filter((e) => e.payload !== undefined), UPTIME].map(routeOf),
 	}, null, 2));
-	for (const [id, description, color] of [["main", "Your main agent"], ...(story === "layout" ? CREW : [])]) {
-		write(path.join(home, "agents", id, "agent.json"), JSON.stringify({ description, ...(color ? { color } : {}) }));
+	for (const [id, description, color, initials] of [["main", "Your main agent"], ...(story === "layout" ? CREW : [])]) {
+		write(path.join(home, "agents", id, "agent.json"), JSON.stringify({ description, ...(color ? { color } : {}), ...(initials ? { initials } : {}) }));
 		write(path.join(home, "agents", id, "workspace", "AGENTS.md"), `${description}.\n`);
 	}
 	// What the agent shows in its answers: pictures that came with an event, and charts (scripts/design/charts.mjs).
@@ -906,20 +908,57 @@ async function layout() {
 	await seeded("sphotosho", "plan the photo shoot", photos, "designer");
 	await seeded("slaunchpo", "write the launch post", photos);
 	await seeded("scheckout", "build the checkout page", shop);
-	await api("POST", "/ui/sidebar", { ...((await api("GET", "/ui/sidebar")).data?.sidebar ?? {}), favorites: [
-		{ id: "f-main", kind: "agent", agent: "main" },
-		{ id: "f-designer", kind: "agent", agent: "designer" },
-		{ id: "f-support", kind: "agent", agent: "support" },
-		{ id: "f-shop", kind: "folder", folder: shop, code: "SH", color: "#5bb7d5" },
-		{ id: "f-auto", kind: "view", label: "Automations", icon: "zap", lens: "automations" },
-	] });
-	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [{ agent: "main", session: "scheckout" }]);
+	// Real worktrees + uncommitted diffs so the sidebar shows branch, worktree icon, and +N -M stats.
+	git("add", ".");
+	try { git("commit", "-q", "-m", "checkout"); } catch {}
+	const wt1 = (await api("POST", "/agents/main/worktree", { session: "scheckout", folder: shop }))?.data;
+	if (wt1?.path) {
+		write(path.join(wt1.path, "src", "express-pay.ts"), Array.from({ length: 42 }, (_, i) => `export const step${i} = ${i};`).join("\n") + "\n");
+		write(path.join(wt1.path, "src", "cart.ts"), "// updated cart totals\nexport const cart = { items: [], coupon: 0, shipping: 0 };\n");
+	}
+	const wt2 = (await api("POST", "/agents/main/worktree", { session: "sfasterim", folder: shop }))?.data;
+	if (wt2?.path) {
+		write(path.join(wt2.path, "src", "images.ts"), Array.from({ length: 28 }, (_, i) => `export const size${i} = ${i * 64};`).join("\n") + "\n");
+	}
+	// Pre-seeded colored zones (one warm amber open, one teal collapsed) just like a lived-in workspace.
+	const zShop = (await api("POST", "/zones", { action: "add", name: "SHOP", onlyHere: true, items: [{ agent: "main", session: "scheckout" }, { agent: "main", session: "sfasterim" }] }))?.data?.zone;
+	const zSupport = (await api("POST", "/zones", { action: "add", name: "SUPPORT", onlyHere: true, items: [{ agent: "support", session: "slenamail" }, { agent: "support", session: "sweekasks" }] }))?.data?.zone;
+	const NEW_ZONE = { sel: `[data-section^='zone:']${zShop ? `:not([data-section='zone:${zShop.id}'])` : ""}${zSupport ? `:not([data-section='zone:${zSupport.id}'])` : ""}` };
+	const prevSide = (await api("GET", "/ui/sidebar")).data?.sidebar ?? {};
+	await api("POST", "/ui/sidebar", {
+		...prevSide,
+		colored: {
+			...(prevSide.colored ?? {}),
+			...(zShop ? { [`zone:${zShop.id}`]: "#e5a94c" } : {}),
+			...(zSupport ? { [`zone:${zSupport.id}`]: "#38c7a6" } : {}),
+		},
+		foldedZones: zSupport ? [`zone:${zSupport.id}`] : [],
+		favorites: [
+			{ id: "f-main", kind: "agent", agent: "main" },
+			{ id: "f-support", kind: "agent", agent: "support" },
+			{ id: "f-designer", kind: "agent", agent: "designer" },
+			{ id: "f-shop", kind: "folder", folder: shop, code: "SH", color: "#38c7a6" },
+			{ id: "f-auto", kind: "view", label: "Automations", icon: "zap", lens: "automations" },
+		],
+	});
+	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [
+		{ agent: "main", session: "scheckout" },
+		{ agent: "designer", session: "sposterxx" },
+	]);
 	await page.reload();
 	await sees("[role=tab][data-session=scheckout]", 60_000);
-	await quiet();
+	// Kick off two live working turns so pulsing gray dots appear on rows, tabs, and rail tiles.
+	await api("POST", "/agents/designer/prompt", { prompt: "keep working: export print-ready CMYK poster", session: "sposterxx", wait: false, via: "app" });
+	await api("POST", "/agents/support/prompt", { prompt: "keep working: sync weekly support digest", session: "sweekasks", wait: false, via: "app" });
+	await quiet(900);
 
 	// The rail: an agent, another one, a folder, a view. Each click changes what the side bar lists.
 	await checkpoint("rail");
+	// Finish background turns right as the recording starts so green unread dots & rail count badges (1, 2) light up live.
+	await api("POST", "/agents/support/prompt", { prompt: "answer Lena, her mug arrived broken", session: "slenamail", wait: false, via: "app" });
+	await api("POST", "/agents/designer/prompt", { prompt: "plan the photo shoot", session: "sphotosho", wait: false, via: "app" });
+	await api("POST", "/agents/main/prompt", { prompt: "make the images load faster", session: "sfasterim", wait: false, via: "app" });
+	await quiet(700);
 	say("rail"); hold(300);
 	await click(SIDE);
 	await quiet(); await shot("rail-on"); hold(1800);
@@ -960,7 +999,7 @@ async function layout() {
 	await drag(ROW("sphotosho"), { sel: "[data-section=new-zone]" });
 	await quiet(); hold(700);
 	say("zone-name");
-	await click({ sel: "[data-section^='zone:'] [data-slot=sidebar-group-label]" }, { twice: true });
+	await click({ sel: `${NEW_ZONE.sel} [data-slot=sidebar-group-label]` }, { twice: true });
 	const NAME = { sel: "[data-field=rename-zone]" };
 	await page.waitForFunction(FIND, NAME, { timeout: 30_000 });
 	// (The player answers with what was true nearest in time: what comes next is kept well apart from what was.)
@@ -972,7 +1011,7 @@ async function layout() {
 	await quiet(); hold(900);
 	say("zone-more");
 	await sleep(2500);
-	await drag(ROW("slaunchpo"), ZONE);
+	await drag(ROW("slaunchpo"), NEW_ZONE);
 	await quiet(); await shot("zone-two"); hold(2000);
 
 	// Two more conversations beside the first, each let go at an edge.
