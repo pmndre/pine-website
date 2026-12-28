@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-Cw6KyWlZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-BOzbTvr5.css">
+  <script type="module" crossorigin src="/assets/index-CrI1oxT_.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-CEngAqnU.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -22,6 +22,7 @@
 		<a class="wide" href="#design">Design</a>
 		<a class="wide" href="#machines">Pairing</a>
 		<a class="wide" href="#mobile">Mobile</a>
+		<a class="wide" href="#benchmarks">Benchmarks</a>
 		<a href="https://github.com/pmndre/pine">GitHub</a>
 		<a class="btn small" href="#install">Download</a>
 	</nav>
@@ -70,6 +71,11 @@
 			<div data-for="swarm:check:done"><i class="good"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><p><b>13 languages verified</b>Checked by an independent reviewer</p></div>
 		</div>
 		<div class="shot" style="--w: 1280; --h: 720; --hp: 760; --ws: 540" data-reel="layout" data-chain="layout code swarm" data-torn="slaunchpo"></div>
+	</div>
+	<div class="facts">
+		<div><h3>Models</h3><p>Claude, ChatGPT, and Copilot subscriptions, 40+ API providers, ACP agents, or local models through Ollama and LM Studio.</p></div>
+		<div><h3>Local and MIT</h3><p>Runs on your hardware. No account, no telemetry.</p></div>
+		<div><h3>Sandboxed</h3><p>Agents stay inside their workspace by default and ask before sudo, force-push, or touching SSH keys.</p></div>
 	</div>
 </section>
 
@@ -186,11 +192,66 @@
 				<div class="screen cell" style="--pw: 390; --ph: 845" data-screen="phone"><div class="shot" style="--w: 390; --h: 795" data-reel="phone" data-phone data-at="alarm"></div><div class="lock" aria-hidden="true"><b>14:09</b><div><i><svg viewBox="0 0 800 800"><use href="#logo"/></svg></i><p><strong>Pine</strong>main: checkout throwing 500s since the 14:02 deploy. Roll back?</p></div></div></div></div>
 		</div>
 	</div>
-	<div class="facts">
-		<div><h3>Models</h3><p>Claude, ChatGPT, and Copilot subscriptions, 40+ API providers, ACP agents, or local models through Ollama and LM Studio.</p></div>
-		<div><h3>Local and MIT</h3><p>Runs on your hardware. No account, no telemetry.</p></div>
-		<div><h3>Sandboxed</h3><p>Agents stay inside their workspace by default and ask before sudo, force-push, or touching SSH keys.</p></div>
+</section>
+
+<section class="wrap" id="benchmarks" aria-labelledby="benchmarks-h" data-bench>
+	<div class="head">
+		<h2 id="benchmarks-h">Benchmarks</h2>
+		<p>195 coding tasks from the <a href="https://huggingface.co/spaces/harness-hub/harness-leaderboard">Hugging Face Harness Leaderboard</a> (Terminal-Bench 2.1 and DeepSWE v1.1) on Qwen4-35B-A3B. Same model, far less babysitting. Long, multi-file tasks stay on spec and finish cleanly without drifting, even on local models.</p>
 	</div>
+
+	<dl class="bench-stats">
+		<div>
+			<dt>Pass rate</dt>
+			<dd data-stat="score">64.7%</dd>
+			<dd class="bench-meta" data-stat="score-meta">#1 of 26 harnesses (+2.9 pts)</dd>
+		</div>
+		<div>
+			<dt>Cost per task</dt>
+			<dd data-stat="cost">$0.035</dd>
+			<dd class="bench-meta" data-stat="cost-meta">33% less than #2 Claude Code</dd>
+		</div>
+		<div>
+			<dt>Tokens per task</dt>
+			<dd data-stat="tokens">7.3M</dd>
+			<dd class="bench-meta" data-stat="tokens-meta">39% fewer than #2 Claude Code</dd>
+		</div>
+	</dl>
+
+	<div class="bench-bar">
+		<div class="modes" role="tablist" aria-label="Benchmark view">
+			<button type="button" role="tab" data-bench-view="list" aria-selected="true">Leaderboard</button>
+			<button type="button" role="tab" data-bench-view="plot" aria-selected="false">Accuracy vs cost</button>
+		</div>
+	</div>
+
+	<div class="bench-pane" data-bench-pane="list">
+		<div class="bench-head-row" aria-hidden="true">
+			<span>#</span>
+			<span>Harness</span>
+			<span>Pass rate</span>
+			<span class="r">Score</span>
+			<span class="r bench-cost-col">Cost / task</span>
+		</div>
+		<ol class="bench-list" data-bench-list></ol>
+		<div class="bench-more-row">
+			<button type="button" class="btn quiet small" data-bench-more>Show all 26 harnesses</button>
+		</div>
+	</div>
+
+	<div class="bench-pane" data-bench-pane="plot" hidden>
+		<div class="bench-plot" data-bench-plot>
+			<svg class="bench-svg" data-bench-svg viewBox="0 0 1120 450" role="img" aria-label="Scatter plot comparing pass rate and cost across Pine and 25 Hugging Face Harness Leaderboard harnesses on Qwen4-35B-A3B"></svg>
+			<div class="bench-tip" data-bench-tip aria-hidden="true"></div>
+		</div>
+		<ul class="bench-legend" aria-label="Chart legend">
+			<li><i class="sw-pine"></i>Pine</li>
+			<li><i class="sw-peer"></i>25 other harnesses</li>
+			<li><i class="sw-line"></i>Best accuracy for the cost</li>
+		</ul>
+	</div>
+
+	<p class="bench-foot">Source: <a href="https://huggingface.co/spaces/harness-hub/harness-leaderboard">Hugging Face Harness Leaderboard</a> v0.1.20. Pine ran locally under the same conditions (Qwen4-35B-A3B, high effort, n=3 across all 195 tasks); submission in <a href="https://huggingface.co/spaces/harness-hub/harness-leaderboard/discussions/96">PR #96</a>.</p>
 </section>
 
 <section class="wrap" id="install" aria-labelledby="install-h" data-dl>

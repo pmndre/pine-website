@@ -5,6 +5,7 @@
 // the hand that works them, and keeps the lists beside them in step. Everything else on the page is CSS.
 
 import { Browser, Modeller, type Tween } from "./apps";
+import { initBenchmarks } from "./benchmarks";
 import { SAYS } from "./says";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -721,3 +722,5 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-share]"
 		} catch {}
 	});
 }
+
+initBenchmarks();
