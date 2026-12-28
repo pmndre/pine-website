@@ -14,9 +14,9 @@ export interface HarnessPoint {
 export const PINE: HarnessPoint = {
 	key: "pine",
 	name: "Pine",
-	score: 64.7,
-	cost: 0.0353,
-	tokensM: 7.29,
+	score: 65.17,
+	cost: 0.0356,
+	tokensM: 7.36,
 	pine: true,
 	notable: true,
 };
