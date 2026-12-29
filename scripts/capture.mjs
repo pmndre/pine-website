@@ -23,7 +23,7 @@ import path from "node:path";
 
 const site = path.resolve(import.meta.dirname, "..");
 const argv = process.argv.slice(2);
-const SECTIONS = ["hero", "layout", "code", "design", "events", "browser", "computer", "machines", "room", "phone", "swarm"];
+const SECTIONS = ["hero", "layout", "code", "design", "canvas", "events", "browser", "computer", "machines", "room", "phone", "swarm"];
 const wanted = argv.filter((a) => SECTIONS.includes(a));
 const sections = wanted.length ? wanted : SECTIONS;
 const pine = path.resolve(argv.find((a) => !a.startsWith("-") && !SECTIONS.includes(a)) ?? path.join(site, "..", "pine"));
@@ -314,6 +314,19 @@ s.launchNote = [
 	] } }], delayMs: 900 },
 	{ text: "The headline runs over two lines now and fills the width." },
 ];
+// The interactive Canvas playground: a live stoneware mug pricing calculator with shared state and agent cursor.
+s.canvasCreate = [
+	{ tools: [{ name: "canvas", args: { action: "create", id: "mug-pricing", title: "Mug pricing", html: art("pricing.html"), state: { batch: 200, price: 24, packaging: "kraft" }, open: true } }] },
+	{ text: "The pricing calculator is open on Canvas. Change the batch size, packaging, or price directly, or ask me to tune the numbers." },
+];
+s.canvasOptimize = [
+	{ tools: [{ name: "canvas", args: { action: "cursor", id: "mug-pricing", x: 0.52, y: 0.45, label: "Switching to gift box" } }], delayMs: 650 },
+	{ tools: [{ name: "canvas", args: { action: "patch_state", id: "mug-pricing", ops: [{ op: "set", path: ["packaging"], value: "gift" }] } }], delayMs: 850 },
+	{ tools: [{ name: "canvas", args: { action: "cursor", id: "mug-pricing", x: 0.82, y: 0.45, label: "Setting price to €30" } }], delayMs: 800 },
+	{ tools: [{ name: "canvas", args: { action: "patch_state", id: "mug-pricing", ops: [{ op: "set", path: ["price"], value: 30 }] } }], delayMs: 850 },
+	{ tools: [{ name: "canvas", args: { action: "cursor", id: "mug-pricing", visible: false } }], delayMs: 650 },
+	{ text: "Done. With **400 mugs** in gift boxes (**€14.60** unit cost), setting the price to **€30** brings margin to **51%** and net profit to **€6,160**." },
+];
 // The swarm: the shop's words in twelve languages, a sub-agent for each, side by side on one board.
 const EN = { "cart.title": "Your cart", "cart.empty": "Your cart is empty.", "cart.add": "Add to cart", "cart.count": "{count} items", "cart.total": "Total", "checkout.title": "Checkout", "checkout.pay": "Pay now", "checkout.coupon": "Coupon code", "checkout.thanks": "Thank you for your order!" };
 const LANGUAGES = [
@@ -409,6 +422,7 @@ const MEANS = [
 	...LANGUAGES.map(([code, name]) => [new RegExp(`^Translate locales/en\\.json into ${name} \\(${code}\\)`), `tr_${code}`]),
 	[/^new agent: mrbanks/, "make"], [/^watch ~\/Documents\/scans/, "teach"], [/water-bill\.pdf/, "bill"],
 	[/^design the launch of the mug/, "launch"], [/much bigger, over two lines/, "launchNote"],
+	[/^open a canvas:/, "canvasCreate"], [/hit 50% margin/i, "canvasOptimize"],
 	[/^build the checkout page/, "checkout"], [/^add Apple Pay/, "applepay"], [/^the deploy needs my Stripe key/, "secret"], [/ran a command from your answer/, "ran"], [/^test our checkout/, "browser"], [/^model our mug in Blender/, "model"],
 	// The goal's first round is asked in other words than the rounds after it.
 	[/set this as the goal of this conversation/, "goal1"], [/set a goal for this conversation/, "goal2"],
@@ -1469,6 +1483,58 @@ async function design() {
 	end();
 }
 
+/** The interactive Canvas playground: agent builds a live pricing calculator, owner clicks inside it, agent moves its cursor and patches shared state live. */
+async function canvas() {
+	await menu("new");
+	await sleep(500);
+	const VIEW = [];
+	await quiet();
+
+	const clickInCanvas = async (innerSel) => {
+		const iframe = page.locator("[data-slot=canvas] iframe").first();
+		const target = page.frameLocator("[data-slot=canvas] iframe").first().locator(innerSel).first();
+		await target.waitFor({ state: "visible", timeout: 30_000 });
+		const fbox = await iframe.boundingBox();
+		const tbox = await target.boundingBox();
+		const rx = Number(((tbox.x + tbox.width / 2 - fbox.x) / fbox.width).toFixed(4));
+		const ry = Number(((tbox.y + tbox.height / 2 - fbox.y) / fbox.height).toFixed(4));
+		note("act", { do: "click", sel: "[data-slot=canvas] iframe", at: [rx, ry] });
+		await page.mouse.click(tbox.x + tbox.width / 2, tbox.y + tbox.height / 2);
+		await sleep(450);
+	};
+
+	await checkpoint("build", VIEW);
+	say("canvas-build"); hold(150);
+	await tell("open a canvas: a pricing and margin calculator for the stoneware mug");
+	say("canvas-ready");
+	rest();
+	await sees("[data-slot=canvas] iframe", 60_000);
+	await sleep(600);
+	// Record the live canvas list + doc calls so playback has them ready right when the panel opens.
+	const openList = [...new Set(R.filter((e) => e.k === "invoke" && e.ch === "pine:call" && /^\/agents\/main\/canvas(\/doc)?\?session=s/.test(e.a[1] ?? "")).map((e) => e.a[1]))];
+	for (const u of openList) await api("GET", u);
+	note("act", { do: "menu", command: "code-canvas", wide: 3 });
+	await widen(3, false);
+	await said(/tune the numbers/);
+	await quiet(900); await shot("canvas-built");
+	hold(1100);
+
+	// Refresh canvas GET snapshots at this exact moment so seeking straight to `play` loads the v1 · r0 state.
+	for (const u of openList) await api("GET", u);
+	await checkpoint("play", [...VIEW, { do: "menu", command: "code-canvas" }, { do: "widen", steps: 3 }]);
+	say("canvas-play"); hold(150);
+	await clickInCanvas("[data-batch='400']");
+	await quiet(500); await shot("canvas-batch");
+	hold(450);
+	await clickInCanvas("[data-opt]");
+	say("canvas-agent");
+	rest();
+	await said(/6,160/);
+	await quiet(900); await shot("canvas-done");
+	say("canvas-done"); hold(1500);
+	end();
+}
+
 /** Every source wakes an agent, each in a conversation of its own, whose tab is open when it happens. */
 async function events() {
 	for (const [agent, source] of [["main", "fridge"], ["main", "downloads"]]) {
@@ -1584,7 +1650,7 @@ async function swarm() {
 	end();
 }
 
-const STORIES = { hero, layout, code, design, events, browser, computer, machines, room, phone, swarm };
+const STORIES = { hero, layout, code, design, canvas, events, browser, computer, machines, room, phone, swarm };
 for (const name of sections) {
 	console.log(`recording ${name}`);
 	try {

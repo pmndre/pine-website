@@ -56,12 +56,17 @@ export const SAYS: Record<string, string> = {
 	"computer:4": "Applies the ceramic glaze.",
 	"model-done": "Saves mug.blend and releases control.",
 
-	// design
+	// design & canvas
 	"draw": "Ask for a product page and launch poster.",
 	"draw-work": "Renders both live on the canvas.",
 	"pin": "Pin a note directly onto the headline.",
 	"pin-work": "Reads the pin and edits the layout.",
 	"pin-done": "Headline updated.",
+	"canvas-build": "Ask for a live mug pricing calculator on Canvas.",
+	"canvas-ready": "Builds the interactive HTML app with shared state.",
+	"canvas-play": "Switch to 400 mugs and ask the agent to hit 50% margin.",
+	"canvas-agent": "Moves its cursor over the app and patches state live.",
+	"canvas-done": "51% margin reached. Chat and Canvas stay in sync.",
 
 	// pairing
 	"pair": "Paste the pairing link from the Studio Mac.",

@@ -71,7 +71,7 @@
 
 	// What the app keeps in the browser (which list is folded, how wide a panel is) is this window's alone.
 	const kept = new Map();
-	if (ONLY || ["events", "browser", "computer", "code", "design", "swarm", "phone", "room"].includes(NAME)) kept.set("pine.sidebar", "hidden");
+	if (ONLY || ["events", "browser", "computer", "code", "design", "canvas", "swarm", "phone", "room"].includes(NAME)) kept.set("pine.sidebar", "hidden");
 	try {
 		Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => void kept.set(k, String(v)), removeItem: (k) => void kept.delete(k), clear: () => kept.clear(), key: (i) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } });
 	} catch {}
@@ -316,14 +316,18 @@
 				if (clean === "/acp") return { ok: true, status: 200, data: { installed: [], offered: [] } };
 				if (clean === "/acp/available") return { ok: true, status: 200, data: [] };
 				if (clean === "/storage/trash") return { ok: true, status: 200, data: { items: [], total: 0, root: "" } };
+				if (clean === "/events") return { ok: true, status: 200, data: [] };
 				if (/^\/agents\/[^/]+\/model$/.test(clean)) return { ok: true, status: 200, data: {} };
+				if (/^\/agents\/[^/]+\/canvas$/.test(clean)) return { ok: true, status: 200, data: { state: { open: false, items: [] }, cursors: [] } };
+				if (/^\/agents\/[^/]+\/view\/tree$/.test(clean)) return { ok: true, status: 200, data: { entries: [] } };
+				if (/^\/agents\/[^/]+\/view\/changes$/.test(clean)) return { ok: true, status: 200, data: { files: [], branch: "" } };
 			}
 			if (!missed.has(`${method} ${url}`)) (missed.add(`${method} ${url}`), console.warn("[reel] not in the recording:", method, url));
 			return method === "POST" ? { ok: true, status: 200, data: {} } : { ok: false, status: 404, data: { error: "not found" } };
 		}
-		// (A design is looked at again and again: it is what it was by then, never what is still to come. What asks for a
+		// (A design or canvas is looked at again and again: it is what it was by then, never what is still to come. What asks for a
 		// change asks a moment before the recording had the answer.)
-		if (/\/design\/bundle\?/.test(url)) return structuredClone(S.pool[last(list, t + 300)]);
+		if (/\/(design\/bundle|canvas(\/doc)?)\?/.test(url)) return structuredClone(S.pool[last(list, t + 300)]);
 		return structuredClone(S.pool[nearest(list, t)]);
 	}
 	const invoked = (channel, or) => { const list = S?.invoke?.[channel]; return list?.length ? structuredClone(nearest(list, clock.now())) : or; };
@@ -824,7 +828,7 @@
 			const KEYS = { "code-changes": "⇧⌘G" };
 			if (KEYS[a.command]) (post("keys", { name: KEYS[a.command] }), await wait(280, mine));
 			// (The canvas shows its pages once they are there, and not white before.)
-			return turn(open, { least: a.command === "code-design" ? 320 : 120 });
+			return turn(open, { least: a.command === "code-design" || a.command === "code-canvas" ? 320 : 120 });
 		}
 		if (a.do === "key") {
 			key(a.key);

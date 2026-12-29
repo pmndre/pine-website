@@ -47,7 +47,7 @@ the app's buttons. So an answer streams in, a dialog asks, a diff opens, because
 
 ```bash
 npm run capture                # every story
-npm run capture -- layout code   # some of them: hero, events, layout, code, swarm, browser, computer, design, machines, room, phone
+npm run capture -- layout code   # some of them: hero, events, layout, code, swarm, browser, computer, design, canvas, machines, room, phone
 ```
 
 starts the real app (from a pine checkout beside this one, `../pine`, with `desktop/` installed) on a
