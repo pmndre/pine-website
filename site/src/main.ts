@@ -12,7 +12,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 const num = (el: Element, name: string, or = 0) => Number(getComputedStyle(el).getPropertyValue(name)) || or;
 
 type Reel = { play(): void; pause(): void; seek(name: string): Promise<void>; slot(): { x: number; y: number } | undefined; dock(over?: boolean): Promise<void>; stepped(): void; follow(t: number): void };
-type Said = { reel: string; type: "ready" | "chapter" | "end" | "pointer" | "view" | "scroll" | "torn" | "fresh" | "step" | "clock" | "sent" | "say" | "keys"; t?: number; carried?: string; name?: string; ms?: number; parts?: Record<string, number>; x?: number; y?: number; dy?: number; down?: boolean; off?: boolean };
+type Said = { reel: string; type: "ready" | "chapter" | "end" | "pointer" | "view" | "scroll" | "torn" | "fresh" | "step" | "clock" | "sent" | "say" | "keys"; t?: number; carried?: string; name?: string; ms?: number; parts?: Record<string, number>; x?: number; y?: number; dy?: number; down?: boolean; grab?: boolean; off?: boolean };
 
 /** How quickly something that follows comes to where it is going: after this long, two thirds of the way is done. */
 const TAU = 110;
@@ -202,26 +202,51 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 		};
 		const rest = { x: el.offsetLeft + held.x, y: el.offsetTop + held.y };
 		const from = point ? { x: (point.x - num(shot, "--xv")) * s, y: (point.y - num(shot, "--yv")) * s } : rest;
-		const fly = (a: typeof rest, b: typeof rest, z0: number, z1: number, ms: number) => tween(ms, (t) => { const e = ease(t); put(a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e, z0 + (z1 - z0) * e); });
+		const aimEase = (t: number) => {
+			const c = Math.max(0, Math.min(1, t));
+			const sc = c * c * (3 - 2 * c);
+			return sc * 0.45 + (1 - (1 - c) ** 3) * 0.55;
+		};
+		const fly = (a: typeof rest, b: typeof rest, z0: number, z1: number, ms: number) => {
+			const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
+			const bow = Math.min(36, dist * 0.08);
+			const cx = (a.x + b.x) / 2 + (dist ? (-dy / dist) * bow : 0);
+			const cy = (a.y + b.y) / 2 + (dist ? (dx / dist) * bow : 0);
+			return tween(ms, (t) => {
+				const e = aimEase(t), u = 1 - e;
+				put(u * u * a.x + 2 * u * e * cx + e * e * b.x, u * u * a.y + 2 * u * e * cy + e * e * b.y, z0 + (z1 - z0) * e);
+			});
+		};
+		const moveHand = (a: typeof rest, b: typeof rest, ms: number) => tween(ms, (t) => {
+			const e = aimEase(t);
+			hand.style.transform = `translate(${a.x + (b.x - a.x) * e}px, ${a.y + (b.y - a.y) * e}px)`;
+		});
 		hand.querySelector("span")!.textContent = "";
 		el.classList.add("live");
-		hand.classList.add("on");
-		if (still.matches) { put(rest.x, rest.y, 1); hand.classList.remove("on"); return; }
-		await fly(from, rest, 0.5, 1, 360);
+		hand.classList.add("on", "grab");
+		if (still.matches) { put(rest.x, rest.y, 1); hand.classList.remove("on", "grab"); return; }
+		await fly(from, rest, 0.44, 1, 480);
 		el.classList.add("down");
-		hand.classList.remove("on");
-		await tween(650, () => {});
+		hand.classList.remove("grab");
+		// Gently relax cursor slightly off the titlebar while viewer sees both windows side by side.
+		const idle = { x: rest.x + 42, y: rest.y + 52 };
+		await moveHand(rest, idle, 260);
+		await tween(880, () => {});
 		tell("layout:back");
-		hand.classList.add("on");
-		await tween(80, () => {});
+		// Smoothly move cursor back to the popped-out window's titlebar, grab it, and carry it up to dock.
+		await moveHand(idle, rest, 280);
+		hand.classList.add("grab");
+		await tween(120, () => {});
 		el.classList.remove("down");
 		const slot = app.slot() ?? { x: 300, y: 20 };
 		const to = { x: (slot.x - num(shot, "--xv")) * s + 24, y: slot.y * s };
-		void tween(260, () => {}).then(() => app.dock(true));
-		await fly(rest, to, 1, 0.5, 400);
+		void tween(380, () => {}).then(() => app.dock(true));
+		await fly(rest, to, 1, 0.46, 580);
+		await tween(180, () => {});
 		el.classList.add("gone");
+		hand.classList.remove("grab");
 		await app.dock(false);
-		await tween(80, () => {});
+		await tween(140, () => {});
 		mend();
 	}
 
@@ -482,7 +507,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			window.scrollBy({ top: said.dy, behavior: "instant" });
 		} else if (said.type === "pointer") {
 			if (said.off) {
-				hand.classList.remove("on");
+				hand.classList.remove("on", "grab");
 				// The hand has left: after a moment the window shows the conversation again.
 				if (room()) camHome = window.setTimeout(() => aim(), 1200);
 				return;
@@ -491,6 +516,7 @@ for (const shot of document.querySelectorAll<HTMLElement>("[data-reel]")) {
 			if (room()) aim(point.x);
 			place();
 			hand.classList.add("on");
+			hand.classList.toggle("grab", Boolean(said.grab));
 			hand.querySelector("span")!.textContent = said.carried ?? "";
 			if (said.down) { hand.classList.remove("click"); void hand.offsetWidth; hand.classList.add("click"); }
 		}

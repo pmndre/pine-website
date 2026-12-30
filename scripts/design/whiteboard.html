@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Launch board</title>
+<style>
+:root {
+	--paper: #fbfbf9;
+	--dot: #d6d6d0;
+	--ink: #18181b;
+	--muted: #6b7280;
+	--bar: rgba(255, 255, 255, 0.92);
+	--line: rgba(24, 24, 27, 0.1);
+	--shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(24, 24, 27, 0.08);
+	--sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background-color: var(--paper);
+	background-image: radial-gradient(var(--dot) 1.15px, transparent 1.15px);
+	background-size: 22px 22px;
+	color: var(--ink);
+	font: 13px/1.4 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	user-select: none;
+}
+
+.board {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+
+.layer-svg,
+.layer-canvas,
+.layer-items,
+.layer-cursors {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.layer-svg { pointer-events: none; overflow: visible; z-index: 2; }
+.layer-items { pointer-events: none; z-index: 3; }
+.layer-canvas { display: block; touch-action: none; cursor: crosshair; z-index: 4; }
+.layer-cursors { pointer-events: none; z-index: 12; overflow: hidden; }
+
+/* Floating minimal whiteboard toolbar */
+.bar {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	right: 12px;
+	z-index: 15;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	pointer-events: none;
+}
+.pill {
+	pointer-events: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	height: 34px;
+	padding: 0 10px;
+	border-radius: 10px;
+	background: var(--bar);
+	backdrop-filter: blur(10px);
+	box-shadow: var(--shadow);
+	min-width: 0;
+}
+.title {
+	font-weight: 620;
+	font-size: 12.5px;
+	letter-spacing: -0.01em;
+	color: var(--ink);
+	white-space: nowrap;
+}
+.swatches { display: flex; align-items: center; gap: 5px; }
+.swatch {
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	border: 2px solid transparent;
+	cursor: pointer;
+	transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.swatch:hover { transform: scale(1.12); }
+.swatch.on {
+	box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--ink);
+	transform: scale(1.06);
+}
+.sep { width: 1px; height: 16px; background: var(--line); margin: 0 2px; }
+.btn {
+	height: 24px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--muted);
+	font: 520 11.5px/1 var(--sans);
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 0.14s, color 0.14s;
+}
+.btn:hover { background: rgba(24, 24, 27, 0.06); color: var(--ink); }
+.btn.cta { background: #18181b; color: #fff; font-weight: 560; padding: 0 10px; }
+.btn.cta:hover { background: #27272a; }
+
+/* Board diagram cards */
+.box {
+	position: absolute;
+	left: 0;
+	top: 0;
+	background: #ffffff;
+	border-radius: 12px;
+	padding: 10px 14px;
+	box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.12), 0 0 0 1.5px rgba(24, 24, 27, 0.09);
+	border-top: 3px solid var(--accent, #2563eb);
+	min-width: 122px;
+	max-width: 185px;
+	will-change: transform, opacity;
+	transition: box-shadow 0.22s ease;
+}
+.box.held {
+	box-shadow: 0 18px 32px -10px rgba(15, 23, 42, 0.24), 0 0 0 1.5px var(--accent, #2563eb);
+}
+.box h3 { font-size: 13px; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); line-height: 1.25; }
+.box p { margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.3; }
+.box .tag { margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; color: var(--accent, #2563eb); }
+
+/* Sticky notes */
+.note {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 150px;
+	padding: 10px 12px 9px;
+	border-radius: 6px 6px 14px 6px;
+	background: var(--bg, #fef3c7);
+	color: #1f2937;
+	box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(24, 24, 27, 0.07);
+	will-change: transform, opacity;
+	transition: box-shadow 0.22s ease;
+}
+.note.held {
+	box-shadow: 0 20px 36px -10px rgba(15, 23, 42, 0.3), 0 0 0 1.5px rgba(24, 24, 27, 0.14);
+}
+.note p { font-size: 12px; font-weight: 560; line-height: 1.35; color: #18181b; }
+.note footer { margin-top: 6px; display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: rgba(24, 24, 27, 0.56); }
+.note footer i { width: 6px; height: 6px; border-radius: 50%; background: var(--dot-c, #f59e0b); }
+
+/* Board heading */
+.heading { position: absolute; left: 24px; top: 58px; pointer-events: none; z-index: 1; }
+.heading h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: rgba(24, 24, 27, 0.78); }
+.heading span { font-size: 11px; color: rgba(24, 24, 27, 0.45); }
+
+/* 60fps smooth multiplayer cursors */
+.cur {
+	position: absolute;
+	left: 0;
+	top: 0;
+	will-change: transform, opacity;
+	opacity: 0;
+	transition: opacity 0.28s ease;
+}
+.cur.on { opacity: 1; }
+.cur svg.arrow {
+	display: block;
+	width: 17px;
+	height: 19px;
+	transform: translate(-2px, -2px);
+	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+	transition: transform 0.14s ease;
+}
+.cur.down svg.arrow { transform: translate(-2px, -2px) scale(0.9); }
+.cur .badge {
+	margin-top: 2px;
+	margin-left: 12px;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2.5px 8px;
+	border-radius: 999px;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 560;
+	line-height: 1.25;
+	white-space: nowrap;
+	box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.28);
+}
+.cur .badge svg { width: 11px; height: 11px; flex-shrink: 0; }
+.cur .badge .act { opacity: 0.88; font-weight: 480; }
+</style>
+</head>
+<body>
+<div class="board" id="board">
+	<div class="heading">
+		<h1 id="board-title">Stoneware Mug · Launch Flow</h1>
+		<span>Shared canvas · draw or ask agents</span>
+	</div>
+
+	<svg class="layer-svg" id="arrows" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+	<div class="layer-items" id="items"></div>
+	<canvas class="layer-canvas" id="cv"></canvas>
+	<div class="layer-cursors" id="cursors" aria-hidden="true"></div>
+
+	<div class="bar">
+		<div class="pill"><span class="title">Whiteboard</span></div>
+		<div class="pill">
+			<div class="swatches" id="swatches"></div>
+			<span class="sep"></span>
+			<button type="button" class="btn" id="undo">Undo</button>
+			<button type="button" class="btn" id="clear">Clear</button>
+		</div>
+		<div class="pill">
+			<button type="button" class="btn cta" data-ask>Ask agents</button>
+		</div>
+	</div>
+</div>
+
+<script>
+(() => {
+const COLORS = ["#18181b", "#2563eb", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
+const ACTORS = {
+	Ana: { name: "Ana", color: "#ec4899", agent: false, home: [0.16, 0.86] },
+	Leo: { name: "Leo", color: "#0ea5e9", agent: false, home: [0.88, 0.86] },
+	main: { name: "main", color: "#10b981", agent: true, home: [0.36, 0.24] },
+	designer: { name: "designer", color: "#f59e0b", agent: true, home: [0.08, 0.26] },
+};
+const BOT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M9 13v2M15 13v2"/></svg>';
+
+let color = COLORS[2];
+let state = { title: "Stoneware Mug · Launch Flow", strokes: [], boxes: [], notes: [], arrows: [] };
+let draft = null;
+let initialized = false;
+
+const board = document.getElementById("board");
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const itemsEl = document.getElementById("items");
+const arrowsEl = document.getElementById("arrows");
+const cursorsEl = document.getElementById("cursors");
+const swatchesEl = document.getElementById("swatches");
+
+for (const c of COLORS) {
+	const b = document.createElement("button");
+	b.type = "button";
+	b.className = "swatch" + (c === color ? " on" : "");
+	b.style.background = c;
+	b.dataset.color = c;
+	b.setAttribute("aria-label", "Pen color " + c);
+	b.onclick = () => {
+		color = c;
+		for (const el of swatchesEl.children) el.classList.toggle("on", el === b);
+	};
+	swatchesEl.appendChild(b);
+}
+
+let vw = 1, vh = 1;
+function resize() {
+	const r = board.getBoundingClientRect();
+	if (r.width < 1 || r.height < 1) return;
+	vw = r.width;
+	vh = r.height;
+	const dpr = Math.min(window.devicePixelRatio || 1, 2);
+	cv.width = Math.max(1, Math.round(vw * dpr));
+	cv.height = Math.max(1, Math.round(vh * dpr));
+	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+	renderFrame(performance.now());
+}
+
+// Natural human hand easing: smooth takeoff, silky decelerating settle into target.
+const aimEase = (t) => {
+	const c = Math.max(0, Math.min(1, t));
+	const s = c * c * (3 - 2 * c);
+	return s * 0.42 + (1 - Math.pow(1 - c, 3)) * 0.58;
+};
+const drawEase = (t) => {
+	const c = Math.max(0, Math.min(1, t));
+	return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+};
+
+// Dense Catmull-Rom resampling of a polyline so ink flows continuously from the cursor tip at 60fps.
+function samplePolyline(pts, stepsPerSeg = 14) {
+	const clean = Array.isArray(pts) ? pts.filter((p) => Array.isArray(p) && typeof p[0] === "number" && typeof p[1] === "number") : [];
+	if (clean.length < 2) return clean;
+	const out = [];
+	const get = (i) => clean[Math.max(0, Math.min(clean.length - 1, i))];
+	for (let i = 0; i < clean.length - 1; i++) {
+		const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
+		for (let s = 0; s < stepsPerSeg; s++) {
+			const t = s / stepsPerSeg, t2 = t * t, t3 = t2 * t;
+			const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+			const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+			out.push([x, y]);
+		}
+	}
+	out.push(clean[clean.length - 1]);
+	return out;
+}
+
+// Per-item animation progress & live actor cursors (all running on one 60fps RAF loop).
+const seenBoxes = new Set();
+const seenNotes = new Set();
+const seenArrows = new Set();
+const seenStrokes = new Set();
+
+const itemPose = new Map();   // key -> { x, y, rot, scale, held, opacity }
+const strokeProg = new Map(); // strokeKey -> { dense, progress } (0..1)
+const arrowProg = new Map();  // arrowId -> progress (0..1)
+const actors = new Map();     // actorId -> { id, cfg, x, y, tx, ty, el, labelEl, visible, down, queue, active, idlePhase }
+
+function getActor(id) {
+	if (!id || !ACTORS[id]) return null;
+	let a = actors.get(id);
+	if (a) return a;
+	const cfg = ACTORS[id];
+	const el = document.createElement("div");
+	el.className = "cur";
+	el.innerHTML =
+		`<svg class="arrow" viewBox="0 0 16 18" fill="none"><path d="M1.5 1.5L6.2 15.6L8.7 10.2L14.3 8.1L1.5 1.5Z" fill="${cfg.color}" stroke="#ffffff" stroke-width="1.35" stroke-linejoin="round"/></svg>` +
+		`<div class="badge" style="background:${cfg.color}">${cfg.agent ? BOT_ICON : ""}<span>${esc(cfg.name)}</span><span class="act"></span></div>`;
+	cursorsEl.appendChild(el);
+	a = {
+		id,
+		cfg,
+		x: cfg.home[0],
+		y: cfg.home[1],
+		el,
+		labelEl: el.querySelector(".act"),
+		visible: false,
+		down: false,
+		queue: [],
+		active: null,
+		idleAt: 0,
+		seed: id.charCodeAt(0) * 1.7,
+	};
+	actors.set(id, a);
+	return a;
+}
+
+function setLabel(a, text) {
+	const wanted = text ? " · " + text : "";
+	if (a.labelEl.textContent !== wanted) a.labelEl.textContent = wanted;
+}
+
+function enqueue(actorId, task) {
+	const a = getActor(actorId);
+	if (!a) return false;
+	a.visible = true;
+	a.el.classList.add("on");
+	a.queue.push(task);
+	return true;
+}
+
+function bezierPt(p0, pc, p1, t) {
+	const u = 1 - t;
+	return [u * u * p0[0] + 2 * u * t * pc[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * pc[1] + t * t * p1[1]];
+}
+
+function stepActors(now) {
+	for (const a of actors.values()) {
+		if (!a.active && a.queue.length) {
+			const next = a.queue.shift();
+			const sx = a.x, sy = a.y;
+			const target = next.startAt || [next.from?.[0] ?? next.x, next.from?.[1] ?? next.y];
+			const dx = target[0] - sx, dy = target[1] - sy;
+			const dist = Math.hypot(dx, dy);
+			// Gentle organic bow so cursor glides like a real wrist arc, never a ruler line.
+			const bow = Math.min(0.055, dist * 0.16) * (a.seed % 2 > 1 ? 1 : -1);
+			const ctrl = dist > 0.001 ? [(sx + target[0]) / 2 - (dy / dist) * bow, (sy + target[1]) / 2 + (dx / dist) * bow] : [sx, sy];
+			const reachMs = Math.max(240, Math.min(540, 180 + dist * 650));
+			let dragCtrl = target, workMs = 600;
+			if (next.kind === "card") {
+				const fx = next.from[0], fy = next.from[1];
+				const ddx = next.to[0] - fx, ddy = next.to[1] - fy;
+				const dd = Math.hypot(ddx, ddy);
+				const bb = Math.min(0.04, dd * 0.14) * (ddy >= 0 ? -1 : 1);
+				dragCtrl = dd > 0.001 ? [(fx + next.to[0]) / 2 - (ddy / dd) * bb, (fy + next.to[1]) / 2 + (ddx / dd) * bb] : [fx, fy];
+				workMs = Math.max(520, Math.min(820, 360 + dd * 750));
+			}
+			a.active = {
+				...next,
+				phase: dist > 0.015 ? "reach" : "work",
+				t0: now,
+				sx, sy, ctrl, target, reachMs, dragCtrl, workMs,
+			};
+			setLabel(a, next.label || "");
+		}
+
+		const job = a.active;
+		if (job) {
+			a.idleAt = now;
+			if (job.phase === "reach") {
+				const t = Math.min(1, (now - job.t0) / job.reachMs);
+				const e = aimEase(t);
+				const [px, py] = bezierPt([job.sx, job.sy], job.ctrl, job.target, e);
+				a.x = px;
+				a.y = py;
+				a.down = false;
+				if (t >= 1) {
+					job.phase = "work";
+					job.t0 = now;
+					if (job.kind === "card") {
+						const fx = job.from[0], fy = job.from[1];
+						const dx = job.to[0] - fx, dy = job.to[1] - fy;
+						const d = Math.hypot(dx, dy);
+						const b = Math.min(0.04, d * 0.14) * (dy >= 0 ? -1 : 1);
+						job.dragCtrl = d > 0.001 ? [(fx + job.to[0]) / 2 - (dy / d) * b, (fy + job.to[1]) / 2 + (dx / d) * b] : [fx, fy];
+						job.workMs = Math.max(520, Math.min(820, 360 + d * 750));
+					}
+				}
+			} else if (job.phase === "work") {
+				a.down = true;
+				if (job.kind === "stroke") {
+					const t = Math.min(1, (now - job.t0) / job.dur);
+					const e = drawEase(t);
+					const entry = strokeProg.get(job.key);
+					if (entry) {
+						entry.progress = e;
+						const idx = Math.min(entry.dense.length - 1, Math.floor(e * (entry.dense.length - 1)));
+						const pt = entry.dense[idx];
+						a.x = pt[0];
+						a.y = pt[1];
+					}
+					if (t >= 1) {
+						a.down = false;
+						a.active = null;
+						setLabel(a, "");
+					}
+				} else if (job.kind === "card") {
+					const t = Math.min(1, (now - job.t0) / job.workMs);
+					const e = aimEase(t);
+					const [px, py] = bezierPt(job.from, job.dragCtrl, job.to, e);
+					const vx = job.to[0] - job.from[0];
+					const tilt = Math.sin(Math.PI * e) * Math.max(-3.2, Math.min(3.2, vx * 10));
+					const lift = Math.sin(Math.PI * e);
+					a.x = px + 0.015;
+					a.y = py - 0.012;
+					itemPose.set(job.key, {
+						x: px,
+						y: py,
+						rot: (job.rot || 0) + tilt,
+						scale: 1 + lift * 0.045,
+						held: t < 0.94,
+						opacity: Math.min(1, t * 4.5 + 0.15),
+					});
+					if (t >= 1) {
+						itemPose.set(job.key, { x: job.to[0], y: job.to[1], rot: job.rot || 0, scale: 1, held: false, opacity: 1 });
+						a.down = false;
+						a.active = null;
+						setLabel(a, "");
+					}
+				} else if (job.kind === "arrow") {
+					const t = Math.min(1, (now - job.t0) / job.dur);
+					const e = aimEase(t);
+					arrowProg.set(job.id, e);
+					const x1 = job.from[0], y1 = job.from[1], x2 = job.to[0], y2 = job.to[1];
+					const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 - (job.lift || 14) / 1000;
+					const [px, py] = bezierPt([x1, y1], [cx, cy], [x2, y2], e);
+					a.x = px;
+					a.y = py;
+					if (t >= 1) {
+						arrowProg.set(job.id, 1);
+						a.down = false;
+						a.active = null;
+						setLabel(a, "");
+					}
+				}
+			}
+		} else if (a.visible) {
+			// Subtle lifelike breathing drift while resting between actions.
+			const dt = (now - a.idleAt) / 1000;
+			const ox = Math.sin(dt * 1.4 + a.seed) * 0.003;
+			const oy = Math.cos(dt * 1.1 + a.seed * 1.3) * 0.003;
+			a.el.classList.toggle("down", false);
+			a.el.style.transform = `translate3d(${((a.x + ox) * vw).toFixed(1)}px, ${((a.y + oy) * vh).toFixed(1)}px, 0)`;
+			continue;
+		}
+
+		a.el.classList.toggle("down", Boolean(a.down));
+		a.el.style.transform = `translate3d(${(a.x * vw).toFixed(1)}px, ${(a.y * vh).toFixed(1)}px, 0)`;
+	}
+}
+
+function drawStrokes() {
+	ctx.clearRect(0, 0, vw, vh);
+	const all = draft ? [...(state.strokes || []), draft] : (state.strokes || []);
+	for (let idx = 0; idx < all.length; idx++) {
+		const s = all[idx];
+		if (!s || !Array.isArray(s.pts) || s.pts.length < 2) continue;
+		const key = s.id || `s-${idx}`;
+		const anim = s === draft ? null : strokeProg.get(key);
+		const pts = anim ? anim.dense : s.pts;
+		const prog = anim ? anim.progress : 1;
+		if (prog <= 0.001) continue;
+		const count = Math.max(2, Math.ceil(prog * pts.length));
+		ctx.save();
+		ctx.strokeStyle = s.color || "#18181b";
+		ctx.lineWidth = s.width || 3;
+		ctx.lineCap = "round";
+		ctx.lineJoin = "round";
+		if (s.dashed) ctx.setLineDash([7, 6]);
+		ctx.beginPath();
+		ctx.moveTo(pts[0][0] * vw, pts[0][1] * vh);
+		for (let i = 1; i < count; i++) {
+			ctx.lineTo(pts[i][0] * vw, pts[i][1] * vh);
+		}
+		ctx.stroke();
+		ctx.restore();
+	}
+}
+
+function renderArrows() {
+	const arrows = Array.isArray(state.arrows) ? state.arrows : [];
+	const ns = "http://www.w3.org/2000/svg";
+	arrowsEl.innerHTML = "";
+	const defs = document.createElementNS(ns, "defs");
+	const colors = [...new Set(arrows.map((a) => a.color || "#64748b"))];
+	for (const c of colors) {
+		const id = "arr-" + c.replace(/[^a-z0-9]/gi, "");
+		const m = document.createElementNS(ns, "marker");
+		m.setAttribute("id", id);
+		m.setAttribute("viewBox", "0 0 10 10");
+		m.setAttribute("refX", "8");
+		m.setAttribute("refY", "5");
+		m.setAttribute("markerWidth", "6");
+		m.setAttribute("markerHeight", "6");
+		m.setAttribute("orient", "auto-start-reverse");
+		const p = document.createElementNS(ns, "path");
+		p.setAttribute("d", "M 1 1.5 L 8.5 5 L 1 8.5");
+		p.setAttribute("fill", "none");
+		p.setAttribute("stroke", c);
+		p.setAttribute("stroke-width", "1.8");
+		p.setAttribute("stroke-linecap", "round");
+		p.setAttribute("stroke-linejoin", "round");
+		m.appendChild(p);
+		defs.appendChild(m);
+	}
+	arrowsEl.appendChild(defs);
+	for (const a of arrows) {
+		if (!a?.from || !a?.to) continue;
+		const prog = arrowProg.get(a.id) ?? 1;
+		if (prog <= 0.01) continue;
+		const c = a.color || "#64748b";
+		const id = "arr-" + c.replace(/[^a-z0-9]/gi, "");
+		const x1 = a.from[0] * 1000, y1 = a.from[1] * 1000;
+		const x2 = a.to[0] * 1000, y2 = a.to[1] * 1000;
+		const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 - (a.lift || 14);
+		// Subdivide quadratic Bezier up to `prog` so the arrow smoothly grows right under the cursor tip.
+		const mx1 = x1 + (cx - x1) * prog, my1 = y1 + (cy - y1) * prog;
+		const mx2 = cx + (x2 - cx) * prog, my2 = cy + (y2 - cy) * prog;
+		const ex = mx1 + (mx2 - mx1) * prog, ey = my1 + (my2 - my1) * prog;
+		const path = document.createElementNS(ns, "path");
+		path.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx1.toFixed(1)} ${my1.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+		path.setAttribute("fill", "none");
+		path.setAttribute("stroke", c);
+		path.setAttribute("stroke-width", "2.6");
+		path.setAttribute("stroke-linecap", "round");
+		path.setAttribute("vector-effect", "non-scaling-stroke");
+		if (prog > 0.72) path.setAttribute("marker-end", `url(#${id})`);
+		arrowsEl.appendChild(path);
+	}
+}
+
+function renderItems() {
+	const wanted = new Set();
+	for (const b of (state.boxes || [])) {
+		if (!b?.id) continue;
+		const key = "box:" + b.id;
+		wanted.add(key);
+		let el = itemsEl.querySelector(`[data-item="${key}"]`);
+		if (!el) {
+			el = document.createElement("div");
+			el.className = "box";
+			el.dataset.item = key;
+			el.style.setProperty("--accent", b.accent || "#2563eb");
+			el.innerHTML = `<h3>${esc(b.title)}</h3>${b.sub ? `<p>${esc(b.sub)}</p>` : ""}${b.by ? `<div class="tag">${esc(b.by)}</div>` : ""}`;
+			itemsEl.appendChild(el);
+		}
+		const pose = itemPose.get(key) ?? { x: b.x, y: b.y, rot: 0, scale: 1, held: false, opacity: 1 };
+		el.classList.toggle("held", Boolean(pose.held));
+		el.style.opacity = String(pose.opacity);
+		el.style.transform = `translate3d(${(pose.x * vw).toFixed(1)}px, ${(pose.y * vh).toFixed(1)}px, 0) translate(-50%, -50%) rotate(${pose.rot.toFixed(2)}deg) scale(${pose.scale.toFixed(3)})`;
+	}
+	for (const n of (state.notes || [])) {
+		if (!n?.id) continue;
+		const key = "note:" + n.id;
+		wanted.add(key);
+		let el = itemsEl.querySelector(`[data-item="${key}"]`);
+		if (!el) {
+			el = document.createElement("div");
+			el.className = "note";
+			el.dataset.item = key;
+			el.style.setProperty("--bg", n.bg || "#fef3c7");
+			el.style.setProperty("--dot-c", n.dot || "#f59e0b");
+			el.innerHTML = `<p>${esc(n.text)}</p>${n.by ? `<footer><i></i><span>${esc(n.by)}</span></footer>` : ""}`;
+			itemsEl.appendChild(el);
+		}
+		const pose = itemPose.get(key) ?? { x: n.x, y: n.y, rot: n.rot ?? -1.2, scale: 1, held: false, opacity: 1 };
+		el.classList.toggle("held", Boolean(pose.held));
+		el.style.opacity = String(pose.opacity);
+		el.style.transform = `translate3d(${(pose.x * vw).toFixed(1)}px, ${(pose.y * vh).toFixed(1)}px, 0) translate(-50%, -50%) rotate(${pose.rot.toFixed(2)}deg) scale(${pose.scale.toFixed(3)})`;
+	}
+	for (const el of [...itemsEl.children]) if (!wanted.has(el.dataset.item)) el.remove();
+}
+
+function esc(s) {
+	return String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+}
+
+function applyState(next) {
+	if (!next || typeof next !== "object") return;
+	const prevInit = initialized;
+	initialized = true;
+	state = {
+		title: next.title || state.title,
+		strokes: Array.isArray(next.strokes) ? next.strokes : [],
+		boxes: Array.isArray(next.boxes) ? next.boxes : [],
+		notes: Array.isArray(next.notes) ? next.notes : [],
+		arrows: Array.isArray(next.arrows) ? next.arrows : [],
+	};
+	const titleEl = document.getElementById("board-title");
+	if (titleEl && state.title) titleEl.textContent = state.title;
+
+	// Schedule smooth 60fps cursor + drag/draw animations for newly arrived collaborator elements.
+	for (const b of state.boxes) {
+		if (!b?.id || seenBoxes.has(b.id)) continue;
+		seenBoxes.add(b.id);
+		const key = "box:" + b.id;
+		if (prevInit && b.by && ACTORS[b.by]) {
+			const from = b.from || [Math.max(0.1, b.x - 0.14), Math.max(0.2, b.y - 0.16)];
+			itemPose.set(key, { x: from[0], y: from[1], rot: -2, scale: 0.94, held: true, opacity: 0 });
+			enqueue(b.by, { kind: "card", key, from, to: [b.x, b.y], rot: 0, label: b.action || `Placing ${b.title}` });
+		} else {
+			itemPose.set(key, { x: b.x, y: b.y, rot: 0, scale: 1, held: false, opacity: 1 });
+		}
+	}
+	for (const a of state.arrows) {
+		if (!a?.id || seenArrows.has(a.id)) continue;
+		seenArrows.add(a.id);
+		if (prevInit && a.by && ACTORS[a.by]) {
+			arrowProg.set(a.id, 0);
+			enqueue(a.by, { kind: "arrow", id: a.id, from: a.from, to: a.to, lift: a.lift || 14, dur: 460, label: "Connecting" });
+		} else {
+			arrowProg.set(a.id, 1);
+		}
+	}
+	for (const n of state.notes) {
+		if (!n?.id || seenNotes.has(n.id)) continue;
+		seenNotes.add(n.id);
+		const key = "note:" + n.id;
+		if (prevInit && n.by && ACTORS[n.by]) {
+			const from = n.from || [n.x + (n.x > 0.5 ? 0.14 : -0.1), Math.min(0.92, n.y + 0.15)];
+			itemPose.set(key, { x: from[0], y: from[1], rot: (n.rot ?? 0) - 3, scale: 0.94, held: true, opacity: 0 });
+			enqueue(n.by, { kind: "card", key, from, to: [n.x, n.y], rot: n.rot ?? -1.2, label: n.action || "Adding note" });
+		} else {
+			itemPose.set(key, { x: n.x, y: n.y, rot: n.rot ?? -1.2, scale: 1, held: false, opacity: 1 });
+		}
+	}
+	for (let i = 0; i < state.strokes.length; i++) {
+		const s = state.strokes[i];
+		const key = s?.id || `s-${i}`;
+		if (!s || seenStrokes.has(key)) continue;
+		seenStrokes.add(key);
+		const dense = samplePolyline(s.pts, 14);
+		if (dense.length < 2) continue;
+		if (prevInit && s.by && ACTORS[s.by]) {
+			strokeProg.set(key, { dense, progress: 0 });
+			enqueue(s.by, { kind: "stroke", key, startAt: dense[0], dur: s.dur || Math.max(540, Math.min(1050, s.pts.length * 140)), label: s.action || "Sketching" });
+		} else {
+			strokeProg.set(key, { dense, progress: 1 });
+		}
+	}
+}
+
+function renderFrame(now) {
+	stepActors(now);
+	renderArrows();
+	renderItems();
+	drawStrokes();
+}
+
+function loop(now) {
+	renderFrame(now);
+	requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function norm(e) {
+	const r = board.getBoundingClientRect();
+	return [
+		+Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)).toFixed(4),
+		+Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)).toFixed(4),
+	];
+}
+
+cv.onpointerdown = (e) => {
+	cv.setPointerCapture(e.pointerId);
+	draft = { id: "u-" + Date.now(), color, width: 3.2, pts: [norm(e)] };
+};
+cv.onpointermove = (e) => {
+	if (!draft) return;
+	draft.pts.push(norm(e));
+};
+const endStroke = () => {
+	if (!draft) return;
+	const done = draft;
+	draft = null;
+	if (done.pts.length >= 2) {
+		seenStrokes.add(done.id);
+		strokeProg.set(done.id, { dense: samplePolyline(done.pts, 10), progress: 1 });
+		state.strokes = [...state.strokes, done];
+		window.pine?.state.patch([{ op: "push", path: ["strokes"], value: done, max: 300 }]);
+	}
+};
+cv.onpointerup = endStroke;
+cv.onpointercancel = endStroke;
+
+document.getElementById("undo").onclick = () => {
+	if (!state.strokes.length) return;
+	const next = state.strokes.slice(0, -1);
+	state.strokes = next;
+	window.pine?.state.set("strokes", next);
+};
+document.getElementById("clear").onclick = () => {
+	state.strokes = [];
+	window.pine?.state.set("strokes", []);
+};
+document.querySelector("[data-ask]").onclick = () => {
+	window.pine?.send({
+		text: "Map the checkout and email flow on the board and add launch notes.",
+		data: { boxes: state.boxes.length, notes: state.notes.length, strokes: state.strokes.length },
+	});
+};
+
+if (window.pine?.state?.watch) {
+	window.pine.state.watch((s) => applyState(s));
+} else {
+	applyState(state);
+}
+if (typeof ResizeObserver === "function") new ResizeObserver(resize).observe(board);
+window.addEventListener("resize", resize);
+resize();
+})();
+</script>
+</body>
+</html>

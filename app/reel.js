@@ -317,7 +317,14 @@
 				if (clean === "/acp/available") return { ok: true, status: 200, data: [] };
 				if (clean === "/storage/trash") return { ok: true, status: 200, data: { items: [], total: 0, root: "" } };
 				if (clean === "/events") return { ok: true, status: 200, data: [] };
+				if (clean === "/tasks" && !url.includes("session=")) return { ok: true, status: 200, data: [] };
 				if (/^\/agents\/[^/]+\/model$/.test(clean)) return { ok: true, status: 200, data: {} };
+				if (/^\/agents\/[^/]+\/programs$/.test(clean)) return { ok: true, status: 200, data: [] };
+				if (/^\/agents\/[^/]+\/boards$/.test(clean)) return { ok: true, status: 200, data: [] };
+				if (/^\/agents\/[^/]+\/design$/.test(clean)) return { ok: true, status: 200, data: {} };
+				if (/^\/agents\/[^/]+\/nudge$/.test(clean)) return { ok: true, status: 200, data: {} };
+				if (/^\/agents\/[^/]+\/bookmarks$/.test(clean)) return { ok: true, status: 200, data: [] };
+				if (clean === "/skills") return { ok: true, status: 200, data: [] };
 				if (/^\/agents\/[^/]+\/canvas$/.test(clean)) return { ok: true, status: 200, data: { state: { open: false, items: [] }, cursors: [] } };
 				if (/^\/agents\/[^/]+\/view\/tree$/.test(clean)) return { ok: true, status: 200, data: { entries: [] } };
 				if (/^\/agents\/[^/]+\/view\/changes$/.test(clean)) return { ok: true, status: 200, data: { files: [], branch: "" } };
@@ -429,9 +436,9 @@
 	let pointer;
 	/** What the hand carries, by name (a tab on its way to another place). */
 	let carried;
-	const say = (down = false) => {
-		post("pointer", pointer ? { x: pointer.x, y: pointer.y, down, ...(carried ? { carried } : {}) } : { off: true });
-		if (!host) own(pointer, down);
+	const say = (down = false, grab = false) => {
+		post("pointer", pointer ? { x: pointer.x, y: pointer.y, down, grab: Boolean(grab || carried), ...(carried ? { carried } : {}) } : { off: true });
+		if (!host) own(pointer, down || grab);
 	};
 	let ownEl;
 	function own(p, down) {
@@ -449,7 +456,11 @@
 		}, 400);
 	}
 	const W = () => window.innerWidth, H = () => window.innerHeight;
-	const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+	/** Natural human hand easing: smooth takeoff, confident mid-arc, gentle aimed settle. */
+	const ease = (t) => {
+		const s = t * t * (3 - 2 * t);
+		return s * 0.45 + (1 - (1 - t) ** 3) * 0.55;
+	};
 	/** Just off the window, beyond the edge that is nearest to a place in it. */
 	const outside = (p) => {
 		const d = [[p.y, { x: p.x + 60, y: -70 }], [W() - p.x, { x: W() + 80, y: p.y + 50 }], [H() - p.y, { x: p.x + 90, y: H() + 80 }]];
@@ -464,19 +475,23 @@
 		// To the side of the way that is farther from the middle: near an edge the bow leaves the window for a moment.
 		let nx = -dy / dist, ny = dx / dist;
 		if ((mid.x - W() / 2) * nx + (mid.y - H() / 2) * ny < 0) (nx = -nx), (ny = -ny);
-		const bow = Math.min(over || carrying ? 24 : 140, dist * (over || carrying ? 0.1 : 0.24));
+		const bow = Math.min(carrying ? 28 : over ? 24 : 130, dist * (carrying ? 0.09 : over ? 0.1 : 0.22));
 		const c = { x: mid.x + nx * bow, y: mid.y + ny * bow };
 		const ms = carrying
-			? Math.max(580, Math.min(860, 420 + dist * 0.95))
-			: Math.max(260, Math.min(540, 160 + dist * 0.5));
+			? Math.max(580, Math.min(860, 380 + dist * 0.78))
+			: Math.max(260, Math.min(520, 160 + dist * 0.48));
 		const start = pnow();
+		let prev = from;
 		for (;;) {
 			await gate();
 			alive(mine);
 			const t = Math.min(1, (pnow() - start) / ms), e = ease(t), u = 1 - e;
-			pointer = { x: u * u * from.x + 2 * u * e * c.x + e * e * to.x, y: u * u * from.y + 2 * u * e * c.y + e * e * to.y };
-			say();
-			over?.(pointer);
+			const next = { x: u * u * from.x + 2 * u * e * c.x + e * e * to.x, y: u * u * from.y + 2 * u * e * c.y + e * e * to.y };
+			const vx = next.x - prev.x, vy = next.y - prev.y;
+			prev = next;
+			pointer = next;
+			say(false, Boolean(carrying));
+			over?.(pointer, vx, vy, t);
 			if (t >= 1) break;
 			await new Promise((r) => requestAnimationFrame(r));
 		}
@@ -748,70 +763,151 @@
 	/**
 	 * Something is picked up, carried and let go: on a place in something, or outside the window. The page gets the
 	 * events a browser sends for it, all with the one DataTransfer (the capture does the same), and shows on the way
-	 * where it could land.
+	 * where it could land. A real lifted clone of the dragged row or tab travels smoothly right under the cursor.
 	 */
 	async function drag(a, el, mine, quick) {
 		const data = new DataTransfer();
 		const send = (on, type, at, more) => on.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer: data, clientX: at.x, clientY: at.y, screenX: at.x, screenY: at.y, ...more }));
 		if (!quick) await turning;
+		const rect0 = el.getBoundingClientRect();
 		const from = spot(el);
+		const inSide = Boolean(el.closest("[data-slot=sidebar-list-inner]"));
+		const isSplit = a.to.sel === "[data-slot=drop-zones]";
 		if (!quick) {
 			await glide(from, mine);
-			await wait(160, mine);
-			say(true);
-			await wait(160, mine);
+			await wait(90, mine);
+			say(false, true);
+			await wait(90, mine);
 		}
-		carried = quick ? undefined : (el.querySelector("[data-slot=tab-title], .truncate")?.textContent ?? el.textContent ?? "").trim().slice(0, 40);
-		const inSide = Boolean(el.closest("[data-slot=sidebar-list-inner]"));
-		const startDrag = () => send(el, "dragstart", from);
-		// (Where it can go is drawn once the drag has begun.)
-		// (A checkpoint is set up before the page around says play: its waits do not stand still for a pause.)
-		startDrag();
-		// Update carried pill without firing a second click ripple.
-		if (!quick) say(false);
-		await (quick ? raw(60) : wait(inSide ? 260 : 180, mine));
-		let end, under, dropped = false;
-		const over = (at) => {
-			const on = document.elementFromPoint(at.x, at.y);
-			if (on !== under) {
-				if (under?.isConnected) send(under, "dragleave", at, { relatedTarget: on });
-				if (on) send(on, "dragenter", at);
-				under = on;
-			}
-			if (on) send(on, "dragover", at);
+		// Real lifted card ghost cloned directly from the dragged element (anchored to the exact grab point under the cursor).
+		let ghost;
+		const grabX = from.x - rect0.left, grabY = from.y - rect0.top;
+		const prevOpacity = el.style.opacity;
+		const placeGhost = (pt, tilt = 0, scale = 1.03) => {
+			if (!ghost) return;
+			ghost.style.transform = `translate3d(${(pt.x - grabX).toFixed(1)}px, ${(pt.y - grabY).toFixed(1)}px, 0) scale(${scale}) rotate(${tilt.toFixed(2)}deg)`;
 		};
-		if (a.to.out) {
-			end = { x: W() * 0.8, y: H() + 44 };
-			// (On its way out it passes over places it is not meant for: they stay quiet.)
-			if (!quick) (await glide(end, mine, false, undefined, true), await wait(120, mine));
-			data.dropEffect = "none";
-		} else {
-			const target = await found(a.to, mine, 3000);
-			if (target) {
-				end = spot(target, a.to.at ?? [0.5, 0.5]);
-				if (!quick) await glide(end, mine, false, over, true);
-				over(end);
-				await (quick ? raw(60) : wait(inSide ? 320 : 260, mine));
-				over(end);
-				await raw(30);
-				// (Found before the change: what is under the hand then may be something else.)
-				const on = document.elementFromPoint(end.x, end.y) ?? target;
-				const drop = () => (send(on, "drop", end), send(el.isConnected ? el : document.body, "dragend", end), (dropped = true));
-				await (quick || inSide ? drop() : turn(drop, { least: 40, dur: 240 }));
-			}
+		if (!quick) {
+			ghost = el.cloneNode(true);
+			ghost.dataset.still = "";
+			ghost.setAttribute("aria-hidden", "true");
+			ghost.style.cssText = [
+				"position:fixed",
+				"left:0",
+				"top:0",
+				`width:${Math.max(120, Math.min(240, rect0.width))}px`,
+				`height:${rect0.height}px`,
+				"margin:0",
+				"z-index:99998",
+				"pointer-events:none",
+				"border-radius:8px",
+				"background:rgba(30,33,44,0.96)",
+				"border:1px solid rgba(255,255,255,0.16)",
+				"box-shadow:0 18px 36px -8px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.06)",
+				"overflow:hidden",
+				"opacity:0.98",
+				"transform-origin:center center",
+				"will-change:transform,opacity",
+				"transition:opacity 0.14s ease",
+			].join(";");
+			document.body.appendChild(ghost);
+			placeGhost(from, 0, 1.03);
+			el.style.opacity = "0.28";
 		}
-		if (dropped);
-		else if (a.to.out && !quick) await turn(() => send(el, "dragend", end ?? from));
-		else if (el.isConnected || a.to.out) send(el, "dragend", end ?? from);
-		else send(document.body, "dragend", end ?? from);
 		carried = undefined;
-		if (!quick) (say(), await wait(a.to.out ? 40 : 140, mine));
+		const startDrag = () => send(el, "dragstart", from);
+		try {
+			// Smoothly reveal sidebar drop zones (Pinned / Archive / New zone) via FLIP instead of a harsh 130px jump.
+			if (!quick && inSide) {
+				const before = new Map();
+				for (const row of document.querySelectorAll("[data-slot=sidebar-list-inner] [draggable=true][data-session], [data-slot=zones-stack] > [data-section]")) {
+					if (!still(row)) before.set(row, row.getBoundingClientRect().top);
+				}
+				startDrag();
+				await raw(16);
+				for (const [row, top0] of before) {
+					if (!row.isConnected) continue;
+					const dy = top0 - row.getBoundingClientRect().top;
+					if (Math.abs(dy) > 2) row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 240, easing: EASE });
+				}
+				const nz = document.querySelector("[data-section=new-zone]");
+				if (nz && !still(nz)) nz.animate([{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: EASE });
+			} else {
+				startDrag();
+			}
+			if (!quick) say(false, true);
+			await (quick ? raw(60) : wait(inSide ? 240 : 140, mine));
+			let end, under, dropped = false, smoothTilt = 0;
+			const over = (at) => {
+				const on = document.elementFromPoint(at.x, at.y);
+				if (on !== under) {
+					if (under?.isConnected) send(under, "dragleave", at, { relatedTarget: on });
+					if (on) send(on, "dragenter", at);
+					under = on;
+				}
+				if (on) send(on, "dragover", at);
+			};
+			const trackGhost = (pt, vx = 0) => {
+				const targetTilt = Math.max(-2.6, Math.min(2.6, vx * 0.22));
+				smoothTilt += (targetTilt - smoothTilt) * 0.22;
+				placeGhost(pt, smoothTilt, 1.03);
+			};
+			if (a.to.out) {
+				// Pull cleanly into open space inside the window frame so the pop-out transition stays visible and natural.
+				end = { x: W() * 0.68, y: H() * 0.44 };
+				if (!quick) (await glide(end, mine, false, trackGhost, true), await wait(90, mine));
+				data.dropEffect = "none";
+			} else {
+				const target = await found(a.to, mine, 3000);
+				if (target) {
+					end = spot(target, a.to.at ?? [0.5, 0.5]);
+					// Only trigger drop-zone highlights once the pointer enters the actual destination,
+					// preventing distracting flashes over unrelated sidebar zones or wrong split edges along the path.
+					const nearTarget = (pt, vx = 0) => {
+						trackGhost(pt, vx);
+						if (isSplit) {
+							if (Math.hypot(pt.x - end.x, pt.y - end.y) <= 95) over(pt);
+							return;
+						}
+						if (inSide) {
+							const hit = document.elementFromPoint(pt.x, pt.y);
+							if (hit && (hit === target || target.contains(hit))) over(pt);
+							return;
+						}
+						over(pt);
+					};
+					if (!quick) await glide(end, mine, false, nearTarget, true);
+					placeGhost(end, 0, 1.01);
+					over(end);
+					await (quick ? raw(60) : wait(inSide ? 360 : 340, mine));
+					over(end);
+					await raw(30);
+					const on = document.elementFromPoint(end.x, end.y) ?? target;
+					if (ghost) (ghost.remove(), (ghost = undefined));
+					if (el.isConnected) el.style.opacity = prevOpacity;
+					const drop = () => (send(on, "drop", end), send(el.isConnected ? el : document.body, "dragend", end), (dropped = true));
+					await (quick ? drop() : turn(drop, { least: 40, dur: 280 }));
+				}
+			}
+			if (ghost) (ghost.remove(), (ghost = undefined));
+			if (el.isConnected) el.style.opacity = prevOpacity;
+			if (dropped);
+			else if (a.to.out && !quick) await turn(() => send(el, "dragend", end ?? from));
+			else if (el.isConnected || a.to.out) send(el, "dragend", end ?? from);
+			else send(document.body, "dragend", end ?? from);
+		} finally {
+			if (ghost) ghost.remove();
+			if (el.isConnected) el.style.opacity = prevOpacity;
+			carried = undefined;
+		}
+		// Let sidebar drop zones finish settling before the next action computes target positions.
+		if (!quick && !a.to.out) (say(false, false), await wait(inSide ? 240 : 150, mine));
 		// The window that was torn off flies about on the page around this one, whose hand brings it back.
 		if (a.to.out && host && !quick) {
-			pointer = undefined;
-			say();
 			await new Promise((r) => (docked = r));
 			alive(mine);
+			pointer = undefined;
+			say();
 		}
 	}
 
@@ -853,6 +949,32 @@
 		if (!el) return;
 		el.scrollIntoView({ block: "nearest" });
 		if (a.do === "drag") return drag(a, el, mine, quick);
+		if (a.do === "stroke") {
+			if (quick || !Array.isArray(a.pts) || !a.pts.length) return;
+			await turning;
+			await glide(spot(el, a.pts[0]), mine);
+			await wait(90, mine);
+			say(false, true);
+			await wait(60, mine);
+			for (let i = 1; i < a.pts.length; i++) {
+				const to = spot(el, a.pts[i]);
+				const from = pointer ?? to;
+				const ms = Math.max(70, Math.min(220, Math.hypot(to.x - from.x, to.y - from.y) * 1.4));
+				const start = pnow();
+				for (;;) {
+					await gate();
+					alive(mine);
+					const t = Math.min(1, (pnow() - start) / ms);
+					pointer = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+					say(false, true);
+					if (t >= 1) break;
+					await new Promise((r) => requestAnimationFrame(r));
+				}
+			}
+			await wait(80, mine);
+			say(false, false);
+			return;
+		}
 		const show = !quick && !a.quiet;
 		if (a.do === "click") {
 			if (show) {

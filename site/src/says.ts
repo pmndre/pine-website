@@ -62,11 +62,11 @@ export const SAYS: Record<string, string> = {
 	"pin": "Pin a note directly onto the headline.",
 	"pin-work": "Reads the pin and edits the layout.",
 	"pin-done": "Headline updated.",
-	"canvas-build": "Ask for a live mug pricing calculator on Canvas.",
-	"canvas-ready": "Builds the interactive HTML app with shared state.",
-	"canvas-play": "Switch to 400 mugs and ask the agent to hit 50% margin.",
-	"canvas-agent": "Moves its cursor over the app and patches state live.",
-	"canvas-done": "51% margin reached. Chat and Canvas stay in sync.",
+	"canvas-build": "Open a shared whiteboard on Canvas.",
+	"canvas-ready": "Sketch directly on the board while teammates join in.",
+	"canvas-play": "Ask your agents to map out the launch flow with the team.",
+	"canvas-agent": "People and agents draw, wire cards, and drop sticky notes together.",
+	"canvas-done": "Every stroke, card, and note stays in sync across the room.",
 
 	// pairing
 	"pair": "Paste the pairing link from the Studio Mac.",

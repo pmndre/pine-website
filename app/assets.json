@@ -1,66 +1,68 @@
 {
 	"code": [
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"events": [
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"swarm": [
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
-		"modulepreload-polyfill-Cka0uDmV.js",
-		"view-CmaMrag9.js"
+		"design-frame-f9896abb.js",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
+		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"design": [
-		"design-frame-0860cf9a.js",
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"design-frame-f9896abb.js",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"layout": [
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"machines": [
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"design-frame-f9896abb.js",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"phone": [
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"design-frame-f9896abb.js",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"browser": [
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"computer": [
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"hero": [
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"room": [
-		"design-frame-0860cf9a.js",
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"design-frame-f9896abb.js",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	],
 	"canvas": [
-		"design-frame-0860cf9a.js",
-		"main-DJVh1GlQ.js",
-		"main-tpsKQeZd.css",
+		"design-frame-f9896abb.js",
+		"main-Baky8USg.js",
+		"main-Rz9zpXoC.css",
 		"modulepreload-polyfill-Cka0uDmV.js"
 	]
 }

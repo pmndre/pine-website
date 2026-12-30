@@ -314,18 +314,106 @@ s.launchNote = [
 	] } }], delayMs: 900 },
 	{ text: "The headline runs over two lines now and fills the width." },
 ];
-// The interactive Canvas playground: a live stoneware mug pricing calculator with shared state and agent cursor.
+// The interactive Canvas playground: a collaborative whiteboard with multiple humans (You, Ana, Leo) and agents (main, designer).
 s.canvasCreate = [
-	{ tools: [{ name: "canvas", args: { action: "create", id: "mug-pricing", title: "Mug pricing", html: art("pricing.html"), state: { batch: 200, price: 24, packaging: "kraft" }, open: true } }] },
-	{ text: "The pricing calculator is open on Canvas. Change the batch size, packaging, or price directly, or ask me to tune the numbers." },
+	{
+		tools: [{
+			name: "canvas",
+			args: {
+				action: "create",
+				id: "launch-board",
+				title: "Launch board",
+				html: art("whiteboard.html"),
+				state: {
+					title: "Stoneware Mug · Launch Flow",
+					boxes: [
+						{ id: "store", x: 0.21, y: 0.42, title: "Storefront", sub: "Product page & gallery", accent: "#2563eb", by: "main" },
+					],
+					notes: [],
+					arrows: [],
+					strokes: [],
+				},
+				open: true,
+			},
+		}],
+	},
+	{ text: "The launch whiteboard is open on Canvas. Draw directly, add notes, or ask the agents to sketch with you." },
 ];
-s.canvasOptimize = [
-	{ tools: [{ name: "canvas", args: { action: "cursor", id: "mug-pricing", x: 0.52, y: 0.45, label: "Switching to gift box" } }], delayMs: 650 },
-	{ tools: [{ name: "canvas", args: { action: "patch_state", id: "mug-pricing", ops: [{ op: "set", path: ["packaging"], value: "gift" }] } }], delayMs: 850 },
-	{ tools: [{ name: "canvas", args: { action: "cursor", id: "mug-pricing", x: 0.82, y: 0.45, label: "Setting price to €30" } }], delayMs: 800 },
-	{ tools: [{ name: "canvas", args: { action: "patch_state", id: "mug-pricing", ops: [{ op: "set", path: ["price"], value: 30 }] } }], delayMs: 850 },
-	{ tools: [{ name: "canvas", args: { action: "cursor", id: "mug-pricing", visible: false } }], delayMs: 650 },
-	{ text: "Done. With **400 mugs** in gift boxes (**€14.60** unit cost), setting the price to **€30** brings margin to **51%** and net profit to **€6,160**." },
+s.canvasFlow = [
+	{
+		tools: [{
+			name: "canvas",
+			args: {
+				action: "patch_state",
+				id: "launch-board",
+				ops: [
+					{ op: "push", path: ["boxes"], value: { id: "checkout", x: 0.50, y: 0.42, from: [0.36, 0.24], title: "Checkout", sub: "Stripe + SPRING10", accent: "#10b981", by: "main", action: "Placing Checkout" } },
+					{ op: "push", path: ["arrows"], value: { id: "a1", from: [0.31, 0.42], to: [0.40, 0.42], color: "#64748b", lift: 14, by: "main" } },
+				],
+			},
+		}],
+		delayMs: 350,
+	},
+	{
+		tools: [{
+			name: "canvas",
+			args: {
+				action: "patch_state",
+				id: "launch-board",
+				ops: [
+					{ op: "push", path: ["boxes"], value: { id: "email", x: 0.79, y: 0.42, from: [0.64, 0.24], title: "Order email", sub: "Receipt & tracking", accent: "#8b5cf6", by: "main", action: "Placing Order email" } },
+					{ op: "push", path: ["arrows"], value: { id: "a2", from: [0.60, 0.42], to: [0.69, 0.42], color: "#64748b", lift: 14, by: "main" } },
+				],
+			},
+		}],
+		delayMs: 1150,
+	},
+	{ text: "Mapped **Storefront → Checkout → Order email** on the board with connecting arrows." },
+];
+s.canvasDesign = [
+	{
+		tools: [{
+			name: "canvas",
+			args: {
+				action: "patch_state",
+				id: "launch-board",
+				ops: [
+					{
+						op: "push",
+						path: ["strokes"],
+						value: {
+							id: "st-ring",
+							by: "designer",
+							action: "Circling hero",
+							dur: 920,
+							color: "#f59e0b",
+							width: 3,
+							pts: [
+								[0.115, 0.36], [0.16, 0.315], [0.22, 0.305], [0.285, 0.33],
+								[0.315, 0.40], [0.30, 0.48], [0.23, 0.525], [0.145, 0.505],
+								[0.105, 0.43], [0.12, 0.365],
+							],
+						},
+					},
+				],
+			},
+		}],
+		delayMs: 380,
+	},
+	{
+		tools: [{
+			name: "canvas",
+			args: {
+				action: "patch_state",
+				id: "launch-board",
+				ops: [
+					{ op: "push", path: ["notes"], value: { id: "n-design", x: 0.50, y: 0.74, from: [0.36, 0.86], text: "Warm stone glaze + clean serif", bg: "#ffe4e6", dot: "#f59e0b", rot: 1.4, by: "designer", action: "Adding palette note" } },
+				],
+			},
+		}],
+		delayMs: 1150,
+	},
+	{ text: "Circled the storefront card and added the visual palette note." },
 ];
 // The swarm: the shop's words in twelve languages, a sub-agent for each, side by side on one board.
 const EN = { "cart.title": "Your cart", "cart.empty": "Your cart is empty.", "cart.add": "Add to cart", "cart.count": "{count} items", "cart.total": "Total", "checkout.title": "Checkout", "checkout.pay": "Pay now", "checkout.coupon": "Coupon code", "checkout.thanks": "Thank you for your order!" };
@@ -412,6 +500,9 @@ s.rolled = [{ tools: [{ name: "bash", args: { command: "./deploy.sh rollback" } 
 const MEANS = [
 	// In a shared room the agent that is spoken to answers. The others hear it too, and have nothing to say.
 	[/make the photo bigger$/, "pagePhoto"], [/put that above the button$/, "pageWash"],
+	[/^\[Shared room[^\n]*you \(designer\) were directly|add visual notes and highlight/i, "canvasDesign"],
+	[/Map the checkout and email flow/i, "canvasFlow"],
+	[/open a whiteboard canvas/i, "canvasCreate"],
 	[/^\[Shared room[^\n]*you \(support\) were directly/, "roomAna"], [/^\[Shared room/, "quiet"],
 	[/^how much disk is left/, "disk"], [/^train the model/, "train"], [/^back up the photo/, "backup"], [/^build the mug page/, "mugpage"], [/^make a page for the mug/, "pageBuild"], [/^run all the tests/, "tests"],
 	[/^keep working:/, "working"],
@@ -422,7 +513,6 @@ const MEANS = [
 	...LANGUAGES.map(([code, name]) => [new RegExp(`^Translate locales/en\\.json into ${name} \\(${code}\\)`), `tr_${code}`]),
 	[/^new agent: mrbanks/, "make"], [/^watch ~\/Documents\/scans/, "teach"], [/water-bill\.pdf/, "bill"],
 	[/^design the launch of the mug/, "launch"], [/much bigger, over two lines/, "launchNote"],
-	[/^open a canvas:/, "canvasCreate"], [/hit 50% margin/i, "canvasOptimize"],
 	[/^build the checkout page/, "checkout"], [/^add Apple Pay/, "applepay"], [/^the deploy needs my Stripe key/, "secret"], [/ran a command from your answer/, "ran"], [/^test our checkout/, "browser"], [/^model our mug in Blender/, "model"],
 	// The goal's first round is asked in other words than the rounds after it.
 	[/set this as the goal of this conversation/, "goal1"], [/set a goal for this conversation/, "goal2"],
@@ -687,10 +777,12 @@ async function checkpoint(name, setup = [], { busy = false } = {}) {
 	const asked = new Set(R.filter((e) => e.k === "invoke" && e.ch === "pine:call" && e.a[0] === "GET").map((e) => e.a[1]));
 	// A conversation the app has just started itself has nothing to ask for, so it never asked for what a window
 	// that finds the conversation there asks for: that is what it asked of the agent's first one.
-	const sessions = new Set([...asked].map((u) => /^\/agents\/([^/]+)\/.*[?&]session=(s[a-z0-9]{8})\b/.exec(u)).filter(Boolean).map((m) => `${m[1]} ${m[2]}`));
+	const sessions = new Set([...asked].map((u) => /^\/agents\/([^/]+)\/.*[?&]session=([a-z0-9_-]+)\b/i.exec(u)).filter(Boolean).map((m) => `${m[1]} ${m[2]}`));
 	for (const pair of sessions) {
 		const [agent, session] = pair.split(" ");
-		for (const what of ["folder", "worktree", "goal", "swarm", "todos", "thinking", "mode", "model"]) asked.add(`/agents/${agent}/${what}?session=${session}`);
+		if (session === "main") continue;
+		for (const what of ["open", "folder", "worktree", "goal", "swarm", "todos", "thinking", "mode", "model", "programs", "boards", "design", "nudge", "bookmarks"]) asked.add(`/agents/${agent}/${what}?session=${session}`);
+		asked.add(`/tasks?agent=${agent}&session=${session}&limit=40`);
 		for (const u of [...asked]) if (/[?&]session=main\b/.test(u) && (u.startsWith(`/agents/${agent}/`) || u.includes(`agent=${agent}&`))) asked.add(u.replace("session=main", `session=${session}`));
 	}
 	const urls = [...asked];
@@ -880,7 +972,7 @@ async function stop() {
 /** The two people of the shared room are Robin, whose room it is, and Ana. A Mac calls its owner by the
  *  computer's name, with a number that changes while it runs: none of that is in a story. */
 function named(story, text) {
-	const shared = ["ana", "room"].includes(story);
+	const shared = ["ana", "room", "canvas"].includes(story);
 	text = text.replace(/\b[\w-]*mac-?book[\w-]*-\d+/gi, (m) => (!shared ? "mac" : m === m.toLowerCase() ? "robin" : "Robin"));
 	if (!shared) return text;
 	text = text.replace(/"(who|ownerName|displayName|device|speakerName)":"mac"/g, '"$1":"Robin"')
@@ -1040,6 +1132,19 @@ async function layout() {
 	await quiet(); await shot("split-down"); hold(1000);
 
 	// A tab let go outside the window has a window of its own.
+	// Reset cleanly to two side-by-side panes (scheckout + slaunchpo) before window tear-off so the main pane stays steady.
+	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: true }), [
+		{ agent: "main", session: "scheckout" },
+		{ agent: "designer", session: "sposterxx" },
+		{ agent: "main", session: "slaunchpo" },
+	]);
+	await page.reload();
+	await sees("[role=tab][data-session=slaunchpo]", 60_000);
+	await quiet();
+	await click(TAB("slaunchpo"));
+	await quiet();
+	await drag(TAB("slaunchpo"), TO("slaunchpo", [0.94, 0.5]).to);
+	await quiet();
 	await checkpoint("window", [{ do: "click", ...SIDE }, { do: "click", ...ROW("slaunchpo") }, { do: "drag", ...TO("slaunchpo", [0.94, 0.5]) }]);
 	say("window"); hold(300);
 	await drag(TAB("slaunchpo"), { out: true });
@@ -1137,9 +1242,9 @@ async function machines() {
 	const ADD = { sel: "[data-action=pair]" };
 	await click(ADD);
 	await quiet(500); await shot("add");
-	const KIND = await page.waitForFunction(FIND, { sel: "[role=menuitem]", text: "^Computer" }, { timeout: 1500 }).catch(() => null);
+	const KIND = await page.waitForFunction(FIND, { sel: "[role=menuitem]", text: "computer|Computer" }, { timeout: 1500 }).catch(() => null);
 	// (Where phones cannot be paired, as in the player, there is nothing to choose.)
-	if (KIND) { await click({ sel: "[role=menuitem]", text: "^Computer" }, { maybe: true }); await quiet(500); }
+	if (KIND) { await click({ sel: "[role=menuitem]", text: "computer|Computer" }, { maybe: true }); await quiet(500); }
 	const LINK = { sel: "[data-slot=dialog-content] input" };
 	await page.waitForFunction(FIND, LINK, { timeout: 30_000 });
 	hold(180);
@@ -1483,13 +1588,25 @@ async function design() {
 	end();
 }
 
-/** The interactive Canvas playground: agent builds a live pricing calculator, owner clicks inside it, agent moves its cursor and patches shared state live. */
+/** The interactive Canvas playground: collaborative whiteboard with multiple human users (You, Ana, Leo) and agents (main, designer). */
 async function canvas() {
-	await menu("new");
-	await sleep(500);
-	const VIEW = [];
+	const ana = await another(".pine-ana", "designer", "Visual designer & launch partner.");
+	const leo = await another(".pine-studio", "helper", "Product teammate.");
+	await page.evaluate((tabs) => window.pine.windowLayout({ tabs, active: 0, code: false, sidebar: false }), [{ agent: "main", session: "sboard001" }]);
+	await page.reload();
+	await sees("[role=tab][data-session=sboard001]", 60_000);
 	await quiet();
 
+	// Share the conversation with Ana and Leo so their real cursors, state patches, and Ana's designer agent all collaborate live.
+	const invAna = (await api("POST", "/shares/invite", { agent: "main", session: "sboard001", role: "chat" }))?.data;
+	const invLeo = (await api("POST", "/shares/invite", { agent: "main", session: "sboard001", role: "chat" }))?.data;
+	const anaShare = await ana("POST", "/shares/remote/redeem", { link: invAna.link, displayName: "Ana" });
+	const leoShare = await leo("POST", "/shares/remote/redeem", { link: invLeo.link, displayName: "Leo" });
+	const anaId = anaShare.id;
+	const leoId = leoShare.id;
+	await quiet(600);
+
+	const VIEW = [];
 	const clickInCanvas = async (innerSel) => {
 		const iframe = page.locator("[data-slot=canvas] iframe").first();
 		const target = page.frameLocator("[data-slot=canvas] iframe").first().locator(innerSel).first();
@@ -1500,38 +1617,147 @@ async function canvas() {
 		const ry = Number(((tbox.y + tbox.height / 2 - fbox.y) / fbox.height).toFixed(4));
 		note("act", { do: "click", sel: "[data-slot=canvas] iframe", at: [rx, ry] });
 		await page.mouse.click(tbox.x + tbox.width / 2, tbox.y + tbox.height / 2);
-		await sleep(450);
+		await sleep(350);
+	};
+	const strokeInCanvas = async (pts) => {
+		const iframe = page.locator("[data-slot=canvas] iframe").first();
+		await iframe.waitFor({ state: "visible", timeout: 30_000 });
+		const fbox = await iframe.boundingBox();
+		note("act", { do: "stroke", sel: "[data-slot=canvas] iframe", pts });
+		const toPx = ([rx, ry]) => [fbox.x + fbox.width * rx, fbox.y + fbox.height * ry];
+		const [x0, y0] = toPx(pts[0]);
+		await page.mouse.move(x0, y0);
+		await page.mouse.down();
+		for (let i = 1; i < pts.length; i++) {
+			const [xi, yi] = toPx(pts[i]);
+			await page.mouse.move(xi, yi, { steps: 4 });
+			await sleep(60);
+		}
+		await page.mouse.up();
+		await sleep(250);
+	};
+	const moveGuest = async (who, shareId, pts, label, stepMs = 220) => {
+		for (const [x, y] of pts) {
+			await who("POST", "/shares/remote/cursor", { id: shareId, surface: "canvas", targetId: "launch-board", x, y, visible: true, label });
+			await sleep(stepMs);
+		}
 	};
 
 	await checkpoint("build", VIEW);
 	say("canvas-build"); hold(150);
-	await tell("open a canvas: a pricing and margin calculator for the stoneware mug");
+	await tell("open a whiteboard canvas for our stoneware mug launch");
 	say("canvas-ready");
 	rest();
 	await sees("[data-slot=canvas] iframe", 60_000);
 	await sleep(600);
-	// Record the live canvas list + doc calls so playback has them ready right when the panel opens.
 	const openList = [...new Set(R.filter((e) => e.k === "invoke" && e.ch === "pine:call" && /^\/agents\/main\/canvas(\/doc)?\?session=s/.test(e.a[1] ?? "")).map((e) => e.a[1]))];
 	for (const u of openList) await api("GET", u);
 	note("act", { do: "menu", command: "code-canvas", wide: 3 });
 	await widen(3, false);
-	await said(/tune the numbers/);
-	await quiet(900); await shot("canvas-built");
-	hold(1100);
+	await said(/sketch with you/);
+	await sleep(300);
 
-	// Refresh canvas GET snapshots at this exact moment so seeking straight to `play` loads the v1 · r0 state.
+	// Owner sketches an underline beneath Storefront while Ana smoothly drags in the first sticky note.
+	await Promise.all([
+		strokeInCanvas([[0.13, 0.51], [0.18, 0.525], [0.24, 0.515], [0.29, 0.505]]),
+		(async () => {
+			await sleep(240);
+			await ana("POST", "/shares/remote/canvas/patch", {
+				shareId: anaId,
+				id: "launch-board",
+				ops: [{ op: "push", path: ["notes"], value: { id: "n-ana", x: 0.22, y: 0.74, from: [0.10, 0.88], text: "Hero mug photos ready ✓", bg: "#fef3c7", dot: "#ec4899", rot: -1.8, by: "Ana", action: "Adding sticky" } }],
+			});
+		})(),
+	]);
+	rest();
+	await sleep(1100);
+	await quiet(700); await shot("canvas-built");
+	hold(900);
+
+	// Refresh canvas GET snapshots at this exact moment so seeking straight to `play` loads the current board state.
 	for (const u of openList) await api("GET", u);
 	await checkpoint("play", [...VIEW, { do: "menu", command: "code-canvas" }, { do: "widen", steps: 3 }]);
 	say("canvas-play"); hold(150);
-	await clickInCanvas("[data-batch='400']");
-	await quiet(500); await shot("canvas-batch");
-	hold(450);
-	await clickInCanvas("[data-opt]");
+	await clickInCanvas("[data-ask]");
 	say("canvas-agent");
 	rest();
-	await said(/6,160/);
-	await quiet(900); await shot("canvas-done");
-	say("canvas-done"); hold(1500);
+
+	// Simultaneously: main maps the flow, Ana's designer agent circles Storefront & adds palette note, Ana sketches a freehand arrow, and Leo drags in a press-kit note + check stroke.
+	await Promise.all([
+		said(/connecting arrows/),
+		(async () => {
+			await sleep(300);
+			await ana("POST", "/shares/remote/run-local", { id: anaId, agent: "designer", text: "add visual notes and highlight the storefront on the board", wait: false });
+		})(),
+		(async () => {
+			await sleep(550);
+			await ana("POST", "/shares/remote/canvas/patch", {
+				shareId: anaId,
+				id: "launch-board",
+				ops: [
+					{
+						op: "push",
+						path: ["strokes"],
+						value: {
+							id: "st-ana-arrow",
+							by: "Ana",
+							action: "Drawing arrow",
+							dur: 820,
+							color: "#ec4899",
+							width: 2.8,
+							pts: [[0.30, 0.71], [0.35, 0.66], [0.40, 0.61], [0.44, 0.56], [0.468, 0.522]],
+						},
+					},
+					{
+						op: "push",
+						path: ["strokes"],
+						value: {
+							id: "st-ana-head",
+							by: "Ana",
+							action: "Drawing arrow",
+							dur: 320,
+							color: "#ec4899",
+							width: 2.8,
+							pts: [[0.442, 0.534], [0.468, 0.522], [0.462, 0.554]],
+						},
+					},
+				],
+			});
+		})(),
+		(async () => {
+			await sleep(850);
+			await leo("POST", "/shares/remote/canvas/patch", {
+				shareId: leoId,
+				id: "launch-board",
+				ops: [
+					{ op: "push", path: ["notes"], value: { id: "n-leo", x: 0.78, y: 0.74, from: [0.92, 0.88], text: "Ship press kit Friday 9am", bg: "#dbeafe", dot: "#0ea5e9", rot: -1.3, by: "Leo", action: "Adding sticky" } },
+				],
+			});
+			await sleep(900);
+			await leo("POST", "/shares/remote/canvas/patch", {
+				shareId: leoId,
+				id: "launch-board",
+				ops: [{
+					op: "push",
+					path: ["strokes"],
+					value: {
+						id: "st-leo-check",
+						by: "Leo",
+						action: "Checking off",
+						dur: 560,
+						color: "#0ea5e9",
+						width: 3,
+						pts: [[0.858, 0.36], [0.878, 0.388], [0.892, 0.398], [0.912, 0.362], [0.932, 0.322]],
+					},
+				}],
+			});
+		})(),
+	]);
+
+	await said(/visual palette note/, 30_000);
+	await sleep(1800);
+	await quiet(700); await shot("canvas-done");
+	say("canvas-done"); hold(1600);
 	end();
 }
 
@@ -1609,7 +1835,8 @@ async function swarm() {
 	write(path.join(locales, "en.json"), `${JSON.stringify(EN, null, 2)}\n`);
 	git("add", ".");
 	git("commit", "-q", "-m", "the shop's words");
-	const done = () => LANGUAGES.filter(([code]) => fs.existsSync(path.join(locales, `${code}.json`))).length;
+	const wsLocales = path.join(home, "agents", "main", "workspace", "locales");
+	const done = () => LANGUAGES.filter(([code]) => fs.existsSync(path.join(locales, `${code}.json`)) || fs.existsSync(path.join(wsLocales, `${code}.json`))).length;
 
 	// The shop's folder, opened for a conversation of the main agent.
 	await menu(`folder:${shop}`);
@@ -1618,10 +1845,14 @@ async function swarm() {
 	// The window is the conversation and the overview, which stays open throughout: the side bar is folded
 	// away for the overview's room. A window that starts at a chapter is made so too (each checkpoint's setup).
 	// (The player puts the side bar away itself: reel.js.)
-	const VIEW = [{ do: "menu", command: "view" }, { do: "widen", steps: 2 }];
+	const VIEW_TAB = { sel: "[role=tab]", text: "^Views" };
+	const VIEW_SPLIT = { do: "drag", ...VIEW_TAB, to: { sel: "[data-slot=drop-zones]", at: [0.94, 0.5] } };
+	const VIEW = [{ do: "menu", command: "view" }, VIEW_SPLIT, { do: "widen", steps: 2 }];
 	await menu("view");
+	await sleep(300);
+	await drag(VIEW_TAB, VIEW_SPLIT.to);
 	await widen(2);
-	await sees("[data-slot=view-frame][data-ready]", 30_000);
+	await sees("[data-slot=view]", 30_000);
 	await quiet();
 
 	await checkpoint("swarm", VIEW);
